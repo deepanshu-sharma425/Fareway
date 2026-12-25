@@ -1,0 +1,124 @@
+import { CONFIG } from './config';
+import { statusInMonth } from './listRoutes';
+import type { Candidate } from './rank';
+import { roundPrice } from './rank';
+import { isRoad } from './totals';
+import type { Month, Note, Route } from './types';
+
+export interface Winners {
+  cheapest: Candidate;
+  fastest: Candidate;
+  comfiest: Candidate;
+}
+
+export const formatRupees = (rupees: number) => `₹${Math.round(rupees).toLocaleString('en-IN')}`;
+
+const formatHours = (hours: number) => {
+  const rounded = Math.max(1, Math.round(hours));
+  return `${rounded} ${rounded === 1 ? 'hour' : 'hours'}`;
+};
+
+const monthBefore = (month: Month) => (month === 1 ? 12 : month - 1) as Month;
+const monthAfter = (month: Month) => (month === 12 ? 1 : month + 1) as Month;
+
+export function crossesHighPass(route: Route): boolean {
+  return route.some((leg) => (leg.connection.highestPointM ?? 0) >= CONFIG.highPassM);
+}
+
+function nearClosedSeason(route: Route, month: Month): boolean {
+  return route
+    .filter(isRoad)
+    .some((leg) =>
+      [monthBefore(month), monthAfter(month)].some(
+        (near) => statusInMonth(leg.connection, near) !== 'open',
+      ),
+    );
+}
+
+export function getCons(
+  route: Candidate,
+  winners: Winners,
+  routeCount: number,
+  month: Month,
+  travellers: number,
+): Note[] {
+  const { legs, totals } = route;
+  const cons: Note[] = [];
+
+  if (totals.fastClimb || crossesHighPass(legs)) {
+    cons.push({
+      text: 'Altitude risk: keep 1 to 2 rest days',
+      detail: 'General advice, not medical advice',
+    });
+  }
+  if (totals.roadHours > CONFIG.cons.longRoadHours) {
+    cons.push({ text: `Tiring: ${formatHours(totals.roadHours)} by road` });
+  }
+  if (totals.changes >= CONFIG.cons.manyChanges) {
+    cons.push({ text: `${totals.changes} changes on the way` });
+  }
+  if (legs.some((leg) => leg.connection.mode === 'bus' && leg.connection.overnight)) {
+    cons.push({ text: 'A night on the bus' });
+  }
+  if (nearClosedSeason(legs, month)) {
+    cons.push({ text: 'Snow can close this road early or late' });
+  }
+  if (travellers === 1 && legs.some((leg) => leg.connection.priceFor === 'vehicle')) {
+    cons.push({ text: 'Costly alone, cheaper when shared' });
+  }
+  const lowest = legs.reduce((sum, leg) => sum + leg.connection.priceMin, 0);
+  const highest = legs.reduce((sum, leg) => sum + leg.connection.priceMax, 0);
+  if (highest >= CONFIG.cons.fareSwing * lowest) {
+    cons.push({ text: 'Fare changes a lot, so book early' });
+  }
+
+  return cons.length > 0 ? cons : [compareCon(route, winners, routeCount)];
+}
+
+/** Every route has a downside. If no rule found one, compare it with the other routes. */
+function compareCon(route: Candidate, winners: Winners, routeCount: number): Note {
+  if (routeCount === 1) return { text: 'Only option this month' };
+
+  const extraPrice = roundPrice(route.totals.price) - roundPrice(winners.cheapest.totals.price);
+  if (extraPrice > 0) return { text: `${formatRupees(extraPrice)} more than the cheapest` };
+
+  const extraHours = route.totals.hours - winners.fastest.totals.hours;
+  if (extraHours >= 1) return { text: `${formatHours(extraHours)} slower than the fastest` };
+
+  if (route.totals.tiredness > winners.comfiest.totals.tiredness) {
+    return { text: 'More tiring than the most comfortable route' };
+  }
+  return { text: 'Fares are estimates, so check before you book' };
+}
+
+export function getPros(route: Candidate, winners: Winners): Note[] {
+  const { legs, totals } = route;
+  const pros: Note[] = [];
+
+  if (route === winners.cheapest) pros.push({ text: 'Cheapest way there' });
+  if (route === winners.fastest) pros.push({ text: 'Fastest way there' });
+  if (totals.changes === 0) pros.push({ text: 'No changes' });
+
+  const destination = legs[legs.length - 1].to;
+  const arrivesHigh = destination.altitudeM > CONFIG.fastClimb.aboveM;
+  if (arrivesHigh && !totals.fastClimb && !crossesHighPass(legs)) {
+    pros.push({ text: `Slow climb to ${destination.altitudeM.toLocaleString('en-IN')} m` });
+  }
+  if (legs.some((leg) => leg.connection.mode === 'train' && leg.connection.overnight)) {
+    pros.push({ text: 'Saves a hotel night on the overnight train' });
+  }
+  return pros.length > 0 ? pros : [comparePro(route, winners)];
+}
+
+function comparePro(route: Candidate, winners: Winners): Note {
+  const saved = roundPrice(winners.fastest.totals.price) - roundPrice(route.totals.price);
+  if (saved > 0) return { text: `${formatRupees(saved)} cheaper than the fastest` };
+
+  const hoursSaved = winners.cheapest.totals.hours - route.totals.hours;
+  if (hoursSaved >= 1) return { text: `${formatHours(hoursSaved)} faster than the cheapest` };
+
+  if (route.totals.tiredness < winners.cheapest.totals.tiredness) {
+    return { text: 'Less tiring than the cheapest' };
+  }
+  return { text: 'A backup if the other routes are full' };
+}

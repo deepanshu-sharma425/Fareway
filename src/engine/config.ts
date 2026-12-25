@@ -1,0 +1,40 @@
+import type { Mode } from './types';
+
+/** Every number the engine uses. Change the rules here, not in the code. */
+export const CONFIG = {
+  maxLegs: 4,
+  topRoutes: 3,
+
+  /** A route may be 1.6 x the direct distance + 100 km long. */
+  detour: { factor: 1.6, extraKm: 100 },
+
+  waiting: { perChange: 2, beforeFlight: 3 },
+
+  /** Daytime travel longer than this needs a night stay. */
+  night: { afterDayHours: 14, priceMin: 800, priceMax: 1500, hours: 10 },
+
+  tiredness: {
+    comfortBase: 6,
+    perChange: 8,
+    perWaitingHour: 1,
+    fastClimb: 30,
+  },
+
+  /** Climbing this much, this fast, to a place this high is a health risk. */
+  fastClimb: { withinHours: 24, climbM: 2000, aboveM: 3000 },
+  /** A road over a pass this high gets the altitude warning, but no extra tiredness. */
+  highPassM: 5000,
+
+  priceRounding: 50,
+
+  cons: { longRoadHours: 12, manyChanges: 2, fareSwing: 1.8 },
+
+  data: {
+    warnAfterDays: 180,
+    /** Straight-line km per door-to-door hour that no real trip can beat. */
+    maxSpeedKmh: { flight: 400, train: 120, bus: 75, taxi: 80, car: 80 } satisfies Record<
+      Mode,
+      number
+    >,
+  },
+} as const;
