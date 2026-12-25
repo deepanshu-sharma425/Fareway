@@ -69,14 +69,26 @@ describe('form rules', () => {
 });
 
 describe('createLimiter', () => {
-  it('allows a few tries, then waits for the window to pass', () => {
+  it('allows a few tries, then waits for the window to pass', async () => {
+    const db = await openTestDb();
     let time = 0;
-    const limiter = createLimiter(2, 1000, () => time);
-    limiter.count('a');
-    limiter.count('a');
-    expect(limiter.isAllowed('a')).toBe(false);
-    expect(limiter.isAllowed('b')).toBe(true);
+    const limiter = createLimiter(db, 'test', 2, 1000, () => time);
+    // All at once, like someone who tries to slip past the limit.
+    const tries = await Promise.all([1, 2, 3, 4].map(() => limiter.take('a')));
+    expect(tries.filter(Boolean)).toHaveLength(2);
+    expect(await limiter.take('b')).toBe(true);
+    expect(await createLimiter(db, 'other', 2, 1000, () => time).take('a')).toBe(true);
     time = 1001;
-    expect(limiter.isAllowed('a')).toBe(true);
+    expect(await limiter.take('a')).toBe(true);
+    // Old counts of other people are gone.
+    expect(await db('SELECT id FROM tries')).toHaveLength(1);
+  });
+
+  it('starts again after a clear', async () => {
+    const limiter = createLimiter(await openTestDb(), 'test', 1, 1000, () => 0);
+    expect(await limiter.take('a')).toBe(true);
+    expect(await limiter.take('a')).toBe(false);
+    await limiter.clear('a');
+    expect(await limiter.take('a')).toBe(true);
   });
 });

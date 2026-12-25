@@ -45,11 +45,17 @@ const TABLES = [
     created_at BIGINT NOT NULL,
     UNIQUE (user_id, from_id, to_id, month, travellers, route)
   )`,
+  // How often someone tried something. See limit.ts.
+  `CREATE TABLE IF NOT EXISTS tries (
+    id TEXT PRIMARY KEY,
+    count INTEGER NOT NULL,
+    ends_at BIGINT NOT NULL
+  )`,
 ];
 
 export async function createTables(db: Db): Promise<void> {
-  // The last table is there, so all of them are. This saves five trips to the database.
-  const [found] = await db<{ ready: boolean }>(`SELECT to_regclass('trips') IS NOT NULL AS ready`);
+  // The last table is there, so all of them are. This saves many trips to the database.
+  const [found] = await db<{ ready: boolean }>(`SELECT to_regclass('tries') IS NOT NULL AS ready`);
   if (found.ready) return;
   for (const table of TABLES) await db(table);
 }
