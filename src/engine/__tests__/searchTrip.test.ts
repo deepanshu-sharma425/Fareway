@@ -16,7 +16,7 @@ describe('months', () => {
   });
 
   test('a closed road is left out and explained', () => {
-    const { top, notSuggested } = search(12);
+    const { top, notSuggested } = search(12, 4);
     expect(modes(top.price)).toEqual(['flight']);
     expect(notSuggested.map((item) => [item.from.id, item.to.id, item.status])).toEqual(
       expect.arrayContaining([
@@ -25,6 +25,23 @@ describe('months', () => {
       ]),
     );
     expect(notSuggested[0].reason).toBe('Snow on the pass');
+  });
+
+  test('a closed road is not mentioned when nobody would take it anyway', () => {
+    const net = {
+      places,
+      connections: [
+        connection('city', 'valley', { hours: 8 }),
+        connection('city', 'junction', { hours: 9, priceMin: 500, priceMax: 500 }),
+        connection('junction', 'valley', {
+          hours: 9,
+          openMonths: [6],
+          closedReason: 'Snow',
+        }),
+      ],
+    };
+    const query = { from: 'city', to: 'valley', month: 12, travellers: 1 } as const;
+    expect(searchTrip(net, query).notSuggested).toEqual([]);
   });
 
   test('a risky road is left out too', () => {
@@ -81,13 +98,32 @@ describe('tags, pros and cons', () => {
   });
 
   test('a car is costly alone', () => {
+    const net = {
+      places,
+      connections: [
+        connection('city', 'valley', { hours: 14, comfort: 1 }),
+        connection('city', 'valley', {
+          mode: 'car',
+          priceMin: 4000,
+          priceMax: 4000,
+          priceFor: 'vehicle',
+          seats: 4,
+          hours: 9,
+        }),
+      ],
+    };
     const car = (travellers: number) =>
-      Object.values(search(7, travellers).top)
-        .flat()
-        .find((route) => modes([route])[0] === 'car')!;
+      searchTrip(net, { from: 'city', to: 'valley', month: 7, travellers }).top.comfort[0];
     expect(conTexts(car(1))).toContain('Costly alone, cheaper when shared');
     expect(conTexts(car(4))).not.toContain('Costly alone, cheaper when shared');
     expect(car(4).totals.price).toBeLessThan(car(1).totals.price);
+  });
+
+  test('a car goes away when a flight is cheaper, faster and less tiring', () => {
+    const shown = (travellers: number) =>
+      Object.values(search(7, travellers).top).flatMap((routes) => modes(routes));
+    expect(shown(1)).not.toContain('car');
+    expect(shown(4)).toContain('car');
   });
 
   test('a road over a very high pass gets the altitude warning', () => {

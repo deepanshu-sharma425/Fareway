@@ -2,11 +2,11 @@ import { distanceKm } from './geo';
 import { getTotals } from './totals';
 import type { Place, Route } from './types';
 
-/** The place with a station, on any of these routes, that is closest to the target. */
+/** The change point with a station, on any of these routes, that is closest to the target. */
 function nearestStation(routes: readonly Route[], target: Place): Place | undefined {
-  const onTheWay = routes.flatMap((route) => route.flatMap((leg) => [leg.from, leg.to]));
-  return onTheWay
-    .filter((place) => place.hasRailway && place.id !== target.id)
+  const changePoints = routes.flatMap((route) => route.slice(0, -1).map((leg) => leg.to));
+  return changePoints
+    .filter((place) => place.hasRailway)
     .reduce<Place | undefined>(
       (best, place) =>
         !best || distanceKm(place, target) < distanceKm(best, target) ? place : best,
@@ -14,13 +14,19 @@ function nearestStation(routes: readonly Route[], target: Place): Place | undefi
     );
 }
 
-export function getTrainMessage(routes: readonly Route[], start: Place, end: Place): string | null {
+/** routes: every open route. worthShowing: the same list without the silly ones. */
+export function getTrainMessage(
+  routes: readonly Route[],
+  worthShowing: readonly Route[],
+  start: Place,
+  end: Place,
+): string | null {
   for (const [place, verb] of [
     [end, 'reaches'],
     [start, 'leaves'],
   ] as const) {
     if (place.hasRailway) continue;
-    const station = nearestStation(routes, place);
+    const station = nearestStation(worthShowing, place);
     const hint = station ? ` The nearest station on this route is ${station.name}.` : '';
     return `No train ${verb} ${place.name}.${hint}`;
   }

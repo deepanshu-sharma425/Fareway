@@ -27,6 +27,9 @@ export const CONFIG = {
 
   priceRounding: 50,
 
+  /** Drop a route if another one is this many times better in price, hours and tiredness. */
+  clearlyWorse: 1.1,
+
   cons: { longRoadHours: 12, manyChanges: 2, fareSwing: 1.8 },
 
   data: {

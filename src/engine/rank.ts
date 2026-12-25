@@ -53,6 +53,18 @@ export function rankRoutes(routes: readonly Candidate[], filter: Filter): Candid
   return [...routes].sort(filter === 'price' ? byPrice : byComfort);
 }
 
+/**
+ * Drops routes that nobody would pick, like Delhi to Srinagar through Jaipur. The detour rule
+ * lets that one in, but another route is cheaper, faster and less tiring at the same time.
+ */
+export function dropClearlyWorse<T extends Candidate>(routes: readonly T[]): T[] {
+  const beats = (a: Candidate, b: Candidate) =>
+    (['price', 'hours', 'tiredness'] as const).every(
+      (key) => a.totals[key] * CONFIG.clearlyWorse <= b.totals[key],
+    );
+  return routes.filter((route) => !routes.some((other) => beats(other, route)));
+}
+
 const placesAndModes = (route: Route) =>
   route.map((leg) => `${leg.from.id}-${leg.connection.mode}-${leg.to.id}`).join('|');
 

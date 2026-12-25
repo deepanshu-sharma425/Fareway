@@ -1,4 +1,4 @@
-import { dropLookalikes, rankRoutes } from '../rank';
+import { dropClearlyWorse, dropLookalikes, rankRoutes } from '../rank';
 import type { Candidate } from '../rank';
 import { getTotals } from '../totals';
 import { connection, routeOf } from './testNetwork';
@@ -47,6 +47,24 @@ describe('mix', () => {
   });
 
   test('handles an empty list', () => expect(rankRoutes([], 'mix')).toEqual([]));
+});
+
+test('clearly worse: a route that loses on price, hours and tiredness goes away', () => {
+  const withHours = (label: string, price: number, hours: number, tiredness: number) => {
+    const route = option(label, price, tiredness);
+    return { ...route, totals: { ...route.totals, hours } };
+  };
+  const routes = [
+    withHours('direct', 1000, 10, 40),
+    withHours('silly detour', 1300, 30, 150),
+    withHours('only a little worse', 1050, 11, 42),
+    withHours('dear but fast', 5000, 4, 10),
+  ];
+  expect(names(dropClearlyWorse(routes))).toEqual([
+    'direct',
+    'only a little worse',
+    'dear but fast',
+  ]);
 });
 
 test('lookalikes: only the better ranked of two similar trains stays', () => {
