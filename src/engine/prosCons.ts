@@ -25,6 +25,14 @@ export function crossesHighPass(route: Route): boolean {
   return route.some((leg) => (leg.connection.highestPointM ?? 0) >= CONFIG.highPassM);
 }
 
+export const ALTITUDE_NOTE: Note = {
+  text: 'Altitude risk: keep 1 to 2 rest days',
+  detail: 'General advice, not medical advice',
+};
+
+export const hasAltitudeRisk = ({ legs, totals }: Candidate) =>
+  totals.fastClimb || crossesHighPass(legs);
+
 function nearClosedSeason(route: Route, month: Month): boolean {
   return route
     .filter(isRoad)
@@ -45,12 +53,7 @@ export function getCons(
   const { legs, totals } = route;
   const cons: Note[] = [];
 
-  if (totals.fastClimb || crossesHighPass(legs)) {
-    cons.push({
-      text: 'Altitude risk: keep 1 to 2 rest days',
-      detail: 'General advice, not medical advice',
-    });
-  }
+  if (hasAltitudeRisk(route)) cons.push(ALTITUDE_NOTE);
   if (totals.roadHours > CONFIG.cons.longRoadHours) {
     cons.push({ text: `Tiring: ${formatHours(totals.roadHours)} by road` });
   }

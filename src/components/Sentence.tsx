@@ -5,6 +5,8 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { color, ease } from '@/theme';
 
+import { Options } from './Options';
+import type { Option } from './Options';
 import { Sheet } from './Sheet';
 import { Tap } from './Tap';
 import { textStyle, Txt } from './Txt';
@@ -20,13 +22,6 @@ export function Words({ children }: { children: string }) {
       {children}
     </Txt>
   );
-}
-
-export interface Option<T> {
-  value: T;
-  name: string;
-  /** How the option reads inside the sentence, if that is different. */
-  inSentence?: string;
 }
 
 interface Props<T> {
@@ -57,32 +52,16 @@ export function Blank<T extends string | number | null>(props: Props<T>) {
         <View style={styles.underline} />
       </Tap>
       <Sheet open={open} title={title} onClose={() => setOpen(false)}>
-        <View accessibilityRole="radiogroup" accessibilityLabel={title} style={styles.options}>
-          {options.map(({ value, name }) => {
-            const isSelected = value === current.value;
-            return (
-              <Tap
-                key={String(value)}
-                accessibilityRole="radio"
-                aria-checked={isSelected}
-                onPress={() => {
-                  onSelect(value);
-                  setOpen(false);
-                }}
-                style={[styles.option, { width: `${100 / columns}%` }]}
-              >
-                <Txt
-                  weight={isSelected ? 'semibold' : 'regular'}
-                  tone={isSelected ? 'green' : 'ink'}
-                  style={styles.optionText}
-                >
-                  {name}
-                </Txt>
-                {isSelected && <View style={styles.dot} />}
-              </Tap>
-            );
-          })}
-        </View>
+        <Options
+          label={title}
+          options={options}
+          selected={current.value}
+          columns={columns}
+          onSelect={(value) => {
+            onSelect(value);
+            setOpen(false);
+          }}
+        />
       </Sheet>
     </>
   );
@@ -91,8 +70,4 @@ export function Blank<T extends string | number | null>(props: Props<T>) {
 const styles = StyleSheet.create({
   sentence: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 9, rowGap: 4 },
   underline: { height: 2, backgroundColor: color.green, opacity: 0.25 },
-  options: { flexDirection: 'row', flexWrap: 'wrap' },
-  option: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  optionText: { fontSize: 20, lineHeight: 28 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.yellow },
 });

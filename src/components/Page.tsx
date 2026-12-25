@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { color, GUTTER } from '@/theme';
@@ -30,32 +30,36 @@ export function Page(props: {
   const { title, subtitle, action, children } = props;
   const { top, bottom } = useSafeAreaInsets();
   return (
-    <ScrollView
-      // Outside the part that scrolls, so nothing slides under the clock.
-      style={[styles.page, { marginTop: top }]}
-      contentContainerStyle={{ paddingBottom: bottom + 48 }}
-    >
-      <View style={styles.column}>
-        <View style={styles.bar}>
-          <BackButton />
-          {action}
-        </View>
-        {title && (
-          <View style={styles.titles}>
-            <Txt accessibilityRole="header" size="display" weight="medium">
-              {title}
-            </Txt>
-            {subtitle && <Txt tone="soft">{subtitle}</Txt>}
+    <KeyboardAvoidingView behavior="padding" style={styles.page}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        // Outside the part that scrolls, so nothing slides under the clock.
+        style={[styles.fill, { marginTop: top }]}
+        contentContainerStyle={{ paddingBottom: bottom + 48 }}
+      >
+        <View style={styles.column}>
+          <View style={styles.bar}>
+            <BackButton />
+            {action}
           </View>
-        )}
-        {children}
-      </View>
-    </ScrollView>
+          {title && (
+            <View style={styles.titles}>
+              <Txt accessibilityRole="header" size="display" weight="medium">
+                {title}
+              </Txt>
+              {subtitle && <Txt tone="soft">{subtitle}</Txt>}
+            </View>
+          )}
+          {children}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: color.paper },
+  fill: { flex: 1 },
   column: {
     width: '100%',
     maxWidth: 640,

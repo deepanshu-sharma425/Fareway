@@ -88,6 +88,8 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     padding: 0,
+    // Web only: the green line already shows the focus. Browsers draw the "auto" style at any width.
+    outlineStyle: 'solid',
     outlineWidth: 0,
   },
   send: { width: 48, height: 48, alignItems: 'flex-end', justifyContent: 'center' },

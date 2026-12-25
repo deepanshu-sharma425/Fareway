@@ -4,13 +4,15 @@ export type Mode = 'flight' | 'train' | 'bus' | 'taxi' | 'car';
 export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export type Comfort = 1 | 2 | 3 | 4 | 5;
 export type PlaceRole = 'start' | 'destination' | 'change';
-export type PlaceTag = 'mountain' | 'heritage' | 'spiritual' | 'weekend';
+export type PlaceTag = 'mountain' | 'beach' | 'heritage' | 'spiritual' | 'weekend';
+export type Area = 'india' | 'abroad';
 export type Filter = 'price' | 'comfort' | 'mix';
 export type RouteTag = 'Cheapest' | 'Fastest' | 'Most comfortable';
 
 export interface Place {
   id: string;
   name: string;
+  /** The country, for a place outside India. */
   state: string;
   lat: number;
   lon: number;
@@ -24,6 +26,13 @@ export interface Place {
   /** Rupees per person per day, on a budget. */
   dailyCost: { stay: number; food: number; localTravel: number };
   about: string;
+  /** Only for places outside India. The rules are for people with an Indian passport. */
+  entry?: {
+    /** Visa and entry fees in rupees per person. */
+    cost: number;
+    rule: string;
+    source: string;
+  };
 }
 
 export interface Connection {

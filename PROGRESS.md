@@ -1,6 +1,6 @@
 # Progress
 
-Raasta plans trips in India by flight, train, bus, taxi and car. Read this file first in a new chat.
+Raasta plans trips from India by flight, train, bus, taxi and car. Read this file first in a new chat.
 Work stops after each phase until the user says "next". [README.md](README.md) explains how to start the
 app, the settings, the commands and where things are.
 
@@ -11,6 +11,7 @@ app, the settings, the commands and where things are.
 | 3     | Saved trips, reminders, map, animations            | Done on 25 December 2026, except reminders             |
 | 4     | AI search with a small backend                     | Done on 25 December 2026                               |
 | Extra | Accounts with an email or Google (the user's wish) | Done. Google waits for the user's client ID and secret |
+| Extra | Questions, AI suggestions and costs (user's wish)  | Done on 25 December 2026                               |
 | 5     | APK, README, GitHub Actions, demo script           | README and APK done. The rest is next                  |
 
 ## Decisions about the engine
@@ -28,6 +29,22 @@ app, the settings, the commands and where things are.
 - **Own car has comfort 3.** The brief gives no number for it.
 - **Door-to-door hours** add 4 hours to a flight, 1 to a train and half an hour to a bus.
 - **Extra package:** `tsx`, which runs the TypeScript scripts in the terminal. It is not in the app.
+
+## Decisions about the questions and the costs
+
+- **The engine makes the list, the AI only picks from it.** So a suggestion always fits the days and the
+  budget, and the prices on the screen are the engine's.
+- **Whole trips use the most comfortable seat the budget allows.** The cheapest route is often a sleeper
+  coach with three changes, and nobody wants that for a holiday.
+- **The best way is the fastest that fits the budget.** Among ways that take about as long (12 hours,
+  there and back together) it is the cheapest. Your own car is only the best way when nothing else
+  exists, because not everyone has one.
+- **A slower way is compared with the best way at the days the person chose.** "Add days" keeps that
+  first choice in mind, so a person can go back to it.
+- **Altitude.** The AI once suggested Leh for a family with children. Now it knows which places have an
+  altitude risk, and the costs page shows the warning.
+- **Other countries are reached from Delhi,** by flight, and Kathmandu also by bus. The entry
+  rule is for Indian passports.
 
 ## Decisions about the app
 
@@ -61,9 +78,10 @@ app, the settings, the commands and where things are.
 - **AI requests are shared between models, not only keys.** The three Groq keys share one limit: the
   number of requests left went down by one with each call, whichever key was used. Three models have
   three separate limits.
-- **The AI never writes text for people.** It once told a traveller to try Goa, "which we have". Now it
-  only fills in fields, code checks them, and the app writes the reply. A word like "hills" is not
-  taken for a place, and "Himachal" searches the places we have there.
+- **The AI writes one kind of text for people: the reason for a suggestion.** Code drops a reason with a
+  number, a link or a promise of safety. The search replies are written by the app, because the AI once
+  told a traveller to try a place that we did not have. There it only fills in fields. A word like
+  "hills" is not taken for a place, and "Himachal" searches the places we have there.
 - **One Google client for the web and phones.** The server talks to Google, so the secret stays there
   and the app needs no extra native package.
 - **Google wins a Gmail address.** Emails are not checked at sign-up, so someone could sign up with an

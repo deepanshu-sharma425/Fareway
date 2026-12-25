@@ -4,7 +4,7 @@ import type { Comfort, Connection, Mode, Month } from '../engine/types';
  * How to read this file
  *
  * hours   Door to door. It is the travel time from the source, plus my allowance for reaching
- *         the station and leaving it: flight +4, train +1, bus +0.5.
+ *         the station and leaving it: flight +4 (abroad +5), train +1, bus +0.5.
  * price   The range found on the linked pages. Last-minute spikes are left out.
  * source  A link found in a web search on CHECKED_ON. Most links are booking sites, not official
  *         fare tables. "estimate" says why the number is not fully sourced.
@@ -840,6 +840,190 @@ export const connections: readonly Connection[] = [
     overnight: true,
     source: `${ROME2RIO}/Varanasi/Chand%C4%ABgarh`,
   }),
+
+  // ---------- Beaches ----------
+  flight(
+    'delhi',
+    'goa',
+    [5000, 9000],
+    6.5,
+    'https://www.airindia.com/en-in/book-flights/delhi-to-goa-flights',
+  ),
+  flight(
+    'jaipur',
+    'goa',
+    [5650, 6500],
+    6.5,
+    'https://www.in.cheapflights.com/flights-to-Goa/Jaipur/',
+  ),
+  flight(
+    'chandigarh',
+    'goa',
+    [7150, 8400],
+    7,
+    'https://www.airindia.com/en/book-flights/chandigarh-to-goa-flights',
+  ),
+  train('delhi', 'goa', 'Sleeper', {
+    price: [750, 780],
+    hours: 39.5,
+    overnight: true,
+    source: 'https://www.ixigo.com/trains/12780',
+  }),
+  train('delhi', 'goa', '3AC', {
+    price: [2010, 2050],
+    hours: 39.5,
+    overnight: true,
+    source: 'https://www.ixigo.com/trains/12780',
+  }),
+  connect('train', 'delhi', 'goa', {
+    label: 'Rajdhani 3AC train',
+    price: [3085, 3725],
+    hours: 27.5,
+    comfort: 4,
+    overnight: true,
+    source: 'https://erail.in/train-fare/22414',
+  }),
+  train('delhi', 'puri', 'Sleeper', {
+    price: [715, 750],
+    hours: 32,
+    overnight: true,
+    source: 'https://www.bajajfinserv.in/12802-purushottam-exp-train-route',
+  }),
+  train('delhi', 'puri', '3AC', {
+    price: [1965, 1965],
+    hours: 32,
+    overnight: true,
+    source: 'https://www.bajajfinserv.in/12802-purushottam-exp-train-route',
+  }),
+  flight(
+    'delhi',
+    'bhubaneswar',
+    [4800, 7700],
+    6,
+    'https://goibibo.com/flights/delhi-to-bhubaneswar-flight-schedule',
+  ),
+  bus('bhubaneswar', 'puri', {
+    label: 'Local bus',
+    price: [90, 150],
+    hours: 2.5,
+    comfort: 2,
+    estimate: 'AbhiBus shows a starting fare of ₹86, but no upper fare was found',
+  }),
+  taxi('bhubaneswar', 'puri', {
+    label: 'Private taxi',
+    price: [1400, 2500],
+    hours: 2,
+    comfort: 4,
+    seats: 4,
+    source: 'https://unchartedlens.com/routes/india/bhubaneswar-airport-bbi-to-puri/',
+  }),
+  train('delhi', 'varkala', 'Sleeper', {
+    price: [885, 915],
+    hours: 49,
+    overnight: true,
+    source: 'https://www.confirmtkt.com/train-seat-availability/12626-kerala-express',
+  }),
+  train('delhi', 'varkala', '3AC', {
+    price: [2380, 2600],
+    hours: 49,
+    overnight: true,
+    estimate: 'RailMitra shows ₹2,380 from an older fare table, and no newer fare was found',
+  }),
+  flight(
+    'delhi',
+    'thiruvananthapuram',
+    [8000, 13000],
+    7.5,
+    'https://airindia.com/en/book-flights/delhi-to-thiruvananthapuram-flights',
+  ),
+  connect('train', 'thiruvananthapuram', 'varkala', {
+    label: 'Express train',
+    price: [120, 300],
+    hours: 2,
+    comfort: 3,
+    estimate: 'Rome2Rio shows ₹120 to ₹950 for all classes, and this leaves out the AC classes',
+  }),
+  taxi('thiruvananthapuram', 'varkala', {
+    label: 'Private taxi',
+    price: [1000, 1500],
+    hours: 1.5,
+    comfort: 4,
+    seats: 4,
+    estimate: 'Rome2Rio shows ₹800 to ₹1,000 from the city, and airport taxis ask for more',
+  }),
+  flight(
+    'delhi',
+    'port-blair',
+    [9400, 12400],
+    7.5,
+    'https://www.goibibo.com/flights/delhi-to-port-blair-flights/',
+  ),
+
+  // ---------- Outside India ----------
+  flight(
+    'delhi',
+    'kathmandu',
+    [8000, 12000],
+    6.5,
+    'https://www.airindia.com/en-in/book-flights/delhi-to-kathmandu-flights',
+  ),
+  bus('delhi', 'kathmandu', {
+    label: 'DTC AC bus',
+    price: [2800, 2850],
+    hours: 28.5,
+    comfort: 2,
+    overnight: true,
+    source: 'https://dtc.delhi.gov.in/dtc/delhi-kathmandu-bus-service',
+  }),
+  flight(
+    'delhi',
+    'almaty',
+    [17500, 27200],
+    8.5,
+    'https://www.airindia.com/en/book-flights/delhi-to-almaty-flights',
+  ),
+  flight(
+    'delhi',
+    'phuket',
+    [10300, 15100],
+    10,
+    'https://www.airindia.com/en/book-flights/delhi-to-phuket-flights',
+  ),
+  flight(
+    'delhi',
+    'bangkok',
+    [10700, 18500],
+    9.5,
+    'https://www.airindia.com/en-in/book-flights/delhi-to-bangkok-flights',
+  ),
+  flight(
+    'delhi',
+    'bali',
+    [20600, 29000],
+    13,
+    'https://www.airindia.com/en-in/book-flights/delhi-to-bali-denpasar-flights',
+  ),
+  flight(
+    'delhi',
+    'colombo',
+    [13200, 17800],
+    8.5,
+    'https://www.airindia.com/en/book-flights/delhi-to-colombo-flights',
+  ),
+  flight(
+    'delhi',
+    'hanoi',
+    [14700, 21700],
+    9.5,
+    'https://www.airindia.com/en/book-flights/delhi-to-hanoi-flights',
+  ),
+  flight(
+    'delhi',
+    'dubai',
+    [13300, 23200],
+    9,
+    'https://www.airindia.com/en/book-flights/delhi-to-dubai-flights',
+  ),
 
   // ---------- Own car, door to door ----------
   ownCar('delhi', 'manali', 535, 12),

@@ -13,6 +13,7 @@ const EMPTY = {
   budget: null,
   days: null,
   tag: null,
+  area: null,
 };
 const read = (answer: object) => readAnswer(network, { ...EMPTY, ...answer });
 
@@ -29,7 +30,7 @@ describe('readAnswer', () => {
   });
 
   it('refuses a trip to a place we do not have', () => {
-    expect(read({ kind: 'trip', to: 'goa' })).toBeNull();
+    expect(read({ kind: 'trip', to: 'pune' })).toBeNull();
     expect(read({ kind: 'trip' })).toBeNull();
     // Delhi is a start, not a destination.
     expect(read({ kind: 'trip', to: 'delhi' })).toBeNull();
@@ -44,13 +45,14 @@ describe('readAnswer', () => {
       budget: null,
       days: null,
       tag: null,
+      area: null,
     });
   });
 
   it('says which place we do not cover, the destination first', () => {
-    expect(read({ kind: 'trip', otherTo: ' Goa ' })).toEqual({
+    expect(read({ kind: 'trip', otherTo: ' Pune ' })).toEqual({
       kind: 'notCovered',
-      place: 'Goa',
+      place: 'Pune',
       end: 'to',
     });
     expect(read({ kind: 'trip', to: 'leh', otherFrom: 'Mumbai' })).toEqual({
@@ -58,8 +60,8 @@ describe('readAnswer', () => {
       place: 'Mumbai',
       end: 'from',
     });
-    expect(read({ kind: 'trip', otherFrom: 'Mumbai', otherTo: 'Goa' })).toMatchObject({
-      place: 'Goa',
+    expect(read({ kind: 'trip', otherFrom: 'Mumbai', otherTo: 'Pune' })).toMatchObject({
+      place: 'Pune',
     });
   });
 
@@ -92,6 +94,14 @@ describe('readAnswer', () => {
     expect(read({ kind: 'trip', otherTo: 'Kashmir' })).toMatchObject({
       kind: 'trip',
       to: 'srinagar',
+    });
+  });
+
+  it('searches the places in a country', () => {
+    expect(read({ kind: 'trip', otherTo: 'Nepal' })).toMatchObject({ to: 'kathmandu' });
+    expect(read({ kind: 'trip', otherTo: 'Thailand', area: 'abroad' })).toMatchObject({
+      kind: 'budget',
+      area: 'abroad',
     });
   });
 

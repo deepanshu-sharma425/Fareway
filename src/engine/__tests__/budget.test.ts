@@ -1,44 +1,140 @@
-import { searchBudget } from '../budget';
+import { findTimeProblem, planPlace, searchBudget } from '../budget';
 import type { BudgetQuery } from '../budget';
-import { network } from './testNetwork';
+import { connection, connections, network, place, places } from './testNetwork';
 
-// By price, city to valley is two trains: ₹900 and 12 hours each way. Daily cost is ₹1,000.
-const search = (query: Partial<BudgetQuery>) =>
-  searchBudget(network, { from: 'city', budget: 5000, days: 3, month: 12, ...query });
+// City to valley is two trains (₹900, 12 hours) or a bus (₹1,000, 11 hours).
+const search = (query: Partial<BudgetQuery>, net = network) =>
+  searchBudget(net, { from: 'city', budget: 5000, days: 3, month: 12, ...query });
+const ids = (query: Partial<BudgetQuery>, net = network) =>
+  search(query, net).trips.map((trip) => trip.place.id);
 
-test('adds both ways and the daily cost', () => {
-  const { trips } = search({});
-  expect(trips.map((trip) => trip.place.id)).toEqual(['valley']);
-  expect(trips[0].cost).toBe(900 + 900 + 3 * 1000);
-  expect(trips[0].moneyLeft).toBe(200);
-  expect(trips[0].daysThere).toBe(3 - 24 / 24);
+describe('searchBudget', () => {
+  it('adds up every part of the trip', () => {
+    const { trips } = search({});
+    expect(trips.map((trip) => trip.place.id)).toEqual(['valley']);
+    expect(trips[0]).toMatchObject({
+      mode: 'train',
+      daysThere: 3 - 24 / 24,
+      nightsThere: 1,
+      // Food for all 3 days, but the hotel and local travel only for the time there.
+      costs: { travel: 900 + 900, stay: 500, food: 3 * 300, localTravel: 2 * 200, entry: 0 },
+      cost: 3600,
+      moneyLeft: 1400,
+    });
+  });
+
+  it('leaves out a place with too little time there', () => {
+    expect(ids({ budget: 100000 })).toEqual(['valley']);
+    expect(ids({ budget: 100000, days: 6 })).toContain('peak');
+  });
+
+  it('puts places in season first, then the most time there', () => {
+    const longTrip = { budget: 100000, days: 6 };
+    expect(ids(longTrip)).toEqual(['peak', 'valley']);
+    const summerPeak = places.map((item) =>
+      item.id === 'peak' ? { ...item, bestMonths: [7 as const] } : item,
+    );
+    expect(ids(longTrip, { ...network, places: summerPeak })).toEqual(['valley', 'peak']);
+  });
+
+  it('filters by the kind of place', () => {
+    expect(ids({ budget: 100000, days: 6, tag: 'mountain' })).toEqual(['peak']);
+  });
+
+  it('tells India and other countries apart, and adds the visa', () => {
+    const entry = { cost: 700, rule: 'A visa', source: 'https://example.com' };
+    const net = {
+      places: [...places, place('island', { entry })],
+      connections: [...connections, connection('city', 'island', { mode: 'flight' })],
+    };
+    expect(ids({ area: 'abroad' }, net)).toEqual(['island']);
+    expect(ids({ area: 'india' }, net)).toEqual(['valley']);
+    expect(ids({}, net)).toEqual(['island', 'valley']);
+    expect(search({ area: 'abroad' }, net).trips[0].costs.entry).toBe(700);
+  });
+
+  it('shows the closest place when nothing fits', () => {
+    const { trips, closest } = search({ budget: 500 });
+    expect(trips).toEqual([]);
+    expect(closest).toMatchObject({ cost: 3600, overBudget: true, tooShort: false });
+    expect(closest?.place.id).toBe('valley');
+  });
+
+  it('says when the trip is too short, not too costly', () => {
+    const { closest } = search({ budget: 100000, days: 1 });
+    expect(closest).toMatchObject({ overBudget: false, tooShort: true });
+  });
 });
 
-test('leaves out a place with too little time there', () => {
-  expect(search({ budget: 100000 }).trips.map((trip) => trip.place.id)).toEqual(['valley']);
-  const longer = search({ budget: 100000, days: 6 }).trips.map((trip) => trip.place.id);
-  expect(longer).toContain('peak');
-});
+describe('planPlace', () => {
+  // By bus it takes 20 hours each way, and by flight 5.
+  const farBus = connection('city', 'peak', { hours: 20, overnight: true, priceMin: 1000 });
+  const net = { places, connections: [...connections, { ...farBus, priceMax: 1000 }] };
+  const plan = (query: { days: number; budget: number; month?: 7 | 12 }) =>
+    planPlace(net, { from: 'city', month: 12, ...query }, places[3])!;
 
-test('sorts by time there first', () => {
-  const { trips } = search({ budget: 100000, days: 6 });
-  const days = trips.map((trip) => trip.daysThere);
-  expect(days).toEqual([...days].sort((a, b) => b - a));
-});
+  it('lists one trip for each kind of transport, the fastest first', () => {
+    expect(plan({ days: 6, budget: 50000 }).ways.map(({ mode }) => mode)).toEqual([
+      'flight',
+      'bus',
+    ]);
+  });
 
-test('filters by tag', () => {
-  const { trips } = search({ budget: 100000, days: 6, tag: 'mountain' });
-  expect(trips.map((trip) => trip.place.id)).toEqual(['peak']);
-});
+  it('takes the fastest way that the budget allows', () => {
+    expect(plan({ days: 6, budget: 50000 }).best.mode).toBe('flight');
+    expect(plan({ days: 6, budget: 10000 }).best.mode).toBe('bus');
+  });
 
-test('shows the closest place when nothing fits', () => {
-  const { trips, closest } = search({ budget: 500 });
-  expect(trips).toEqual([]);
-  expect(closest).toMatchObject({ cost: 4800, overBudget: true, tooShort: false });
-  expect(closest?.place.id).toBe('valley');
-});
+  it('takes the cheaper way when two are about as fast', () => {
+    const valley = planPlace(net, { from: 'city', month: 12, days: 5, budget: 50000 }, places[2])!;
+    expect(valley.ways.map(({ mode }) => mode)).toEqual(['bus', 'train']);
+    expect(valley.best.mode).toBe('train');
+  });
 
-test('says when the trip is too short, not too costly', () => {
-  const { closest } = search({ budget: 100000, days: 1 });
-  expect(closest).toMatchObject({ overBudget: false, tooShort: true });
+  it('does not count on a car', () => {
+    const { best, ways } = plan({ days: 6, budget: 50000, month: 7 });
+    expect(ways.map(({ mode }) => mode)).toContain('car');
+    expect(best.mode).toBe('flight');
+    // The car is over the budget here too, so the bus is still the best.
+    expect(plan({ days: 6, budget: 10000, month: 7 }).best.mode).toBe('bus');
+  });
+
+  it('is null when every way is closed', () => {
+    const closed = { places, connections: connections.filter(({ to }) => to !== 'peak') };
+    expect(
+      planPlace(closed, { from: 'city', month: 12, days: 5, budget: 5000 }, places[3]),
+    ).toBeNull();
+  });
+
+  describe('findTimeProblem', () => {
+    const { best, ways } = plan({ days: 6, budget: 50000 });
+    const bus = ways[1];
+
+    it('has nothing to say about the best way', () => {
+      expect(findTimeProblem(best, { best, ways }, best.daysThere)).toBeNull();
+    });
+
+    it('offers a faster way or more days for a slower one', () => {
+      // 40 hours on the bus, against 10 in the air.
+      expect(findTimeProblem(bus, { best, ways }, best.daysThere)).toEqual({
+        extraDays: 1,
+        extraHours: 30,
+        faster: best,
+      });
+    });
+
+    it('is happy after those days are added', () => {
+      const longer = plan({ days: 7, budget: 50000 });
+      expect(findTimeProblem(longer.ways[1], longer, best.daysThere)).toBeNull();
+    });
+
+    it('asks for enough days when no way is fast enough', () => {
+      const short = plan({ days: 2, budget: 50000 });
+      expect(findTimeProblem(short.best, short, 0)).toEqual({
+        extraDays: 2,
+        extraHours: 0,
+        faster: null,
+      });
+    });
+  });
 });

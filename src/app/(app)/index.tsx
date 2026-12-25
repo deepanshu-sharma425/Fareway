@@ -21,7 +21,11 @@ import { countText, DESTINATIONS, MONTH_NAMES, STARTS, stopsOf, thisMonth } from
 import { useSession } from '@/session/SessionProvider';
 import { ease } from '@/theme';
 
-const destinations = DESTINATIONS.map(({ id, name }) => ({ value: id, name }));
+const destinations = DESTINATIONS.map(({ id, name, state, entry }) => ({
+  value: id,
+  name: entry && state !== name ? `${name}, ${state}` : name,
+  inSentence: name,
+}));
 
 /** The first search is a place that is at its best this month. */
 function firstTrip(): TripQuery {
@@ -58,7 +62,7 @@ export default function Home() {
       return;
     }
     change(shared);
-    const { budget, days, tag } = answer;
+    const { budget, days, tag, area } = answer;
     router.push({
       pathname: '/explore',
       params: {
@@ -66,6 +70,7 @@ export default function Home() {
         ...(budget !== null && { budget }),
         ...(days !== null && { days }),
         ...(tag !== null && { tag }),
+        ...(area !== null && { area }),
       },
     });
   }
@@ -94,24 +99,28 @@ export default function Home() {
             ? `${countText(result.routeCount, 'route')}, from ${formatRupees(lowestPrice)} per person`
             : `No route is open in ${MONTH_NAMES[trip.month - 1]}`}
         </Txt>
-        <Button label="Compare routes" onPress={() => openTrip(trip)} />
-
-        <View style={styles.more}>
-          {hasServer && <AskBar onUnderstood={openAnswer} />}
-          <View style={styles.links}>
-            <Link
-              href={{ pathname: '/explore', params: { from: trip.from, month: trip.month } }}
-              style={linkStyle}
-            >
-              Find places in your budget
-            </Link>
-            {hasServer && (
-              <Link href="/saved" style={linkStyle}>
-                Saved trips
-              </Link>
-            )}
-          </View>
+        <View style={styles.buttons}>
+          <Button label="Compare routes" onPress={() => openTrip(trip)} />
+          <Button
+            quiet
+            label="Help me choose a place"
+            onPress={() =>
+              router.navigate({
+                pathname: '/plan',
+                params: { from: trip.from, month: trip.month, travellers: trip.travellers },
+              })
+            }
+          />
         </View>
+
+        {hasServer && (
+          <View style={styles.more}>
+            <AskBar onUnderstood={openAnswer} />
+            <Link href="/saved" style={linkStyle}>
+              Saved trips
+            </Link>
+          </View>
+        )}
       </Animated.View>
     </MapLayout>
   );
@@ -148,8 +157,11 @@ const styles = StyleSheet.create({
   brand: { fontSize: 18, lineHeight: 48 },
   account: { height: 48, flexShrink: 1, justifyContent: 'center' },
   form: { gap: 20 },
+  buttons: { gap: 12 },
   more: { marginTop: 12, gap: 8 },
-  links: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 },
 });
 
-const linkStyle = [textStyle({ weight: 'medium', tone: 'green' }), { paddingVertical: 12 }];
+const linkStyle = [
+  textStyle({ weight: 'medium', tone: 'green' }),
+  { alignSelf: 'flex-start' as const, paddingVertical: 12 },
+];

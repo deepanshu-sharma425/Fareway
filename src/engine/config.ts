@@ -30,12 +30,21 @@ export const CONFIG = {
   /** Drop a route if another one is this many times better in price, hours and tiredness. */
   clearlyWorse: 1.1,
 
+  plan: {
+    /** A route may take 1.5 x the travel time of the fastest one with the same transport. */
+    slowest: 1.5,
+    /** Two ways that differ by less than this, there and back together, take about as long. */
+    sameHours: 12,
+    /** Losing less than this is not worth another day of holiday. */
+    spareDays: 0.25,
+  },
+
   cons: { longRoadHours: 12, manyChanges: 2, fareSwing: 1.8 },
 
   data: {
     warnAfterDays: 180,
     /** Straight-line km per door-to-door hour that no real trip can beat. */
-    maxSpeedKmh: { flight: 400, train: 120, bus: 75, taxi: 80, car: 80 } satisfies Record<
+    maxSpeedKmh: { flight: 550, train: 120, bus: 75, taxi: 80, car: 80 } satisfies Record<
       Mode,
       number
     >,

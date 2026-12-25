@@ -11,12 +11,20 @@ interface Props {
   label: string;
   onPress: () => void;
   busy?: boolean;
+  /** White with a green edge, for the second choice on a screen. */
+  quiet?: boolean;
 }
 
-export function Button({ label, onPress, busy = false }: Props) {
+export function Button({ label, onPress, busy = false, quiet = false }: Props) {
+  const tone = quiet ? 'green' : 'paper';
   return (
-    <Tap onPress={onPress} disabled={busy} aria-busy={busy} style={styles.button}>
-      <Txt weight="semibold" tone="paper">
+    <Tap
+      onPress={onPress}
+      disabled={busy}
+      aria-busy={busy}
+      style={[styles.button, quiet && styles.quiet]}
+    >
+      <Txt weight="semibold" tone={tone} style={styles.label}>
         {label}
       </Txt>
       {busy ? (
@@ -24,7 +32,7 @@ export function Button({ label, onPress, busy = false }: Props) {
           <TravelLine active={false} busy />
         </View>
       ) : (
-        <Arrow to="right" tint={color.paper} />
+        <Arrow to="right" tint={color[tone]} />
       )}
     </Tap>
   );
@@ -32,13 +40,17 @@ export function Button({ label, onPress, busy = false }: Props) {
 
 const styles = StyleSheet.create({
   button: {
-    height: 56,
+    minHeight: 56,
+    paddingVertical: 12,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: 16,
     backgroundColor: color.green,
     borderRadius: 6,
   },
+  quiet: { backgroundColor: color.paper, borderWidth: 1.5, borderColor: color.green },
+  label: { flexShrink: 1 },
   busy: { width: 48 },
 });

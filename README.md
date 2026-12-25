@@ -1,12 +1,28 @@
 # Raasta
 
-Raasta plans trips in India by flight, train, bus, taxi and car. You say where you want to go, and it
-compares the ways to get there by price, comfort and time. It is one code base for the web, Android
-and iPhone.
+Raasta plans trips from India by flight, train, bus, taxi and car. You say where you want to go, and it
+compares the ways to get there by price, comfort and time. If you do not know where to go, it asks you
+five questions and suggests three places. It is one code base for the web, Android and iPhone.
 
 |                                                                  Pick a trip                                                                   |                                                      Compare the routes                                                      |                                                        See every step                                                        |
 | :--------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: |
 | <img src="docs/screenshots/home.png" width="250" alt="Home screen with a line map and the sentence: From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/routes.png" width="250" alt="Three routes from Delhi to Leh with price, hours and the changes" /> | <img src="docs/screenshots/route.png" width="250" alt="One route in detail: each bus, its fare, and what to keep in mind" /> |
+
+## Not sure where to go?
+
+|                                                              Answer five questions                                                              |                                                            Get three places                                                            |                                                        See what it costs                                                         |
+| :---------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/question.png" width="250" alt="Question 2 of 5: What kind of place? Mountains, beach, cities and forts, and more" /> | <img src="docs/screenshots/picks.png" width="250" alt="Three places picked by AI, each with its price, the money left and a reason" /> | <img src="docs/screenshots/costs.png" width="250" alt="Goa by train: this takes 42 hours longer. Go by flight, or add 2 days" /> |
+
+1. **Questions.** How many days, what kind of place, India or another country, how much you can spend,
+   and where and when you start. You can add a wish in your own words, such as "snow, good for
+   children".
+2. **Suggestions.** The app finds every place that fits your days and budget. AI picks the best three
+   and says why.
+3. **Costs.** Travel, hotel, food, getting around and visa, for each person and for the group.
+4. **Another way to get there.** Pick the train instead of the flight, and the app tells you how many
+   hours longer it takes and how much time you have left there. Then you change the transport, or add
+   days. Both buttons show the new price.
 
 ## What it does
 
@@ -15,8 +31,10 @@ and iPhone.
 - **Tells you the bad parts too.** A night on a bus, 29 hours by road, or a climb that is too fast for
   your body.
 - **Knows the seasons.** In December it says which roads are closed or risky, and why.
-- **Finds places in your budget.** Give it an amount and a number of days. It adds up travel, stay and
-  food, and shows what is left.
+- **Suggests a place.** Mountains, beaches, old cities or spiritual places, in India and in seven
+  other countries.
+- **Finds places in your budget.** Give it an amount and a number of days. It adds up travel, stay,
+  food and visa, and shows what is left.
 - **Understands a sentence.** "3 days in the hills under ₹8,000" is enough. English, Hindi and Hinglish
   all work.
 - **Keeps your trips.** Sign up with an email or with Google, save routes, and delete your account
@@ -125,7 +143,7 @@ scan it first, because it is not from the Play Store. Raasta runs on Android 7 a
 
 The website brings its own server, and an app file can't. So without a server address, the app opens
 straight on the trip planner. Routes, prices, closed roads and the budget search all work, even without
-internet. Sign in, AI search and saved trips stay hidden, because they need the server. To turn them on:
+internet. So do the five questions, but there the app picks the three places itself, without AI. Sign in, AI search and saved trips stay hidden, because they need the server. To turn them on:
 
 1. [Put the server online](#put-it-online).
 2. Give the app its address. In `app.json`, replace `"expo-router"` with this:
@@ -182,10 +200,29 @@ The route engine is plain TypeScript in [src/engine/](src/engine/). It knows not
 
 All the numbers behind these rules are in [src/engine/config.ts](src/engine/config.ts).
 
-### AI search
+### Finding a place
 
-The AI has one small job: it turns your sentence into a search. Prices, hours and routes come from the
-engine, and every reply on the screen is written by the app. So the AI can't invent a fare or a place.
+For each place, the engine plans the whole trip there and back, once for every kind of transport.
+
+- It takes the most comfortable seats that your budget allows, and leaves out routes that take far
+  longer than others with the same transport.
+- The best way is the fastest one you can pay for. If two ways take about as long, it is the cheaper
+  one.
+- A place fits when the money is enough, and when the days left after the travel are enough for it.
+- If you pick a slower way, the engine compares the time you have left with the time of the best way.
+  From that it works out how many days to add.
+
+The code is in [src/engine/budget.ts](src/engine/budget.ts).
+
+### What the AI does
+
+The AI has two small jobs. Prices, hours and routes always come from the engine.
+
+- **It turns your sentence into a search.** The app checks every field and writes the reply itself.
+- **It picks three places from the list that already fits**, and gives a short reason for each. It
+  can't name a place that is not in the list. A reason with a number, a price or a promise of safety is
+  not shown, and the app's own text about the place takes its spot. If the AI does not answer in a few
+  seconds, the app picks the places itself and says so.
 
 The server shares the requests between three models on Groq: `gpt-oss-120b`, `gpt-oss-20b` and
 `qwen3.8-27b`.
@@ -197,10 +234,11 @@ The server shares the requests between three models on Groq: `gpt-oss-120b`, `gp
 
 Groq counts its limits per organization and per model, not per key. Keys from one organization share
 one limit, so the three models give you the extra room, and extra keys are only a backup. On the free
-plan each model had 100 requests a day in December 2026, which makes about 300 searches a day.
+plan each model had 100 requests a day in December 2026, which makes about 300 AI answers a day.
 
-The code is in [src/server/balancer.ts](src/server/balancer.ts) and
-[src/server/askPrompt.ts](src/server/askPrompt.ts).
+The code is in [src/server/balancer.ts](src/server/balancer.ts),
+[src/server/askPrompt.ts](src/server/askPrompt.ts) and
+[src/server/suggestPrompt.ts](src/server/suggestPrompt.ts).
 
 ### Accounts
 
@@ -208,8 +246,8 @@ The code is in [src/server/balancer.ts](src/server/balancer.ts) and
   database to install.
 - Passwords are stored only as scrypt hashes. Session tokens are stored only as hashes too, and they
   end after 60 days.
-- After 8 wrong passwords for one email, sign-in waits up to 15 minutes. AI search allows 20 sentences
-  an hour per person.
+- After 8 wrong passwords for one email, sign-in waits up to 15 minutes. The AI answers each
+  person 20 times an hour.
 - With Google, the server does the exchange and checks who signed in. The client secret never reaches
   the phone or the browser.
 - Google can confirm who owns a Gmail address, and an email sign-up can't. So if you sign up with a
@@ -228,6 +266,7 @@ The screens and the server are in one project. Files that end in `+api.ts` in
 | `GET` or `DELETE /api/auth/me`                     | Who is signed in, or delete the account         |
 | `/api/auth/google`, then `/callback` and `/finish` | The three steps of Google sign-in               |
 | `POST /api/ask`                                    | Turns a sentence into a search. Needs a session |
+| `POST /api/suggest`                                | AI picks three places. Needs a session          |
 | `GET` or `POST /api/trips`                         | List saved trips, or save one                   |
 | `DELETE /api/trips/:id`                            | Remove a saved trip                             |
 
@@ -237,7 +276,7 @@ The screens and the server are in one project. Files that end in `+api.ts` in
 src/
   app/          Screens and API routes. Every file is an address.
     (auth)/     Sign in, sign up, and the return from Google
-    (app)/      Home, routes, one route, budget search, saved trips
+    (app)/      Home, questions, suggestions, costs, routes, saved trips
     api/        The server
   components/   The map, the sentence, buttons, sheets
   engine/       Route engine, with tests
@@ -295,11 +334,15 @@ Then [connect the Android app](#connect-the-app-to-your-server) to the same addr
 
 Every price and travel time is an estimate, so check before you book.
 
-The app covers 3 starting points, 12 destinations and 142 connections. For 93 connections a web search
-found a page with the fare and the time. The other 49 are our own estimates: 36 trips with your own
-car, worked out from the distance, and 13 where no clear fare was found.
+The app covers 3 starting points, 24 destinations and 168 connections. 16 destinations are in India and
+8 are in other countries. For 115 connections a web search found a page with the fare and the time. The
+other 53 are our own estimates: 36 trips with your own car, worked out from the distance, and 17 where
+no clear fare was found.
 [DATA_TO_CHECK.md](DATA_TO_CHECK.md) lists them. In the app, each fare links to its source or says "Our
 own estimate".
+
+The daily costs for hotel, food and getting around are our own estimates for simple travel. Visa rules
+are for people with an Indian passport, and they can change. Each one links to the page it is from.
 
 ## Known limits
 
@@ -307,10 +350,12 @@ own estimate".
   and the iPhone version has never been opened.
 - Google sign-in was tested with a stand-in for Google, not with a real client ID.
 - No "forgot password" and no check that an email is real. Both need a service that sends emails.
-- Trips start in Delhi, Jaipur or Chandigarh.
+- Trips start in Delhi, Jaipur or Chandigarh. Trips to other countries leave from Delhi, by flight, and
+  to Kathmandu also by bus.
 - No departure times, and a train that runs three days a week looks as if it runs every day.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
 # Fareway

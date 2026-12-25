@@ -6,7 +6,7 @@ import { formatRupees } from '../src/engine/prosCons';
 import type { PlaceTag } from '../src/engine/types';
 import { MONTHS, readMonth } from './print';
 
-const TAGS: readonly string[] = ['mountain', 'heritage', 'spiritual', 'weekend'];
+const TAGS: readonly string[] = ['mountain', 'beach', 'heritage', 'spiritual', 'weekend'];
 const isTag = (text: string): text is PlaceTag => TAGS.includes(text);
 
 const describe = ({ place, cost, moneyLeft, daysThere }: BudgetTrip) =>

@@ -93,6 +93,15 @@ describe('createBalancer', () => {
     expect(await balancer.ask(QUESTION)).toEqual({ value: 'fine', model: 'c' });
   });
 
+  it('stops after a few seconds, because a person is waiting', async () => {
+    const { balancer, calls, clock } = setUp(['k1', 'k2'], () => {
+      clock.time += 5000;
+      return 'offline';
+    });
+    expect(await balancer.ask(QUESTION)).toBeNull();
+    expect(calls).toHaveLength(2);
+  });
+
   it('gives up without an error when nothing works', async () => {
     expect(await setUp(['k1'], () => 'offline').balancer.ask(QUESTION)).toBeNull();
     expect(await setUp([], () => ({ status: 200 })).balancer.ask(QUESTION)).toBeNull();

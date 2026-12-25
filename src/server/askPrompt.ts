@@ -1,4 +1,4 @@
-import type { Filter, Month, Network, PlaceRole, PlaceTag } from '@/engine/types';
+import type { Area, Filter, Month, Network, PlaceRole, PlaceTag } from '@/engine/types';
 import type { AskResult } from '@/lib/ask';
 
 /**
@@ -7,7 +7,8 @@ import type { AskResult } from '@/lib/ask';
  */
 
 const FILTERS: readonly Filter[] = ['price', 'comfort', 'mix'];
-const TAGS: readonly PlaceTag[] = ['mountain', 'heritage', 'spiritual', 'weekend'];
+const TAGS: readonly PlaceTag[] = ['mountain', 'beach', 'heritage', 'spiritual', 'weekend'];
+const AREAS: readonly Area[] = ['india', 'abroad'];
 
 const idsWithRole = (network: Network, role: PlaceRole) =>
   network.places.filter(({ roles }) => roles.includes(role)).map(({ id }) => id);
@@ -32,6 +33,7 @@ export function getSchema(network: Network) {
     budget: wholeNumber,
     days: wholeNumber,
     tag: choice(TAGS),
+    area: choice(AREAS),
   };
   return {
     type: 'object',
@@ -77,12 +79,15 @@ Fields. Use null for anything the sentence does not say. Never guess.
 - budget: rupees for one person for the whole trip. "8k" is 8000. If the budget is for a group,
   divide it by the number of people.
 - days: length of the trip. A weekend is 2, a long weekend is 3, a week is 7.
-- tag: "mountain", "heritage", "spiritual" or "weekend" (short trips).
+- tag: "mountain", "beach", "heritage" (cities, forts and history), "spiritual" or "weekend" (short
+  trips).
+- area: "abroad" only if they say another country, "india" only if they say India. Else null.
 
 Examples:
 "3 days in the hills under 5k" is budget, days 3, budget 5000, tag mountain, all else null.
 "banaras jana hai sasta wala" is trip, to varanasi, filter price, all else null.
-"mumbai se goa" is trip, otherFrom Mumbai, otherTo Goa, all else null.
+"mumbai se pune" is trip, otherFrom Mumbai, otherTo Pune, all else null.
+"beach trip abroad" is budget, tag beach, area abroad, all else null.
 "plan something" is unclear, all else null.`;
 }
 
@@ -140,6 +145,7 @@ export function readAnswer(network: Network, answer: unknown): AskResult | null 
     budget: inRange(raw.budget, 500, 500_000),
     days: inRange(raw.days, 1, 30),
     tag: oneOf(TAGS, raw.tag) ?? tag,
+    area: oneOf(AREAS, raw.area),
   });
 
   if (inState.length > 1) {

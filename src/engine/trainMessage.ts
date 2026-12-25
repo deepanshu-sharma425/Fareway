@@ -21,6 +21,9 @@ export function getTrainMessage(
   start: Place,
   end: Place,
 ): string | null {
+  // Nobody expects a train to another country.
+  if (start.entry || end.entry) return null;
+
   for (const [place, verb] of [
     [end, 'reaches'],
     [start, 'leaves'],

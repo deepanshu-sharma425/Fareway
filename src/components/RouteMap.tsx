@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Platform } from 'react-native';
 import Animated, {
   Easing,
@@ -22,37 +22,55 @@ import { color } from '@/theme';
 const WIDTH = 360;
 const PAD = { x: 26, top: 30, bottom: 26 };
 
-const lons = network.places.map(({ lon }) => lon);
-const lats = network.places.map(({ lat }) => lat);
-const [west, east] = [Math.min(...lons), Math.max(...lons)];
-const [south, north] = [Math.min(...lats), Math.max(...lats)];
-/** A degree of longitude is shorter than a degree of latitude this far from the equator. */
-const squeeze = Math.cos((((north + south) / 2) * Math.PI) / 180);
-const scale = (WIDTH - 2 * PAD.x) / ((east - west) * squeeze);
-const HEIGHT = (north - south) * scale + PAD.top + PAD.bottom;
+type Point = { x: number; y: number };
+type ToPoint = (place: Place) => Point;
+
+/** The part of the world that a map shows. */
+function getBounds(places: readonly Place[]) {
+  const lons = places.map(({ lon }) => lon);
+  const lats = places.map(({ lat }) => lat);
+  const [west, east] = [Math.min(...lons), Math.max(...lons)];
+  const [south, north] = [Math.min(...lats), Math.max(...lats)];
+  /** A degree of longitude is shorter than a degree of latitude this far from the equator. */
+  const squeeze = Math.cos((((north + south) / 2) * Math.PI) / 180);
+  return { west, east, south, north, squeeze };
+}
+
+/** The first map is north India, where most places are. Its shape is the shape of every map. */
+const NEAR = getBounds(network.places.filter(({ lat, entry }) => lat > 24 && !entry));
+const INNER_WIDTH = WIDTH - 2 * PAD.x;
+const INNER_HEIGHT =
+  ((NEAR.north - NEAR.south) * INNER_WIDTH) / ((NEAR.east - NEAR.west) * NEAR.squeeze);
+const HEIGHT = INNER_HEIGHT + PAD.top + PAD.bottom;
 
 export const MAP_RATIO = WIDTH / HEIGHT;
 
-const toPoint = ({ lon, lat }: Place) => ({
-  x: PAD.x + (lon - west) * squeeze * scale,
-  y: PAD.top + (north - lat) * scale,
-});
+const isNear = ({ lat, lon }: Place) =>
+  lat >= NEAR.south && lat <= NEAR.north && lon >= NEAR.west && lon <= NEAR.east;
 
-const points = new Map(network.places.map((place) => [place.id, toPoint(place)]));
+/** A route that leaves north India gets a map of its own, with the route in the middle. */
+function getToPoint(stops: readonly Place[]): ToPoint {
+  const { west, east, south, north, squeeze } = stops.every(isNear) ? NEAR : getBounds(stops);
+  const [wide, high] = [(east - west) * squeeze, north - south];
+  const scale = Math.min(INNER_WIDTH / Math.max(wide, 0.1), INNER_HEIGHT / Math.max(high, 0.1));
+  const left = PAD.x + (INNER_WIDTH - wide * scale) / 2;
+  const top = PAD.top + (INNER_HEIGHT - high * scale) / 2;
+  return ({ lon, lat }) => ({
+    x: left + (lon - west) * squeeze * scale,
+    y: top + (north - lat) * scale,
+  });
+}
 
-/** Every connected pair once, as one path. Cars go from anywhere to anywhere, so they are left out. */
-const networkPath = [
+const isInside = ({ x, y }: Point) => x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT;
+
+/** Every connected pair once. Cars go from anywhere to anywhere, so they are left out. */
+const PAIRS = [
   ...new Set(
     network.connections
       .filter(({ mode }) => mode !== 'car')
       .map(({ from, to }) => [from, to].sort().join('|')),
   ),
-]
-  .map((pair) => {
-    const [a, b] = pair.split('|').map((id) => points.get(id)!);
-    return `M${a.x} ${a.y}L${b.x} ${b.y}`;
-  })
-  .join('');
+].map((pair) => pair.split('|'));
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -64,6 +82,20 @@ const FONT = Platform.select({
 });
 
 export function RouteMap({ stops }: { stops: readonly Place[] }) {
+  const { toPoint, dots, lines } = useMemo(() => {
+    const place = getToPoint(stops);
+    const points = new Map(network.places.map((item) => [item.id, place(item)]));
+    return {
+      toPoint: place,
+      dots: [...points].filter(([, point]) => isInside(point)),
+      // A line to a place outside the map would stop at the edge, so it is left out.
+      lines: PAIRS.map((pair) => pair.map((id) => points.get(id)!))
+        .filter((pair) => pair.every(isInside))
+        .map(([a, b]) => `M${a.x} ${a.y}L${b.x} ${b.y}`)
+        .join(''),
+    };
+  }, [stops]);
+
   // The key restarts the drawing when the route changes.
   return (
     <Svg
@@ -73,16 +105,18 @@ export function RouteMap({ stops }: { stops: readonly Place[] }) {
       accessibilityRole="image"
       accessibilityLabel={`Map: ${stops.map(({ name }) => name).join(' to ')}`}
     >
-      <Path d={networkPath} stroke={color.line} strokeWidth={0.75} fill="none" />
-      {network.places.map(({ id }) => (
-        <Circle key={id} cx={points.get(id)!.x} cy={points.get(id)!.y} r={2} fill="#B9C2BD" />
+      <Path d={lines} stroke={color.line} strokeWidth={0.75} fill="none" />
+      {dots.map(([id, { x, y }]) => (
+        <Circle key={id} cx={x} cy={y} r={2} fill="#B9C2BD" />
       ))}
-      {stops.length > 1 && <DrawnRoute key={stops.map(({ id }) => id).join()} stops={stops} />}
+      {stops.length > 1 && (
+        <DrawnRoute key={stops.map(({ id }) => id).join()} stops={stops} toPoint={toPoint} />
+      )}
     </Svg>
   );
 }
 
-function DrawnRoute({ stops }: { stops: readonly Place[] }) {
+function DrawnRoute({ stops, toPoint }: { stops: readonly Place[]; toPoint: ToPoint }) {
   const line = stops.map(toPoint);
   const lengths = line.map(({ x, y }, i) =>
     i === 0 ? 0 : Math.hypot(x - line[i - 1].x, y - line[i - 1].y),
@@ -122,7 +156,7 @@ function DrawnRoute({ stops }: { stops: readonly Place[] }) {
         animatedProps={lineProps}
       />
       {stops.map((place, i) => (
-        <Stop key={place.id} place={place} at={marks[i]} drawn={drawn} />
+        <Stop key={place.id} point={line[i]} at={marks[i]} drawn={drawn} />
       ))}
       <AnimatedCircle
         r={5}
@@ -131,15 +165,15 @@ function DrawnRoute({ stops }: { stops: readonly Place[] }) {
         strokeWidth={1.5}
         animatedProps={dotProps}
       />
-      {[stops[0], stops[stops.length - 1]].map((place) => (
-        <PlaceName key={place.id} place={place} others={stops} />
+      {[0, stops.length - 1].map((i) => (
+        <PlaceName key={stops[i].id} name={stops[i].name} point={line[i]} line={line} />
       ))}
     </G>
   );
 }
 
-function Stop({ place, at, drawn }: { place: Place; at: number; drawn: SharedValue<number> }) {
-  const { x, y } = toPoint(place);
+function Stop({ point, at, drawn }: { point: Point; at: number; drawn: SharedValue<number> }) {
+  const { x, y } = point;
   const props = useAnimatedProps(() => ({
     r: 4.5 * Math.min(1, Math.max(0, (drawn.get() - at) * 12 + (at === 0 ? 1 : 0))),
   }));
@@ -156,9 +190,10 @@ function Stop({ place, at, drawn }: { place: Place; at: number; drawn: SharedVal
 }
 
 /** The name goes on the side away from the rest of the route, and stays inside the map. */
-function PlaceName({ place, others }: { place: Place; others: readonly Place[] }) {
-  const { x, y } = toPoint(place);
-  const middle = others.map(toPoint).reduce((sum, point) => sum + point.y, 0) / others.length;
+function PlaceName(props: { name: string; point: Point; line: readonly Point[] }) {
+  const { name, line } = props;
+  const { x, y } = props.point;
+  const middle = line.reduce((sum, point) => sum + point.y, 0) / line.length;
   const anchor = x < WIDTH * 0.25 ? 'start' : x > WIDTH * 0.75 ? 'end' : 'middle';
   const text = {
     x: anchor === 'start' ? x - 6 : anchor === 'end' ? x + 6 : x,
@@ -172,10 +207,10 @@ function PlaceName({ place, others }: { place: Place; others: readonly Place[] }
     <G>
       {/* A white edge keeps the name readable on top of the thin lines. */}
       <SvgText {...text} fill={color.paper} stroke={color.paper} strokeWidth={5}>
-        {place.name}
+        {name}
       </SvgText>
       <SvgText {...text} fill={color.ink}>
-        {place.name}
+        {name}
       </SvgText>
     </G>
   );

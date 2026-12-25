@@ -6,6 +6,7 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { color } from '@/theme';
 
+import { Arrow } from './Arrow';
 import { Tap } from './Tap';
 import { TravelLine } from './TravelLine';
 import { textStyle, Txt } from './Txt';
@@ -15,10 +16,12 @@ interface Props extends TextInputProps {
   error?: string;
   /** Hides the text and adds a Show button. */
   secret?: boolean;
+  /** Shows an arrow next to the text, where the keyboard can't cover it. */
+  onSend?: () => void;
   ref?: Ref<TextInputInstance>;
 }
 
-export function Field({ label, error, secret = false, ref, ...input }: Props) {
+export function Field({ label, error, secret = false, onSend, ref, ...input }: Props) {
   const [isFocused, setIsFocused] = useState(false);
   const [isShown, setIsShown] = useState(false);
 
@@ -35,6 +38,7 @@ export function Field({ label, error, secret = false, ref, ...input }: Props) {
           selectionColor={color.green}
           placeholderTextColor={color.soft}
           secureTextEntry={secret && !isShown}
+          onSubmitEditing={onSend}
           {...input}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
@@ -49,6 +53,16 @@ export function Field({ label, error, secret = false, ref, ...input }: Props) {
             <Txt size="small" weight="medium" tone="soft">
               {isShown ? 'Hide' : 'Show'}
             </Txt>
+          </Tap>
+        )}
+        {onSend && (
+          <Tap
+            onPress={onSend}
+            disabled={!input.value}
+            accessibilityLabel="Next"
+            style={styles.send}
+          >
+            <Arrow to="right" tint={input.value ? color.green : color.soft} />
           </Tap>
         )}
       </View>
@@ -74,9 +88,11 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 48,
     padding: 0,
-    // Web only: the green line already shows the focus.
+    // Web only: the green line already shows the focus. Browsers draw the "auto" style at any width.
+    outlineStyle: 'solid',
     outlineWidth: 0,
   },
   show: { height: 48, paddingLeft: 16, justifyContent: 'center' },
+  send: { width: 48, height: 48, alignItems: 'flex-end', justifyContent: 'center' },
   error: { marginTop: 8 },
 });

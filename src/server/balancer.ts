@@ -20,7 +20,9 @@ export const MODELS: readonly Model[] = [
 
 const URL = 'https://api.groq.com/openai/v1/chat/completions';
 const MAX_TRIES = 5;
-const TIMEOUT_MS = 8000;
+const TIMEOUT_MS = 5000;
+/** After this long no other model gets a try, because a person is waiting. */
+const GIVE_UP_MS = 9000;
 const REST_MS = { limit: 60_000, badKey: 60 * 60_000, serverError: 30_000 };
 
 /** One key used with one model. */
@@ -122,7 +124,8 @@ export function createBalancer(options: Options): Balancer {
   return {
     async ask(question) {
       const tried: Slot[] = [];
-      while (tried.length < MAX_TRIES) {
+      const start = now();
+      while (tried.length < MAX_TRIES && now() - start < GIVE_UP_MS) {
         const slot = pick(tried);
         if (!slot) return null;
         tried.push(slot);

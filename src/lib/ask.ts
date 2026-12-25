@@ -1,4 +1,4 @@
-import type { Filter, Month, PlaceTag } from '@/engine/types';
+import type { Area, Filter, Month, PlaceTag } from '@/engine/types';
 
 export const ASK_MAX_LENGTH = 300;
 
@@ -20,6 +20,7 @@ export type AskSearch =
       budget: number | null;
       days: number | null;
       tag: PlaceTag | null;
+      area: Area | null;
     };
 
 export type AskProblem =

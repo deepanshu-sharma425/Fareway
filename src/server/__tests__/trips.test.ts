@@ -57,7 +57,7 @@ describe('readTripBody', () => {
   });
 
   it.each([
-    ['an unknown place', { from: 'goa' }],
+    ['an unknown place', { from: 'pune' }],
     ['the same place twice', { to: 'delhi' }],
     ['month 13', { month: 13 }],
     ['half a person', { travellers: 1.5 }],
