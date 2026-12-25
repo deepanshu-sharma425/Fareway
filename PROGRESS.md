@@ -15,6 +15,7 @@ Work stops after each phase until the user says "next".
 
 | Command                                         | What it does                                                    |
 | ----------------------------------------------- | --------------------------------------------------------------- |
+| `npm run web -- --port 8090`                    | Opens the test page in the browser                              |
 | `npm run route -- delhi leh 7 4`                | Top 3 routes per filter: from, to, month, travellers            |
 | `npm run budget -- delhi 5000 3 10 mountain`    | Budget search: from, budget, days, month, optional tag          |
 | `npm test`, `npm run typecheck`, `npm run lint` | Tests, types, code style                                        |
@@ -52,4 +53,4 @@ Work stops after each phase until the user says "next".
 - No running days: a train that runs 3 days a week looks daily.
 - No clock times: the engine adds 2 hours per change and does not know when a train leaves.
 - `npm audit` reports problems in the development tools that Expo and Jest install. Not looked at yet.
-- The app itself still shows the Expo template screen.
+- `App.tsx` is a simple test page for the engine, tried in Chrome only. Phase 2 replaces it.
