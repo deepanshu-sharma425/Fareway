@@ -1,0 +1,6 @@
+node_modules
+package-lock.json
+AGENTS.md
+.claude
+.expo
+dist
