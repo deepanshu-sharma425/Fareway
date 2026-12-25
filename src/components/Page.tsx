@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,6 +32,7 @@ export function Page(props: {
   const { top, bottom } = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView behavior="padding" style={styles.page}>
+      <StatusBar style="dark" />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         // Outside the part that scrolls, so nothing slides under the clock.
@@ -42,12 +44,12 @@ export function Page(props: {
             <BackButton />
             {action}
           </View>
-          {title && (
+          {Boolean(title) && (
             <View style={styles.titles}>
               <Txt accessibilityRole="header" size="display" weight="medium">
                 {title}
               </Txt>
-              {subtitle && <Txt tone="soft">{subtitle}</Txt>}
+              {Boolean(subtitle) && <Txt tone="soft">{subtitle}</Txt>}
             </View>
           )}
           {children}

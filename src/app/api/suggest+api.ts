@@ -11,7 +11,7 @@ import {
 } from '@/server/suggestPrompt';
 
 export async function POST(request: Request) {
-  const user = getSignedInUser(request);
+  const user = await getSignedInUser(request);
   if (!user) return fail(401, 'Sign in again');
 
   const body = await readBody(request);

@@ -6,7 +6,12 @@ import { createGoogleSignIn } from './google';
 import { keep } from './keep';
 import { createTrips } from './trips';
 
-const getDb = () => keep('db', () => openDb(process.env.RAASTA_DB || '.data/raasta.db'));
+const getDb = () =>
+  keep('db', () => {
+    const address = process.env.DATABASE_URL?.trim();
+    if (!address) throw new Error('Accounts need DATABASE_URL in .env.local. See README.md.');
+    return openDb(address);
+  });
 
 export const getAccounts = () => createAccounts(getDb());
 export const getTrips = () => createTrips(getDb());
@@ -23,7 +28,7 @@ export const isDevelopment = () => process.env.NODE_ENV === 'development';
 
 /** The public address of the app. Behind a proxy the request does not know it. */
 export const getOrigin = (request: Request) =>
-  new URL(process.env.RAASTA_ORIGIN?.trim() || request.url).origin;
+  new URL(process.env.APP_ORIGIN?.trim() || request.url).origin;
 
 export const fail = (status: number, message: string, extra: object = {}) =>
   Response.json({ message, ...extra }, { status });
@@ -42,7 +47,7 @@ export function getToken(request: Request): string | null {
   return /^Bearer (\S+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? null;
 }
 
-export function getSignedInUser(request: Request): User | null {
+export async function getSignedInUser(request: Request): Promise<User | null> {
   const token = getToken(request);
   return token ? getAccounts().getUser(token) : null;
 }

@@ -3,19 +3,20 @@ import { checkSignIn, checkSignUp } from '@/lib/account';
 
 import { createAccounts } from '../accounts';
 import type { Session } from '../accounts';
-import { openDb } from '../db';
 import { createLimiter } from '../limit';
+
+import { openTestDb } from './testDb';
 
 const ASHA = { name: ' Asha ', email: 'Asha@Example.com ', password: 'mountain-road' };
 
-function setUp() {
+async function setUp() {
   const clock = { time: 1_000_000 };
-  return { clock, accounts: createAccounts(openDb(':memory:'), () => clock.time) };
+  return { clock, accounts: createAccounts(await openTestDb(), () => clock.time) };
 }
 
 describe('accounts', () => {
   it('signs up, signs in and signs out', async () => {
-    const { accounts } = setUp();
+    const { accounts } = await setUp();
     const first = await accounts.signUp(ASHA);
     expect(first?.user).toMatchObject({ name: 'Asha', email: 'asha@example.com' });
 
@@ -24,33 +25,33 @@ describe('accounts', () => {
     expect(second.user).toEqual(first?.user);
     expect(second.token).not.toBe(first?.token);
 
-    accounts.signOut(second.token);
-    expect(accounts.getUser(second.token)).toBeNull();
-    expect(accounts.getUser(first!.token)).toEqual(first?.user);
+    await accounts.signOut(second.token);
+    expect(await accounts.getUser(second.token)).toBeNull();
+    expect(await accounts.getUser(first!.token)).toEqual(first?.user);
   });
 
   it('refuses a second account with the same email, also when both arrive together', async () => {
-    const { accounts } = setUp();
+    const { accounts } = await setUp();
     const results = await Promise.all([accounts.signUp(ASHA), accounts.signUp(ASHA)]);
     expect(results.filter(Boolean)).toHaveLength(1);
     expect(await accounts.signUp({ ...ASHA, email: 'asha@example.com' })).toBeNull();
   });
 
   it('refuses a wrong password and an unknown email', async () => {
-    const { accounts } = setUp();
+    const { accounts } = await setUp();
     await accounts.signUp(ASHA);
     expect(await accounts.signIn({ email: ASHA.email, password: 'wrong' })).toBeNull();
     expect(await accounts.signIn({ email: 'x@y.in', password: ASHA.password })).toBeNull();
-    expect(accounts.getUser('made-up')).toBeNull();
+    expect(await accounts.getUser('made-up')).toBeNull();
   });
 
   it('ends a session after 60 days', async () => {
-    const { accounts, clock } = setUp();
+    const { accounts, clock } = await setUp();
     const session = await accounts.signUp(ASHA);
     clock.time += 59 * 86_400_000;
-    expect(accounts.getUser(session!.token)).not.toBeNull();
+    expect(await accounts.getUser(session!.token)).not.toBeNull();
     clock.time += 2 * 86_400_000;
-    expect(accounts.getUser(session!.token)).toBeNull();
+    expect(await accounts.getUser(session!.token)).toBeNull();
   });
 });
 

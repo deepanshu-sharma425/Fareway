@@ -1,49 +1,21 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
-import Animated, { FadeIn, FadeInDown, useReducedMotion } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
-import { network } from '@/data/network';
-import { searchTrip } from '@/engine/searchTrip';
 import { checkSignIn, checkSignUp } from '@/lib/account';
 import type { AccountForm, FormErrors, GoogleProblem } from '@/lib/account';
 import { api, ApiError } from '@/lib/api';
-import { stopsOf } from '@/lib/trip';
 import { useSession } from '@/session/SessionProvider';
-import { ease } from '@/theme';
+import { ease, GUTTER, WIDE } from '@/theme';
 
 import { Button } from './Button';
 import { Field } from './Field';
 import { GoogleButton } from './GoogleButton';
-import { MapLayout } from './MapLayout';
+import { Road } from './Road';
+import { SplitLayout } from './SplitLayout';
 import { textStyle, Txt } from './Txt';
-
-const SHOWN_TRIPS = [
-  ['delhi', 'leh'],
-  ['jaipur', 'varanasi'],
-  ['chandigarh', 'jaisalmer'],
-  ['delhi', 'srinagar'],
-  ['jaipur', 'mussoorie'],
-] as const;
-
-/** Real routes from the engine, one after the other. */
-function useShownStops() {
-  const [index, setIndex] = useState(0);
-  const isStill = useReducedMotion();
-  useEffect(() => {
-    if (isStill) return;
-    const timer = setInterval(() => setIndex((i) => (i + 1) % SHOWN_TRIPS.length), 4200);
-    return () => clearInterval(timer);
-  }, [isStill]);
-
-  return useMemo(() => {
-    const [from, to] = SHOWN_TRIPS[index];
-    const routes = searchTrip(network, { from, to, month: 7, travellers: 2 }).top.price;
-    const longest = [...routes].sort((a, b) => b.legs.length - a.legs.length)[0];
-    return stopsOf(longest?.legs ?? []);
-  }, [index]);
-}
 
 const TEXTS = {
   'sign-in': {
@@ -88,7 +60,6 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   const isSignUp = mode === 'sign-up';
   const { signIn, signUp, startGoogle } = useSession();
   const params = useLocalSearchParams<{ google?: string }>();
-  const stops = useShownStops();
   const hasGoogle = useHasGoogle();
 
   const [form, setForm] = useState<AccountForm>({ name: '', email: '', password: '' });
@@ -149,15 +120,7 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   }
 
   return (
-    <MapLayout
-      stops={stops}
-      mapShare={isSignUp ? 0.2 : 0.3}
-      header={
-        <Txt weight="semibold" style={styles.brand}>
-          Raasta
-        </Txt>
-      }
-    >
+    <SplitLayout header={null} board={<Welcome />} boardHeight={isSignUp ? 196 : 236}>
       <Animated.View entering={FadeInDown.duration(500).easing(ease)} style={styles.form}>
         <Txt accessibilityRole="header" size="display" weight="medium">
           {texts.title}
@@ -226,12 +189,34 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
           </Link>
         </View>
       </Animated.View>
-    </MapLayout>
+    </SplitLayout>
+  );
+}
+
+function Welcome() {
+  const isWide = useWindowDimensions().width >= WIDE;
+  return (
+    <View style={styles.welcome}>
+      <Animated.View
+        entering={FadeInDown.duration(600).easing(ease)}
+        style={{ paddingHorizontal: isWide ? 40 : GUTTER }}
+      >
+        <Txt weight="semibold" tone="paper" style={isWide ? styles.brandWide : styles.brand}>
+          Fareway
+        </Txt>
+        <Txt size={isWide ? 'title' : 'body'} tone="paper">
+          Know the way, and what it costs.
+        </Txt>
+      </Animated.View>
+      <Road />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  brand: { fontSize: 18, lineHeight: 48 },
+  welcome: { flex: 1, justifyContent: 'flex-end', gap: 20, paddingBottom: 20 },
+  brand: { fontSize: 44, lineHeight: 50, letterSpacing: -1.5 },
+  brandWide: { fontSize: 104, lineHeight: 112, letterSpacing: -4 },
   form: { gap: 24 },
   fields: { gap: 20 },
   buttons: { gap: 12 },

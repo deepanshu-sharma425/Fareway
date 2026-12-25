@@ -10,9 +10,9 @@ import type { ApiOptions } from '@/lib/api';
 import { getReturnTo, openGoogle } from './google';
 import { load, save } from './storage';
 
-const KEY = 'raasta.session';
+const KEY = 'fareway.session';
 /** Kept while the person is at Google. It proves that this app started the visit. */
-const GOOGLE_KEY = 'raasta.google';
+const GOOGLE_KEY = 'fareway.google';
 
 interface Session {
   token: string;

@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Raasta",
-    "slug": "raasta",
+    "name": "Fareway",
+    "slug": "fareway",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.raasta.app",
+      "package": "com.fareway.trips",
       "adaptiveIcon": {
         "backgroundColor": "#0B5D3B",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -47,7 +47,7 @@
         }
       ]
     ],
-    "scheme": "raasta",
+    "scheme": "fareway",
     "experiments": {
       "typedRoutes": true
     }

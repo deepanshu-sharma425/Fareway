@@ -21,10 +21,10 @@ export async function POST(request: Request) {
   }
   if (!isAllowedByGoogle(origin)) {
     return notReady(
-      `Google does not accept ${origin}. Use localhost, or set RAASTA_ORIGIN to an https address.`,
+      `Google does not accept ${origin}. Use localhost, or set APP_ORIGIN to an https address.`,
     );
   }
   const returnTo = asText((await readBody(request))?.returnTo);
   if (!isOurApp(returnTo, origin, isDevelopment())) return fail(400, 'Unknown app address');
-  return Response.json(google.begin(origin, returnTo));
+  return Response.json(await google.begin(origin, returnTo));
 }

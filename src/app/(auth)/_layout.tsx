@@ -14,9 +14,9 @@ export default function AuthLayout() {
         contentStyle: { backgroundColor: color.paper },
       }}
     >
-      <Stack.Screen name="sign-in" options={{ title: 'Sign in | Raasta' }} />
-      <Stack.Screen name="sign-up" options={{ title: 'Sign up | Raasta' }} />
-      <Stack.Screen name="google" options={{ title: 'Signing in | Raasta' }} />
+      <Stack.Screen name="sign-in" options={{ title: 'Sign in | Fareway' }} />
+      <Stack.Screen name="sign-up" options={{ title: 'Sign up | Fareway' }} />
+      <Stack.Screen name="google" options={{ title: 'Signing in | Fareway' }} />
     </Stack>
   );
 }

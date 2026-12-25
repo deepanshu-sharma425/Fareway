@@ -6,11 +6,12 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
+import { KindIcon } from '@/components/KindIcon';
 import { Options } from '@/components/Options';
 import { Page } from '@/components/Page';
 import { Sentence, Words } from '@/components/Sentence';
 import { Steps } from '@/components/Steps';
-import { FromBlank, MonthBlank, PeopleBlank } from '@/components/TripBlanks';
+import { MonthBlank, PeopleBlank, START_QUESTION, starts } from '@/components/TripBlanks';
 import { Txt } from '@/components/Txt';
 import { formatRupees } from '@/engine/prosCons';
 import {
@@ -26,10 +27,11 @@ import {
 } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
 import { hasServer } from '@/lib/server';
+import { setStart, useStart } from '@/lib/start';
 import { readNumber } from '@/lib/trip';
 import { ease } from '@/theme';
 
-const STEPS = 5;
+const STEPS = 6;
 
 /**
  * One question on each screen. An answer opens the next question as a new screen, so the back
@@ -38,8 +40,9 @@ const STEPS = 5;
 export default function PlanQuestions() {
   const params = useLocalSearchParams();
   const navigation = useNavigation();
-  const step = readNumber(params.step, 1, STEPS, 1);
   const plan = readPlan(params);
+  // Only the first question fills in the city, so a link without one starts there.
+  const step = params.from === plan.from ? readNumber(params.step, 1, STEPS, 1) : 1;
 
   function next(answer: Partial<Plan>) {
     // The second tap of a double tap comes when the next question is already open.
@@ -51,6 +54,7 @@ export default function PlanQuestions() {
   }
 
   const questions = [
+    <StartQuestion key="start" onAnswer={(from) => next({ from })} />,
     <DaysQuestion key="days" onAnswer={(days) => next({ days })} />,
     <KindQuestion key="kind" onAnswer={(tag) => next({ tag })} />,
     <AreaQuestion key="area" onAnswer={(area) => next({ area })} />,
@@ -90,10 +94,10 @@ function Question(props: { title: string; note?: string; children: ReactNode }) 
 }
 
 /** Remembers the answer, so it is still marked when the person comes back. */
-function useAnswer<T>(onAnswer: (value: T) => void) {
+function useAnswer<T>(onAnswer: (value: T) => void, before?: T) {
   const [answer, setAnswer] = useState<T>();
   return {
-    selected: answer,
+    selected: answer ?? before,
     onSelect: (value: T) => {
       setAnswer(value);
       onAnswer(value);
@@ -101,6 +105,26 @@ function useAnswer<T>(onAnswer: (value: T) => void) {
   };
 }
 
+function StartQuestion({ onAnswer }: { onAnswer: (from: string) => void }) {
+  const start = useStart();
+  const { selected, onSelect } = useAnswer(onAnswer, start ?? undefined);
+  return (
+    <Question title={START_QUESTION} note="Pick the city closest to you.">
+      <Options
+        label={START_QUESTION}
+        options={starts}
+        large
+        selected={selected}
+        onSelect={(from) => {
+          setStart(from);
+          onSelect(from);
+        }}
+      />
+    </Question>
+  );
+}
+
+const kinds = KINDS.map((kind) => ({ ...kind, icon: <KindIcon kind={kind.value} /> }));
 const days = DAYS.map((value) => ({ value, name: String(value) }));
 
 function DaysQuestion({ onAnswer }: { onAnswer: (days: number) => void }) {
@@ -116,7 +140,7 @@ function KindQuestion({ onAnswer }: { onAnswer: (tag: Plan['tag']) => void }) {
   const title = 'What kind of place?';
   return (
     <Question title={title}>
-      <Options label={title} options={KINDS} large {...useAnswer(onAnswer)} />
+      <Options label={title} options={kinds} large {...useAnswer(onAnswer)} />
     </Question>
   );
 }
@@ -175,7 +199,6 @@ function BudgetQuestion(props: { area: Plan['area']; onAnswer: (budget: number) 
 
 function LastQuestion({ plan }: { plan: Plan }) {
   const [last, setLast] = useState({
-    from: plan.from,
     month: plan.month,
     travellers: plan.travellers,
   });
@@ -184,14 +207,12 @@ function LastQuestion({ plan }: { plan: Plan }) {
 
   return (
     <Question
-      title="Where do you start?"
+      title="When do you go?"
       note={`${planText(plan)}, for ${formatRupees(plan.budget)} each.`}
     >
       <Animated.View entering={FadeInDown.duration(420).delay(80).easing(ease)} style={styles.last}>
         <Sentence>
-          <Words>From</Words>
-          <FromBlank selected={last.from} onSelect={(from) => change({ from })} />
-          <Words>in</Words>
+          <Words>In</Words>
           <MonthBlank selected={last.month} onSelect={(month) => change({ month })} />
           <Words>for</Words>
           <PeopleBlank

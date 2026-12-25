@@ -28,16 +28,18 @@ interface Props<T> {
   /** The question at the top of the sheet. */
   title: string;
   options: readonly Option<T>[];
-  selected: T;
+  /** null or a value that is not in the list shows the placeholder. */
+  selected: T | null;
+  placeholder?: string;
   onSelect: (value: T) => void;
   columns?: 1 | 2 | 3;
 }
 
 export function Blank<T extends string | number | null>(props: Props<T>) {
-  const { title, options, selected, onSelect, columns = 1 } = props;
+  const { title, options, selected, placeholder, onSelect, columns = 1 } = props;
   const [open, setOpen] = useState(false);
-  const current = options.find(({ value }) => value === selected) ?? options[0];
-  const text = current.inSentence ?? current.name;
+  const current = options.find(({ value }) => value === selected);
+  const text = current ? (current.inSentence ?? current.name) : (placeholder ?? '');
 
   return (
     <>
@@ -55,7 +57,7 @@ export function Blank<T extends string | number | null>(props: Props<T>) {
         <Options
           label={title}
           options={options}
-          selected={current.value}
+          selected={current?.value}
           columns={columns}
           onSelect={(value) => {
             onSelect(value);

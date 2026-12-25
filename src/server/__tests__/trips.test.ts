@@ -4,15 +4,16 @@ import { searchTrip } from '@/engine/searchTrip';
 import { legsOf, routeId } from '@/lib/trip';
 
 import { createAccounts } from '../accounts';
-import { openDb } from '../db';
 import { createTrips, readTripBody } from '../trips';
+
+import { openTestDb } from './testDb';
 
 const query = { from: 'delhi', to: 'leh', month: 7 as const, travellers: 2 };
 const [best, other] = searchTrip(network, query).top.price;
 const TRIP = { ...query, route: routeId(best.legs) };
 
 async function setUp() {
-  const db = openDb(':memory:');
+  const db = await openTestDb();
   const accounts = createAccounts(db);
   const add = async (email: string) =>
     (await accounts.signUp({ name: 'A', email, password: 'mountain-road' }))!;
@@ -22,30 +23,32 @@ async function setUp() {
 
 describe('saved trips', () => {
   it('saves once, lists the newest first and removes', async () => {
-    const { trips, asha } = await setUp();
-    const first = trips.save(asha.user.id, TRIP);
-    expect(trips.save(asha.user.id, TRIP)).toEqual(first);
-    const second = trips.save(asha.user.id, { ...TRIP, route: routeId(other.legs) });
-    expect(trips.list(asha.user.id)).toEqual([second, first]);
+    const { trips, asha, kabir } = await setUp();
+    const first = await trips.save(asha.user.id, TRIP);
+    expect(await trips.save(asha.user.id, TRIP)).toEqual(first);
+    const both = await Promise.all([1, 2].map(() => trips.save(kabir.user.id, TRIP)));
+    expect(both[0]).toEqual(both[1]);
+    const second = await trips.save(asha.user.id, { ...TRIP, route: routeId(other.legs) });
+    expect(await trips.list(asha.user.id)).toEqual([second, first]);
 
-    trips.remove(asha.user.id, first!.id);
-    expect(trips.list(asha.user.id)).toEqual([second]);
+    await trips.remove(asha.user.id, first!.id);
+    expect(await trips.list(asha.user.id)).toEqual([second]);
   });
 
   it('keeps the trips of two people apart', async () => {
     const { trips, asha, kabir } = await setUp();
-    const saved = trips.save(asha.user.id, TRIP);
-    expect(trips.list(kabir.user.id)).toEqual([]);
-    trips.remove(kabir.user.id, saved!.id);
-    expect(trips.list(asha.user.id)).toHaveLength(1);
+    const saved = await trips.save(asha.user.id, TRIP);
+    expect(await trips.list(kabir.user.id)).toEqual([]);
+    await trips.remove(kabir.user.id, saved!.id);
+    expect(await trips.list(asha.user.id)).toHaveLength(1);
   });
 
   it('goes away with the account, and so do the sessions', async () => {
     const { accounts, trips, asha } = await setUp();
-    trips.save(asha.user.id, TRIP);
-    accounts.deleteUser(asha.user.id);
-    expect(accounts.getUser(asha.token)).toBeNull();
-    expect(trips.list(asha.user.id)).toEqual([]);
+    await trips.save(asha.user.id, TRIP);
+    await accounts.deleteUser(asha.user.id);
+    expect(await accounts.getUser(asha.token)).toBeNull();
+    expect(await trips.list(asha.user.id)).toEqual([]);
     const again = { email: 'asha@example.com', password: 'mountain-road' };
     expect(await accounts.signIn(again)).toBeNull();
   });

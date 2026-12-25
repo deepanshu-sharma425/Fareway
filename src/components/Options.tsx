@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import type { ReactNode } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -12,6 +13,7 @@ export interface Option<T> {
   name: string;
   /** How the option reads inside the sentence, if that is different. */
   inSentence?: string;
+  icon?: ReactNode;
 }
 
 interface Props<T> {
@@ -32,7 +34,7 @@ export function Options<T extends string | number | null>(props: Props<T>) {
   const { label, options, selected, onSelect, columns = 1, large = false, style } = props;
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={label} style={[styles.options, style]}>
-      {options.map(({ value, name }, index) => {
+      {options.map(({ value, name, icon }, index) => {
         const isSelected = value === selected;
         return (
           <Animated.View
@@ -52,6 +54,7 @@ export function Options<T extends string | number | null>(props: Props<T>) {
               onPress={() => onSelect(value)}
               style={[styles.option, large && styles.large]}
             >
+              {icon}
               <Txt
                 size={large ? 'title' : 'body'}
                 weight={isSelected ? 'semibold' : 'regular'}
@@ -71,7 +74,7 @@ export function Options<T extends string | number | null>(props: Props<T>) {
 
 const styles = StyleSheet.create({
   options: { flexDirection: 'row', flexWrap: 'wrap' },
-  option: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  option: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 14 },
   large: { minHeight: 64, borderBottomWidth: 1, borderBottomColor: color.line },
   text: { fontSize: 20, lineHeight: 28 },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.yellow },

@@ -5,7 +5,7 @@ import { getSchema, getSystemPrompt, readAnswer } from '@/server/askPrompt';
 import { asText, fail, getSignedInUser, readBody } from '@/server/http';
 
 export async function POST(request: Request) {
-  const user = getSignedInUser(request);
+  const user = await getSignedInUser(request);
   if (!user) return fail(401, 'Sign in again');
 
   const text = asText((await readBody(request))?.text).trim();

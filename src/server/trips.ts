@@ -32,39 +32,35 @@ export function createTrips(db: Db, now = Date.now) {
   return {
     /** Newest first. */
     list: (userId: string) =>
-      db
-        .prepare(
-          `SELECT ${COLUMNS} FROM trips WHERE user_id = ? ORDER BY created_at DESC, rowid DESC`,
-        )
-        .all(userId)
-        .map((row) => ({ ...row })) as unknown as SavedTrip[],
+      db<SavedTrip>(`SELECT ${COLUMNS} FROM trips WHERE user_id = $1 ORDER BY position DESC`, [
+        userId,
+      ]),
 
     /** Saving the same trip twice returns the first one. null when the list is full. */
-    save(userId: string, trip: NewTrip): SavedTrip | null {
+    async save(userId: string, trip: NewTrip): Promise<SavedTrip | null> {
       const values = [userId, trip.from, trip.to, trip.month, trip.travellers, trip.route];
-      const known = db
-        .prepare(
-          `SELECT id FROM trips WHERE user_id = ? AND from_id = ? AND to_id = ? AND month = ?
-           AND travellers = ? AND route = ?`,
-        )
-        .get(...values) as { id: string } | undefined;
-      if (known) return { ...trip, id: known.id };
+      const [known] = await db<{ id: string | null; count: number }>(
+        `SELECT count(*)::int AS count, max(id) FILTER (
+           WHERE from_id = $2 AND to_id = $3 AND month = $4 AND travellers = $5 AND route = $6
+         ) AS id FROM trips WHERE user_id = $1`,
+        values,
+      );
+      if (known.id) return { ...trip, id: known.id };
+      if (known.count >= MAX_TRIPS) return null;
 
-      const { count } = db
-        .prepare('SELECT count(*) AS count FROM trips WHERE user_id = ?')
-        .get(userId) as { count: number };
-      if (count >= MAX_TRIPS) return null;
-
-      const id = randomUUID();
-      db.prepare(
-        `INSERT INTO trips (id, user_id, from_id, to_id, month, travellers, route, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      ).run(id, ...values, now());
-      return { ...trip, id };
+      // Two quick taps can both get here. The second one gets the id of the first.
+      const [saved] = await db<{ id: string }>(
+        `INSERT INTO trips (user_id, from_id, to_id, month, travellers, route, id, created_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         ON CONFLICT (user_id, from_id, to_id, month, travellers, route)
+         DO UPDATE SET route = excluded.route RETURNING id`,
+        [...values, randomUUID(), now()],
+      );
+      return { ...trip, id: saved.id };
     },
 
-    remove(userId: string, id: string): void {
-      db.prepare('DELETE FROM trips WHERE id = ? AND user_id = ?').run(id, userId);
+    async remove(userId: string, id: string): Promise<void> {
+      await db('DELETE FROM trips WHERE id = $1 AND user_id = $2', [id, userId]);
     },
   };
 }

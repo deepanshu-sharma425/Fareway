@@ -39,7 +39,7 @@ export function isAllowedByGoogle(origin: string): boolean {
 export function isOurApp(returnTo: string, origin: string, isDevelopment: boolean): boolean {
   return (
     returnTo === `${origin}/google` ||
-    /^raasta:\/\/\/?google$/.test(returnTo) ||
+    /^fareway:\/\/\/?google$/.test(returnTo) ||
     (isDevelopment && /^exps?:\/\/[\w.:-]+\/--\/google$/.test(returnTo))
   );
 }
@@ -118,13 +118,14 @@ export function createGoogleSignIn(options: Options) {
   }
 
   return {
-    begin(origin: string, returnTo: string): { url: string; secret: string } {
+    async begin(origin: string, returnTo: string): Promise<{ url: string; secret: string }> {
       const [state, secret, nonce, verifier] = [newToken(), newToken(), newToken(), newToken()];
-      db.prepare('DELETE FROM google_visits WHERE expires_at < ?').run(now());
-      db.prepare(
-        `INSERT INTO google_visits (state, secret_hash, nonce, verifier, return_to, expires_at)
-         VALUES (?, ?, ?, ?, ?, ?)`,
-      ).run(state, hashToken(secret), nonce, verifier, returnTo, now() + VISIT_MS);
+      await db(
+        `WITH old AS (DELETE FROM google_visits WHERE expires_at < $7)
+         INSERT INTO google_visits (state, secret_hash, nonce, verifier, return_to, expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6)`,
+        [state, hashToken(secret), nonce, verifier, returnTo, now() + VISIT_MS, now()],
+      );
 
       const url = withParams(AUTH_URL, {
         response_type: 'code',
@@ -142,16 +143,15 @@ export function createGoogleSignIn(options: Options) {
 
     /** Returns the address to send the browser to. */
     async callback(origin: string, params: URLSearchParams): Promise<string> {
-      const visit = db
-        .prepare(
-          `SELECT state, nonce, verifier, return_to FROM google_visits
-           WHERE state = ? AND user_id IS NULL AND expires_at > ?`,
-        )
-        .get(params.get('state') ?? '', now()) as unknown as Visit | undefined;
+      const [visit] = await db<Visit>(
+        `SELECT state, nonce, verifier, return_to FROM google_visits
+         WHERE state = $1 AND user_id IS NULL AND expires_at > $2`,
+        [params.get('state') ?? '', now()],
+      );
       if (!visit) return withParams(`${origin}/google`, { error: 'failed' });
 
-      const stop = (error: GoogleProblem) => {
-        db.prepare('DELETE FROM google_visits WHERE state = ?').run(visit.state);
+      const stop = async (error: GoogleProblem) => {
+        await db('DELETE FROM google_visits WHERE state = $1', [visit.state]);
         return withParams(visit.return_to, { error });
       };
       const googleCode = params.get('code');
@@ -163,24 +163,24 @@ export function createGoogleSignIn(options: Options) {
         return null;
       });
       if (!profile) return stop('failed');
-      const userId = accounts.findOrAddGoogleUser(profile);
+      const userId = await accounts.findOrAddGoogleUser(profile);
       if (!userId) return stop('password');
 
       const code = newToken();
-      db.prepare(
-        'UPDATE google_visits SET user_id = ?, code_hash = ?, expires_at = ? WHERE state = ?',
-      ).run(userId, hashToken(code), now() + CODE_MS, visit.state);
+      await db(
+        'UPDATE google_visits SET user_id = $1, code_hash = $2, expires_at = $3 WHERE state = $4',
+        [userId, hashToken(code), now() + CODE_MS, visit.state],
+      );
       return withParams(visit.return_to, { code });
     },
 
     /** null when the code is wrong, used or too old, or the secret belongs to another visit. */
-    finish(code: string, secret: string): Session | null {
-      const visit = db
-        .prepare(
-          `DELETE FROM google_visits WHERE code_hash = ? AND expires_at > ?
-           RETURNING user_id, secret_hash`,
-        )
-        .get(hashToken(code), now()) as { user_id: string; secret_hash: string } | undefined;
+    async finish(code: string, secret: string): Promise<Session | null> {
+      const [visit] = await db<{ user_id: string; secret_hash: string }>(
+        `DELETE FROM google_visits WHERE code_hash = $1 AND expires_at > $2
+         RETURNING user_id, secret_hash`,
+        [hashToken(code), now()],
+      );
       if (!visit || visit.secret_hash !== hashToken(secret)) return null;
       return accounts.startSession(visit.user_id);
     },

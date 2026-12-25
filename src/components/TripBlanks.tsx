@@ -10,7 +10,8 @@ interface Props<T> {
   onSelect: (value: T) => void;
 }
 
-const starts = STARTS.map(({ id, name }) => ({ value: id, name }));
+export const START_QUESTION = 'Where do you start?';
+export const starts = STARTS.map(({ id, name }) => ({ value: id, name }));
 const months = MONTH_NAMES.map((name, index) => ({
   value: (index + 1) as Month,
   name: name.slice(0, 3),
@@ -22,9 +23,10 @@ const people = Array.from({ length: MAX_TRAVELLERS }, (_, index) => ({
   inSentence: peopleText(index + 1),
 }));
 
-export const FromBlank = (props: Props<string>) => (
-  <Blank title="Where do you start?" options={starts} {...props} />
-);
+export const FromBlank = (props: {
+  selected: string | null;
+  onSelect: (value: string) => void;
+}) => <Blank title={START_QUESTION} options={starts} placeholder="your city" {...props} />;
 
 export const MonthBlank = (props: Props<Month>) => (
   <Blank title="Which month?" options={months} columns={3} {...props} />

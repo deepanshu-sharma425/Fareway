@@ -1,6 +1,6 @@
 # Progress
 
-Raasta plans trips from India by flight, train, bus, taxi and car. Read this file first in a new chat.
+Fareway plans trips from India by flight, train, bus, taxi and car. Read this file first in a new chat.
 Work stops after each phase until the user says "next". [README.md](README.md) explains how to start the
 app, the settings, the commands and where things are.
 
@@ -67,7 +67,7 @@ app, the settings, the commands and where things are.
   web app always shows everything.
 - **Own signing key.** Expo's template signs with a key that is public, so anyone could make an update
   for the app. `android-key.p12` is ours. It is not in git, so the user has to keep a copy.
-- **`com.raasta.app`** is the name Android knows the app by. It can't change later: a new name is a new
+- **`com.fareway.trips`** is the name Android knows the app by. It can't change later: a new name is a new
   app.
 - **32-bit phones are included**, because cheap phones in India often use a 32-bit Android.
 - **The build uses few processor cores on a computer with little memory.** C++ compilers would fill the
@@ -88,8 +88,11 @@ app, the settings, the commands and where things are.
   address that is not theirs and wait for the owner. When the owner comes with Google, the account goes
   to them, and the old password and sessions stop working. For other mail providers Google does not
   prove who owns the address, so there the password stays.
-- **Accounts are in a SQLite file**, with the SQLite inside Node. No extra package, but the host needs a
-  disk that stays.
+- **Accounts are in Postgres at Neon** (changed on 25 December 2026, before it was a SQLite file). The
+  host needs no disk. Each query takes about 0.3 seconds from India to the database in Ohio, so the
+  server asks for everything in as few queries as it can. Tests use PGlite.
+- **The app never guesses the starting city.** It asks once and remembers the answer on the phone or in
+  the browser.
 
 ## Known limits
 

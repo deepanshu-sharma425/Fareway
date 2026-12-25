@@ -15,8 +15,8 @@ import type { Place } from '@/engine/types';
 import { color } from '@/theme';
 
 /**
- * A line map drawn from the real coordinates in src/data. Thin lines are the trains, flights, buses
- * and taxis, and the chosen route draws itself on top.
+ * A line map drawn from the real coordinates in src/data. The small dots are the other places, and
+ * the chosen route draws itself on top. It is made for the green board.
  */
 
 const WIDTH = 360;
@@ -63,15 +63,6 @@ function getToPoint(stops: readonly Place[]): ToPoint {
 
 const isInside = ({ x, y }: Point) => x >= 0 && x <= WIDTH && y >= 0 && y <= HEIGHT;
 
-/** Every connected pair once. Cars go from anywhere to anywhere, so they are left out. */
-const PAIRS = [
-  ...new Set(
-    network.connections
-      .filter(({ mode }) => mode !== 'car')
-      .map(({ from, to }) => [from, to].sort().join('|')),
-  ),
-].map((pair) => pair.split('|'));
-
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -82,17 +73,12 @@ const FONT = Platform.select({
 });
 
 export function RouteMap({ stops }: { stops: readonly Place[] }) {
-  const { toPoint, dots, lines } = useMemo(() => {
+  const { toPoint, dots } = useMemo(() => {
     const place = getToPoint(stops);
     const points = new Map(network.places.map((item) => [item.id, place(item)]));
     return {
       toPoint: place,
       dots: [...points].filter(([, point]) => isInside(point)),
-      // A line to a place outside the map would stop at the edge, so it is left out.
-      lines: PAIRS.map((pair) => pair.map((id) => points.get(id)!))
-        .filter((pair) => pair.every(isInside))
-        .map(([a, b]) => `M${a.x} ${a.y}L${b.x} ${b.y}`)
-        .join(''),
     };
   }, [stops]);
 
@@ -105,9 +91,8 @@ export function RouteMap({ stops }: { stops: readonly Place[] }) {
       accessibilityRole="image"
       accessibilityLabel={`Map: ${stops.map(({ name }) => name).join(' to ')}`}
     >
-      <Path d={lines} stroke={color.line} strokeWidth={0.75} fill="none" />
       {dots.map(([id, { x, y }]) => (
-        <Circle key={id} cx={x} cy={y} r={2} fill="#B9C2BD" />
+        <Circle key={id} cx={x} cy={y} r={2} fill={color.paper} fillOpacity={0.45} />
       ))}
       {stops.length > 1 && (
         <DrawnRoute key={stops.map(({ id }) => id).join()} stops={stops} toPoint={toPoint} />
@@ -148,7 +133,7 @@ function DrawnRoute({ stops, toPoint }: { stops: readonly Place[]; toPoint: ToPo
     <G>
       <AnimatedPath
         d={`M${line.map(({ x, y }) => `${x} ${y}`).join('L')}`}
-        stroke={color.green}
+        stroke={color.paper}
         strokeWidth={2.5}
         strokeLinejoin="round"
         fill="none"
@@ -161,7 +146,7 @@ function DrawnRoute({ stops, toPoint }: { stops: readonly Place[]; toPoint: ToPo
       <AnimatedCircle
         r={5}
         fill={color.yellow}
-        stroke={color.ink}
+        stroke={color.green}
         strokeWidth={1.5}
         animatedProps={dotProps}
       />
@@ -181,8 +166,8 @@ function Stop({ point, at, drawn }: { point: Point; at: number; drawn: SharedVal
     <AnimatedCircle
       cx={x}
       cy={y}
-      fill={color.paper}
-      stroke={color.green}
+      fill={color.green}
+      stroke={color.paper}
       strokeWidth={2}
       animatedProps={props}
     />
@@ -205,11 +190,11 @@ function PlaceName(props: { name: string; point: Point; line: readonly Point[] }
   } as const;
   return (
     <G>
-      {/* A white edge keeps the name readable on top of the thin lines. */}
-      <SvgText {...text} fill={color.paper} stroke={color.paper} strokeWidth={5}>
+      {/* A green edge keeps the name readable on top of the dots and the route. */}
+      <SvgText {...text} fill={color.green} stroke={color.green} strokeWidth={5}>
         {name}
       </SvgText>
-      <SvgText {...text} fill={color.ink}>
+      <SvgText {...text} fill={color.paper}>
         {name}
       </SvgText>
     </G>

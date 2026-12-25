@@ -1,21 +1,21 @@
-# Raasta
+# Fareway
 
-Raasta plans trips from India by flight, train, bus, taxi and car. You say where you want to go, and it
+Fareway plans trips from India by flight, train, bus, taxi and car. You say where you want to go, and it
 compares the ways to get there by price, comfort and time. If you do not know where to go, it asks you
-five questions and suggests three places. It is one code base for the web, Android and iPhone.
+six questions and suggests three places. It is one code base for the web, Android and iPhone.
 
-|                                                                  Pick a trip                                                                   |                                                      Compare the routes                                                      |                                                        See every step                                                        |
-| :--------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/home.png" width="250" alt="Home screen with a line map and the sentence: From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/routes.png" width="250" alt="Three routes from Delhi to Leh with price, hours and the changes" /> | <img src="docs/screenshots/route.png" width="250" alt="One route in detail: each bus, its fare, and what to keep in mind" /> |
+|                                                                           Pick a trip                                                                           |                                                      Compare the routes                                                      |                                                        See every step                                                        |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/home.png" width="250" alt="Home screen with a line map on a green board and the sentence: From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/routes.png" width="250" alt="Three routes from Delhi to Leh with price, hours and the changes" /> | <img src="docs/screenshots/route.png" width="250" alt="One route in detail: each bus, its fare, and what to keep in mind" /> |
 
 ## Not sure where to go?
 
-|                                                              Answer five questions                                                              |                                                            Get three places                                                            |                                                        See what it costs                                                         |
+|                                                              Answer six questions                                                               |                                                            Get three places                                                            |                                                        See what it costs                                                         |
 | :---------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/question.png" width="250" alt="Question 2 of 5: What kind of place? Mountains, beach, cities and forts, and more" /> | <img src="docs/screenshots/picks.png" width="250" alt="Three places picked by AI, each with its price, the money left and a reason" /> | <img src="docs/screenshots/costs.png" width="250" alt="Goa by train: this takes 42 hours longer. Go by flight, or add 2 days" /> |
+| <img src="docs/screenshots/question.png" width="250" alt="Question 3 of 6: What kind of place? Mountains, beach, cities and forts, and more" /> | <img src="docs/screenshots/picks.png" width="250" alt="Three places picked by AI, each with its price, the money left and a reason" /> | <img src="docs/screenshots/costs.png" width="250" alt="Goa by train: this takes 42 hours longer. Go by flight, or add 2 days" /> |
 
-1. **Questions.** How many days, what kind of place, India or another country, how much you can spend,
-   and where and when you start. You can add a wish in your own words, such as "snow, good for
+1. **Questions.** Where you start, how many days you have, what kind of place, India or another
+   country, how much you can spend, and when you go. The app remembers your city. You can add a wish in your own words, such as "snow, good for
    children".
 2. **Suggestions.** The app finds every place that fits your days and budget. AI picks the best three
    and says why.
@@ -26,7 +26,7 @@ five questions and suggests three places. It is one code base for the web, Andro
 
 ## What it does
 
-- **Compares whole routes, not single tickets.** Delhi to Leh in July has 399 possible routes. Raasta
+- **Compares whole routes, not single tickets.** Delhi to Leh in July has 399 possible routes. Fareway
   shows the best three by price, by comfort, and by a mix of both.
 - **Tells you the bad parts too.** A night on a bus, 29 hours by road, or a climb that is too fast for
   your body.
@@ -46,12 +46,13 @@ five questions and suggests three places. It is one code base for the web, Andro
 | :---------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------: |
 | <img src="docs/screenshots/winter.png" width="250" alt="A list of closed and risky roads to Leh in December, each with a reason" /> | <img src="docs/screenshots/budget.png" width="250" alt="Mountain places that fit a budget of 8,000 rupees and 3 days" /> | <img src="docs/screenshots/saved.png" width="250" alt="Three saved trips, each with its route as a line" /> |
 
-|                                              Sign in                                              |                                                    On a wide screen                                                    |
-| :-----------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/sign-in.png" width="200" alt="Sign in with an email or with Google" /> | <img src="docs/screenshots/wide.png" width="560" alt="The home screen on a computer, with the map on the left half" /> |
+|                                              Sign in                                              |                                                          On a wide screen                                                          |
+| :-----------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/sign-in.png" width="200" alt="Sign in with an email or with Google" /> | <img src="docs/screenshots/wide.png" width="560" alt="The home screen on a computer, with the map on a green board on the left" /> |
 
 The map is not a picture. The app draws it from its own list of places, and your route draws itself on
-top. If a phone or computer is set to reduce motion, everything appears at once.
+top. The road on the sign-in page drives for a few seconds and then
+stops. If a phone or computer is set to reduce motion, everything appears at once.
 
 ## Start it
 
@@ -63,9 +64,17 @@ cp .env.example .env.local
 npm run web
 ```
 
-The app opens at `http://localhost:8081`. You can create an account with any email right away, because
-accounts are stored in a file on your computer. AI search and Google sign-in need one more step each.
-Everything else works without them.
+The app opens at `http://localhost:8081`. The trip pages ask you to sign in first, so set up the
+database before you use it. AI search and Google sign-in are extra.
+
+### Connect the database
+
+Accounts and saved trips are in a Postgres database at [Neon](https://neon.com). The free plan is enough.
+
+1. Create a project at [console.neon.tech](https://console.neon.tech).
+2. Click **Connect** and copy the connection string. It starts with `postgresql://`.
+3. Put it in `.env.local`, after `DATABASE_URL=`. The password is part of it, so do not share it.
+4. Stop the server and start it again. The app makes its tables on the first sign-up.
 
 ### Turn on AI search
 
@@ -103,7 +112,7 @@ This part happens in your own Google account. It takes a few minutes and costs n
 
 7. Stop the server and start it again.
 
-Raasta asks Google only for the name and the email, so you do not need a list of test users.
+Fareway asks Google only for the name and the email, so you do not need a list of test users.
 
 If Google shows `redirect_uri_mismatch`, the address in step 4 is different from the one in your
 browser. Check the port, and check `http` against `https`.
@@ -118,7 +127,7 @@ browser. Check the port, and check `http` against `https`.
   has the steps. The simulator on a Mac works without one: install Xcode and run `npm run ios`.
 
 Google sign-in does not work over a Wi-Fi address, because Google accepts only `localhost` and `https`.
-On a phone, use an email, or set `RAASTA_ORIGIN` to an `https` address that leads to your computer.
+On a phone, use an email, or set `APP_ORIGIN` to an `https` address that leads to your computer.
 
 ## Android app
 
@@ -126,24 +135,24 @@ On a phone, use an email, or set `RAASTA_ORIGIN` to an `https` address that lead
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/raasta-1.0.0.apk`, a file of 23 MB. You need
+This builds the app on your computer and puts it in `apk/fareway-1.0.0.apk`, a file of 23 MB. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
 
 To install it, copy the file to an Android phone and open it there. Android asks once if the app you
 open it with, such as Files or Chrome, may install other apps. Google Play Protect may also offer to
-scan it first, because it is not from the Play Store. Raasta runs on Android 7 and newer.
+scan it first, because it is not from the Play Store. Fareway runs on Android 7 and newer.
 
-|                                                                  The app opens here                                                                  |                                                                 One route                                                                  |                                                            Places in your budget                                                            |
-| :--------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/android-home.png" width="220" alt="Raasta on Android: the map and the sentence From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/android-route.png" width="220" alt="Raasta on Android: a bus to Manali and a shared taxi to Leh, with fares" /> | <img src="docs/screenshots/android-budget.png" width="220" alt="Raasta on Android: places that fit a budget of 10,000 rupees and 5 days" /> |
+|                                                                  The app opens here                                                                   |                                                                  One route                                                                  |                                                            Places in your budget                                                             |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/android-home.png" width="220" alt="Fareway on Android: the map and the sentence From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/android-route.png" width="220" alt="Fareway on Android: a bus to Manali and a shared taxi to Leh, with fares" /> | <img src="docs/screenshots/android-budget.png" width="220" alt="Fareway on Android: places that fit a budget of 10,000 rupees and 5 days" /> |
 
 ### Connect the app to your server
 
 The website brings its own server, and an app file can't. So without a server address, the app opens
 straight on the trip planner. Routes, prices, closed roads and the budget search all work, even without
-internet. So do the five questions, but there the app picks the three places itself, without AI. Sign in, AI search and saved trips stay hidden, because they need the server. To turn them on:
+internet. So do the six questions, but there the app picks the three places itself, without AI. Sign in, AI search and saved trips stay hidden, because they need the server. To turn them on:
 
 1. [Put the server online](#put-it-online).
 2. Give the app its address. In `app.json`, replace `"expo-router"` with this:
@@ -165,20 +174,20 @@ key. If the key is lost, people have to remove the app before they can install a
 Google has started to check who made an app before a phone installs it. The check reaches every country
 in 2027, also for apps that do not come from a store. A
 [limited distribution account](https://developer.android.com/developer-verification/guides/limited-distribution)
-is free, needs no ID, and covers up to 50 phones. Register the name `com.raasta.app` there.
+is free, needs no ID, and covers up to 50 phones. Register the name `com.fareway.trips` there.
 
 ## Settings
 
 All settings live in `.env.local`. Git ignores this file, so your keys stay on your computer.
 
-| Name                   | Needed for     | What it is                                                              |
-| ---------------------- | -------------- | ----------------------------------------------------------------------- |
-| `GROQ_API_KEYS`        | AI search      | One or more Groq keys, separated by commas                              |
-| `GOOGLE_CLIENT_ID`     | Google sign-in | From the Google console                                                 |
-| `GOOGLE_CLIENT_SECRET` | Google sign-in | From the Google console                                                 |
-| `RAASTA_ORIGIN`        | Going online   | The public `https` address of the app, when it runs behind a proxy      |
-| `RAASTA_DB`            | Going online   | Where to store the accounts. Without it, the app uses `.data/raasta.db` |
-| `ANDROID_KEY_PASSWORD` | Android app    | Opens the signing key. `npm run apk` makes both                         |
+| Name                   | Needed for     | What it is                                                         |
+| ---------------------- | -------------- | ------------------------------------------------------------------ |
+| `DATABASE_URL`         | Accounts       | The Neon connection string, with its password                      |
+| `GROQ_API_KEYS`        | AI search      | One or more Groq keys, separated by commas                         |
+| `GOOGLE_CLIENT_ID`     | Google sign-in | From the Google console                                            |
+| `GOOGLE_CLIENT_SECRET` | Google sign-in | From the Google console                                            |
+| `APP_ORIGIN`           | Going online   | The public `https` address of the app, when it runs behind a proxy |
+| `ANDROID_KEY_PASSWORD` | Android app    | Opens the signing key. `npm run apk` makes both                    |
 
 Never start one of these names with `EXPO_PUBLIC_`. Expo puts such values inside the app, where anyone
 can read them.
@@ -242,8 +251,8 @@ The code is in [src/server/balancer.ts](src/server/balancer.ts),
 
 ### Accounts
 
-- Accounts, sessions and saved trips are in one SQLite file. Node has SQLite built in, so there is no
-  database to install.
+- Accounts, sessions and saved trips are in a Postgres database at Neon. Only the server talks to it.
+  The tests use a small Postgres that runs inside Node, so they never touch your data.
 - Passwords are stored only as scrypt hashes. Session tokens are stored only as hashes too, and they
   end after 60 days.
 - After 8 wrong passwords for one email, sign-in waits up to 15 minutes. The AI answers each
@@ -319,9 +328,9 @@ can try it first.
 
 For a real server you need two things:
 
-- **A host that runs Node and keeps its disk.** The accounts are in a file. Hosts without a lasting
-  disk, such as Vercel or Netlify, would lose them. Set `RAASTA_DB` to a path on the disk that stays.
-- **An `https` address.** Set `RAASTA_ORIGIN` to it, and add
+- **A host that runs Node.** It does not need a disk of its own, because the accounts are at Neon. Set
+  `DATABASE_URL` there. A host close to the database answers faster.
+- **An `https` address.** Set `APP_ORIGIN` to it, and add
   `https://your-address/api/auth/google/callback` in the Google console.
 
 `npx expo serve` is meant for testing. For the real server, use one of
@@ -357,5 +366,3 @@ are for people with an Indian passport, and they can change. Each one links to t
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-# Fareway

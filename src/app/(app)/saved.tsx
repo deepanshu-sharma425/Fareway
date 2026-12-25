@@ -83,7 +83,7 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
       <Txt style={styles.tabular}>
         {totals
           ? `${formatRupees(totals.priceMin)} to ${formatRupees(totals.priceMax)} per person`
-          : 'This route is not in Raasta any more.'}
+          : 'This route is not in Fareway any more.'}
       </Txt>
     </>
   );

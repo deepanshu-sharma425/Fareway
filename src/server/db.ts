@@ -1,64 +1,78 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { mkdirSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 
-export type Db = DatabaseSync;
+import { neon } from '@neondatabase/serverless';
 
-export function openDb(file: string): Db {
-  if (file !== ':memory:') mkdirSync(dirname(resolve(file)), { recursive: true, mode: 0o700 });
-  const db = new DatabaseSync(file);
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
+/** Runs one statement on Postgres. $1, $2 and so on stand for the values. */
+export type Db = <Row = object>(statement: string, values?: unknown[]) => Promise<Row[]>;
 
-    -- salt and hash are empty when the person only uses Google.
-    CREATE TABLE IF NOT EXISTS users (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      email TEXT NOT NULL UNIQUE,
-      salt BLOB,
-      hash BLOB,
-      google_id TEXT UNIQUE,
-      created_at INTEGER NOT NULL
-    ) STRICT;
+const TABLES = [
+  // salt and hash are empty when the person only uses Google.
+  `CREATE TABLE IF NOT EXISTS users (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    salt TEXT,
+    hash TEXT,
+    google_id TEXT UNIQUE,
+    created_at BIGINT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    expires_at BIGINT NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions (user_id)',
+  // One visit to Google. user_id and code_hash are filled in when Google sends the person back.
+  `CREATE TABLE IF NOT EXISTS google_visits (
+    state TEXT PRIMARY KEY,
+    secret_hash TEXT NOT NULL,
+    nonce TEXT NOT NULL,
+    verifier TEXT NOT NULL,
+    return_to TEXT NOT NULL,
+    user_id TEXT REFERENCES users (id) ON DELETE CASCADE,
+    code_hash TEXT UNIQUE,
+    expires_at BIGINT NOT NULL
+  )`,
+  `CREATE TABLE IF NOT EXISTS trips (
+    id TEXT PRIMARY KEY,
+    position BIGINT GENERATED ALWAYS AS IDENTITY,
+    user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    from_id TEXT NOT NULL,
+    to_id TEXT NOT NULL,
+    month INTEGER NOT NULL,
+    travellers INTEGER NOT NULL,
+    route TEXT NOT NULL,
+    created_at BIGINT NOT NULL,
+    UNIQUE (user_id, from_id, to_id, month, travellers, route)
+  )`,
+];
 
-    CREATE TABLE IF NOT EXISTS sessions (
-      token_hash TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-      expires_at INTEGER NOT NULL
-    ) STRICT;
-    CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions (user_id);
+export async function createTables(db: Db): Promise<void> {
+  // The last table is there, so all of them are. This saves five trips to the database.
+  const [found] = await db<{ ready: boolean }>(`SELECT to_regclass('trips') IS NOT NULL AS ready`);
+  if (found.ready) return;
+  for (const table of TABLES) await db(table);
+}
 
-    -- One visit to Google. user_id and code_hash are filled in when Google sends the person back.
-    CREATE TABLE IF NOT EXISTS google_visits (
-      state TEXT PRIMARY KEY,
-      secret_hash TEXT NOT NULL,
-      nonce TEXT NOT NULL,
-      verifier TEXT NOT NULL,
-      return_to TEXT NOT NULL,
-      user_id TEXT REFERENCES users (id) ON DELETE CASCADE,
-      code_hash TEXT UNIQUE,
-      expires_at INTEGER NOT NULL
-    ) STRICT;
+/** Connects to the Postgres database at this address. The tables are made on first use. */
+export function openDb(address: string): Db {
+  const sql = neon(address);
+  const run = ((statement, values) => sql.query(statement, values)) as Db;
+  let ready: Promise<void> | null = null;
 
-    CREATE TABLE IF NOT EXISTS trips (
-      id TEXT PRIMARY KEY,
-      user_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
-      from_id TEXT NOT NULL,
-      to_id TEXT NOT NULL,
-      month INTEGER NOT NULL,
-      travellers INTEGER NOT NULL,
-      route TEXT NOT NULL,
-      created_at INTEGER NOT NULL,
-      UNIQUE (user_id, from_id, to_id, month, travellers, route)
-    ) STRICT;
-  `);
-  return db;
+  return async (statement, values) => {
+    ready ??= createTables(run).catch((error: unknown) => {
+      // Try again with the next request.
+      ready = null;
+      throw error;
+    });
+    await ready;
+    return run(statement, values);
+  };
 }
 
 /** A random text that nobody can guess. */
 export const newToken = () => randomBytes(32).toString('base64url');
 
-/** The database only holds hashes of tokens, so a leaked file does not sign anyone in. */
+/** The database only holds hashes of tokens, so a leaked copy does not sign anyone in. */
 export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');

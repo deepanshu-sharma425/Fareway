@@ -5,7 +5,7 @@ const store = globalThis as unknown as Record<string, unknown>;
  * edit, and a plain module variable would lose its state each time.
  */
 export function keep<T>(name: string, create: () => T): T {
-  const key = `raasta:${name}`;
+  const key = `fareway:${name}`;
   store[key] ??= create();
   return store[key] as T;
 }

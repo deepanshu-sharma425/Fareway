@@ -65,8 +65,8 @@ function readKeyPassword(java: string): string {
     join(java, 'bin/keytool'),
     [
       ...['-genkeypair', '-keystore', KEY, '-storetype', 'PKCS12', '-storepass:env', PASSWORD],
-      ...['-alias', 'raasta', '-keyalg', 'RSA', '-keysize', '4096', '-validity', '10000'],
-      ...['-dname', 'CN=Raasta'],
+      ...['-alias', 'fareway', '-keyalg', 'RSA', '-keysize', '4096', '-validity', '10000'],
+      ...['-dname', 'CN=Fareway'],
     ],
     { [PASSWORD]: password },
   );

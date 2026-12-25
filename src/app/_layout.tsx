@@ -10,6 +10,7 @@ import { Button } from '@/components/Button';
 import { Txt } from '@/components/Txt';
 import { fonts } from '@/fonts';
 import { hasServer } from '@/lib/server';
+import { useSavedStart } from '@/lib/start';
 import { SessionProvider, useSession } from '@/session/SessionProvider';
 import { color, GUTTER } from '@/theme';
 
@@ -62,8 +63,9 @@ export default function RootLayout() {
 
 function Screens() {
   const { isLoading, user } = useSession();
+  const savedStart = useSavedStart();
   const [fontsLoaded, fontError] = useFonts(fonts);
-  const isReady = !isLoading && (fontsLoaded || fontError !== null);
+  const isReady = !isLoading && !savedStart.isLoading && (fontsLoaded || fontError !== null);
   const canOpenApp = user !== null || !hasServer;
 
   useEffect(() => {
@@ -73,7 +75,7 @@ function Screens() {
   if (!isReady) return <View style={styles.page} />;
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: styles.page, title: 'Raasta' }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: styles.page, title: 'Fareway' }}>
       <Stack.Protected guard={canOpenApp}>
         <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
       </Stack.Protected>

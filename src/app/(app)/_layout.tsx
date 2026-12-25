@@ -7,15 +7,15 @@ import { color } from '@/theme';
 export default function AppLayout() {
   const screens = (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.paper } }}>
-      <Stack.Screen name="index" options={{ title: 'Raasta' }} />
-      <Stack.Screen name="routes" options={{ title: 'Routes | Raasta' }} />
-      <Stack.Screen name="route" options={{ title: 'Route | Raasta' }} />
-      <Stack.Screen name="plan" options={{ title: 'Choose a place | Raasta' }} />
-      <Stack.Screen name="picks" options={{ title: 'Your best trips | Raasta' }} />
-      <Stack.Screen name="trip" options={{ title: 'Trip costs | Raasta' }} />
-      <Stack.Screen name="explore" options={{ title: 'Places in budget | Raasta' }} />
+      <Stack.Screen name="index" options={{ title: 'Fareway' }} />
+      <Stack.Screen name="routes" options={{ title: 'Routes | Fareway' }} />
+      <Stack.Screen name="route" options={{ title: 'Route | Fareway' }} />
+      <Stack.Screen name="plan" options={{ title: 'Choose a place | Fareway' }} />
+      <Stack.Screen name="picks" options={{ title: 'Your best trips | Fareway' }} />
+      <Stack.Screen name="trip" options={{ title: 'Trip costs | Fareway' }} />
+      <Stack.Screen name="explore" options={{ title: 'Places in budget | Fareway' }} />
       <Stack.Protected guard={hasServer}>
-        <Stack.Screen name="saved" options={{ title: 'Saved trips | Raasta' }} />
+        <Stack.Screen name="saved" options={{ title: 'Saved trips | Fareway' }} />
       </Stack.Protected>
     </Stack>
   );

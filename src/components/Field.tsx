@@ -67,7 +67,8 @@ export function Field({ label, error, secret = false, onSend, ref, ...input }: P
         )}
       </View>
       <TravelLine active={isFocused} />
-      {error && (
+      {/* An empty text would be drawn outside a <Text>, and that is an error. */}
+      {Boolean(error) && (
         <Animated.View entering={FadeIn.duration(200)} accessibilityLiveRegion="polite">
           <Txt size="small" tone="red" style={styles.error}>
             {error}

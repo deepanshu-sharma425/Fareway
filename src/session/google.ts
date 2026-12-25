@@ -1,7 +1,7 @@
 import { createURL } from 'expo-linking';
 import { openAuthSessionAsync } from 'expo-web-browser';
 
-/** raasta://google in the real app, and an exp:// address in Expo Go. */
+/** fareway://google in the real app, and an exp:// address in Expo Go. */
 export const getReturnTo = () => createURL('/google');
 
 /** Opens Google on top of the app. Returns the address it came back to, or null if it was closed. */
