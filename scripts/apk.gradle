@@ -1,0 +1,18 @@
+// C++ is compiled on every processor core at once, and each compiler needs a lot of memory.
+// This allows as many compilers as Gradle has workers, so that a small laptop stays usable.
+def jobs = gradle.startParameter.maxWorkerCount
+
+gradle.beforeProject { project ->
+  ['com.android.application', 'com.android.library'].each { plugin ->
+    project.plugins.withId(plugin) {
+      project.android.defaultConfig.externalNativeBuild.cmake.arguments(
+        "-DCMAKE_JOB_POOLS=compile=${jobs}", '-DCMAKE_JOB_POOL_COMPILE=compile')
+    }
+  }
+  // C++ writes the paths of its source files into the app. This leaves out your home folder, because
+  // your user name is in it.
+  project.plugins.withId('com.android.application') {
+    project.android.defaultConfig.externalNativeBuild.cmake.cppFlags(
+      "-ffile-prefix-map=${System.getProperty('user.home')}=.")
+  }
+}

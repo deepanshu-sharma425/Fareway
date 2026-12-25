@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
+
+import { color, ease } from '@/theme';
+
+const DOT = 8;
+
+/**
+ * The line under inputs and buttons. It fills with green when active. While something loads,
+ * a yellow dot travels along it, so the app needs no spinner.
+ */
+export function TravelLine({ active, busy = false }: { active: boolean; busy?: boolean }) {
+  const [width, setWidth] = useState(0);
+  const fill = useSharedValue(0);
+  const trip = useSharedValue(0);
+
+  useEffect(() => {
+    fill.set(withTiming(active || busy ? 1 : 0, { duration: 420, easing: ease }));
+  }, [active, busy, fill]);
+
+  useEffect(() => {
+    if (!busy) return;
+    trip.set(0);
+    trip.set(
+      withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.quad) }), -1, true),
+    );
+    return () => cancelAnimation(trip);
+  }, [busy, trip]);
+
+  const fillStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.get() }] }));
+  const dotStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: trip.get() * (width - DOT) }],
+  }));
+
+  return (
+    <View style={styles.line} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      <Animated.View style={[styles.fill, fillStyle]} />
+      {busy && <Animated.View style={[styles.dot, dotStyle]} />}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  line: { height: 1, backgroundColor: color.line },
+  fill: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: -0.5,
+    height: 2,
+    backgroundColor: color.green,
+    transformOrigin: 'left',
+  },
+  dot: {
+    position: 'absolute',
+    top: -(DOT - 1) / 2,
+    width: DOT,
+    height: DOT,
+    borderRadius: DOT / 2,
+    backgroundColor: color.yellow,
+  },
+});

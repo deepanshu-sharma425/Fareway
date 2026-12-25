@@ -1,0 +1,82 @@
+import { useState } from 'react';
+import type { Ref } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import type { TextInputInstance, TextInputProps } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+
+import { color } from '@/theme';
+
+import { Tap } from './Tap';
+import { TravelLine } from './TravelLine';
+import { textStyle, Txt } from './Txt';
+
+interface Props extends TextInputProps {
+  label: string;
+  error?: string;
+  /** Hides the text and adds a Show button. */
+  secret?: boolean;
+  ref?: Ref<TextInputInstance>;
+}
+
+export function Field({ label, error, secret = false, ref, ...input }: Props) {
+  const [isFocused, setIsFocused] = useState(false);
+  const [isShown, setIsShown] = useState(false);
+
+  return (
+    <View>
+      <Txt size="small" tone={isFocused ? 'green' : 'soft'}>
+        {label}
+      </Txt>
+      <View style={styles.row}>
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          accessibilityHint={error}
+          selectionColor={color.green}
+          placeholderTextColor={color.soft}
+          secureTextEntry={secret && !isShown}
+          {...input}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          style={styles.input}
+        />
+        {secret && (
+          <Tap
+            onPress={() => setIsShown(!isShown)}
+            accessibilityLabel={isShown ? 'Hide password' : 'Show password'}
+            style={styles.show}
+          >
+            <Txt size="small" weight="medium" tone="soft">
+              {isShown ? 'Hide' : 'Show'}
+            </Txt>
+          </Tap>
+        )}
+      </View>
+      <TravelLine active={isFocused} />
+      {error && (
+        <Animated.View entering={FadeIn.duration(200)} accessibilityLiveRegion="polite">
+          <Txt size="small" tone="red" style={styles.error}>
+            {error}
+          </Txt>
+        </Animated.View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center' },
+  input: {
+    ...textStyle({}),
+    // A set line height moves the text off centre inside inputs on iOS.
+    lineHeight: undefined,
+    fontSize: 18,
+    flex: 1,
+    height: 48,
+    padding: 0,
+    // Web only: the green line already shows the focus.
+    outlineWidth: 0,
+  },
+  show: { height: 48, paddingLeft: 16, justifyContent: 'center' },
+  error: { marginTop: 8 },
+});

@@ -1,0 +1,48 @@
+import type { User } from '@/lib/account';
+
+import { createAccounts } from './accounts';
+import { openDb } from './db';
+import { createGoogleSignIn } from './google';
+import { keep } from './keep';
+import { createTrips } from './trips';
+
+const getDb = () => keep('db', () => openDb(process.env.RAASTA_DB || '.data/raasta.db'));
+
+export const getAccounts = () => createAccounts(getDb());
+export const getTrips = () => createTrips(getDb());
+
+/** null until both values from the Google console are in the settings. */
+export function getGoogle() {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret) return null;
+  return createGoogleSignIn({ db: getDb(), accounts: getAccounts(), clientId, clientSecret });
+}
+
+export const isDevelopment = () => process.env.NODE_ENV === 'development';
+
+/** The public address of the app. Behind a proxy the request does not know it. */
+export const getOrigin = (request: Request) =>
+  new URL(process.env.RAASTA_ORIGIN?.trim() || request.url).origin;
+
+export const fail = (status: number, message: string, extra: object = {}) =>
+  Response.json({ message, ...extra }, { status });
+
+/** The body as an object with unknown values, or null when it is not a JSON object. */
+export async function readBody(request: Request): Promise<Record<string, unknown> | null> {
+  const body: unknown = await request.json().catch(() => null);
+  return typeof body === 'object' && body !== null && !Array.isArray(body)
+    ? (body as Record<string, unknown>)
+    : null;
+}
+
+export const asText = (value: unknown) => (typeof value === 'string' ? value : '');
+
+export function getToken(request: Request): string | null {
+  return /^Bearer (\S+)$/.exec(request.headers.get('authorization') ?? '')?.[1] ?? null;
+}
+
+export function getSignedInUser(request: Request): User | null {
+  const token = getToken(request);
+  return token ? getAccounts().getUser(token) : null;
+}

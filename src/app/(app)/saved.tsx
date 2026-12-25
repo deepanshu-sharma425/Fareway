@@ -1,0 +1,140 @@
+import { Link } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+
+import { Page } from '@/components/Page';
+import { Tap } from '@/components/Tap';
+import { RouteLine } from '@/components/Track';
+import { TravelLine } from '@/components/TravelLine';
+import { Txt } from '@/components/Txt';
+import { network } from '@/data/network';
+import { formatRupees } from '@/engine/prosCons';
+import { findPlace } from '@/engine/searchTrip';
+import { getTotals } from '@/engine/totals';
+import type { SavedTrip } from '@/lib/savedTrip';
+import { hoursText, legsOf, MONTH_NAMES, peopleText } from '@/lib/trip';
+import { messageOf, useSavedTrips } from '@/saved/SavedTripsProvider';
+import { color, ease } from '@/theme';
+
+export default function Saved() {
+  const { trips, problem, reload } = useSavedTrips();
+
+  return (
+    <Page title="Saved trips">
+      {!trips && !problem && <TravelLine active={false} busy />}
+      {problem !== '' && (
+        <View accessibilityLiveRegion="polite">
+          <Txt>{problem}</Txt>
+          <Tap onPress={reload} style={styles.action}>
+            <Txt weight="medium" tone="green">
+              Try again
+            </Txt>
+          </Tap>
+        </View>
+      )}
+      {trips?.length === 0 && (
+        <Txt tone="soft">Nothing here yet. Open a route and tap Save to keep it.</Txt>
+      )}
+      {trips?.map((trip, index) => (
+        <Animated.View
+          key={trip.id}
+          entering={FadeInDown.duration(420)
+            .delay(index * 50)
+            .easing(ease)}
+          exiting={FadeOut.duration(180)}
+          layout={LinearTransition.duration(420).easing(ease)}
+        >
+          <SavedRow trip={trip} delay={index * 50} />
+        </Animated.View>
+      ))}
+    </Page>
+  );
+}
+
+function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
+  const { remove } = useSavedTrips();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+  const { id, from, to, month, travellers, route } = trip;
+  const legs = legsOf(route, from);
+  const totals = legs && getTotals(legs, travellers);
+  const title = `${findPlace(network, from).name} to ${findPlace(network, to).name}`;
+
+  async function removeTrip() {
+    setBusy(true);
+    try {
+      await remove(id);
+    } catch (error) {
+      setProblem(messageOf(error));
+      setBusy(false);
+    }
+  }
+
+  const about = (
+    <>
+      <View style={styles.numbers}>
+        <Txt size="title" weight="medium">
+          {title}
+        </Txt>
+        {totals && <Txt style={styles.tabular}>{hoursText(totals.hours)}</Txt>}
+      </View>
+      {legs && <RouteLine legs={legs} delay={delay} />}
+      <Txt style={styles.tabular}>
+        {totals
+          ? `${formatRupees(totals.priceMin)} to ${formatRupees(totals.priceMax)} per person`
+          : 'This route is not in Raasta any more.'}
+      </Txt>
+    </>
+  );
+
+  return (
+    <View style={styles.row}>
+      {legs ? (
+        <Link
+          href={{ pathname: '/route', params: { from, to, month, travellers, id: route } }}
+          asChild
+        >
+          <Tap accessibilityRole="link" style={styles.about}>
+            {about}
+          </Tap>
+        </Link>
+      ) : (
+        <View style={styles.about}>{about}</View>
+      )}
+      <View style={styles.numbers}>
+        <Txt tone="soft">
+          {MONTH_NAMES[month - 1]}, {peopleText(travellers)}
+        </Txt>
+        <Tap
+          onPress={removeTrip}
+          disabled={busy}
+          accessibilityLabel={`Remove ${title}`}
+          style={styles.action}
+        >
+          <Txt weight="medium" tone="soft">
+            Remove
+          </Txt>
+        </Tap>
+      </View>
+      {problem !== '' && (
+        <Txt size="small" tone="red" accessibilityLiveRegion="polite">
+          {problem}
+        </Txt>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { paddingTop: 20, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.line },
+  about: { gap: 8 },
+  numbers: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 16,
+  },
+  tabular: { fontVariant: ['tabular-nums'] },
+  action: { height: 48, justifyContent: 'center', alignSelf: 'flex-start' },
+});

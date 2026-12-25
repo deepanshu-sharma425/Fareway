@@ -1,34 +1,19 @@
 # Progress
 
 Raasta plans trips in India by flight, train, bus, taxi and car. Read this file first in a new chat.
-Work stops after each phase until the user says "next".
+Work stops after each phase until the user says "next". [README.md](README.md) explains how to start the
+app, the settings, the commands and where things are.
 
-| Phase | What                                                          | State                    |
-| ----- | ------------------------------------------------------------- | ------------------------ |
-| 1     | Route engine, data and tests, no screens                      | Done on 25 December 2026 |
-| 2     | Search, Results, Route details and Explore screens in Expo Go | Next                     |
-| 3     | Saved trips, reminders, map, animations                       |                          |
-| 4     | AI search with a small backend                                |                          |
-| 5     | APK, README, GitHub Actions, demo script                      |                          |
+| Phase | What                                               | State                                                  |
+| ----- | -------------------------------------------------- | ------------------------------------------------------ |
+| 1     | Route engine, data and tests, no screens           | Done on 25 December 2026                               |
+| 2     | Search, Results, Route details and Explore screens | Done on 25 December 2026                               |
+| 3     | Saved trips, reminders, map, animations            | Done on 25 December 2026, except reminders             |
+| 4     | AI search with a small backend                     | Done on 25 December 2026                               |
+| Extra | Accounts with an email or Google (the user's wish) | Done. Google waits for the user's client ID and secret |
+| 5     | APK, README, GitHub Actions, demo script           | README and APK done. The rest is next                  |
 
-## Commands
-
-| Command                                         | What it does                                                    |
-| ----------------------------------------------- | --------------------------------------------------------------- |
-| `npm run web -- --port 8090`                    | Opens the test page in the browser                              |
-| `npm run route -- delhi leh 7 4`                | Top 3 routes per filter: from, to, month, travellers            |
-| `npm run budget -- delhi 5000 3 10 mountain`    | Budget search: from, budget, days, month, optional tag          |
-| `npm test`, `npm run typecheck`, `npm run lint` | Tests, types, code style                                        |
-| `npm run check:data`                            | Checks places and connections                                   |
-| `npm run check:final`                           | The final checks from the brief, on real data, with the numbers |
-
-## Where things are
-
-- `src/engine/`: plain TypeScript, no React. Start at `searchTrip.ts`. All numbers are in `config.ts`.
-- `src/data/`: places and connections. `DATA_TO_CHECK.md` lists what still needs a better source.
-- `scripts/`: the terminal commands.
-
-## Decisions
+## Decisions about the engine
 
 - **List every route.** The network is small, so the engine lists all routes of up to 4 legs and gives
   each one full totals. Dijkstra is used only to double-check the cheapest ticket.
@@ -42,15 +27,61 @@ Work stops after each phase until the user says "next".
   Srinagar and then a flight is allowed.
 - **Own car has comfort 3.** The brief gives no number for it.
 - **Door-to-door hours** add 4 hours to a flight, 1 to a train and half an hour to a bus.
-- **Fonts (for phase 2):** the user asked for Apple fonts everywhere, in place of Khand and Mukta.
-  Apple licenses San Francisco only for its own platforms, so it can't be put in the Android app. Plan:
-  Inter, a free font with a similar look, on Android, and the system font on iOS, which is San
-  Francisco.
 - **Extra package:** `tsx`, which runs the TypeScript scripts in the terminal. It is not in the app.
+
+## Decisions about the app
+
+- **Look.** The user wants it minimal, with animations, and not like something an AI made. So: white
+  paper, one ink, the green and yellow of an Indian road sign. No cards, pills, shadows or gradients.
+  The map, the sentence you fill in and the travelling yellow dot carry the design. Texts are short and
+  in simple English.
+- **Fonts.** The user asked for Apple fonts everywhere, in place of Khand and Mukta. Apple licenses San
+  Francisco only for its own platforms, so Android gets Inter, a free font with a similar look. iPhone
+  and the web use the system font.
+- **"From ₹1,703" on the home screen** is the lowest price in the Price tab. The first route there has
+  the lowest average, but it does not always start at the lowest price.
+
+## Decisions about the Android app
+
+- **`npm run apk` builds on this computer**, not in Expo's cloud. That needs no account and uploads
+  nothing. `android/` is made again from `app.json`, so do not edit it by hand.
+- **Without a server address the app starts without sign in.** An app file has no server inside, and a
+  sign-in screen that can't work would lock everyone out. `src/lib/server.ts` decides what to show. The
+  web app always shows everything.
+- **Own signing key.** Expo's template signs with a key that is public, so anyone could make an update
+  for the app. `android-key.p12` is ours. It is not in git, so the user has to keep a copy.
+- **`com.raasta.app`** is the name Android knows the app by. It can't change later: a new name is a new
+  app.
+- **32-bit phones are included**, because cheap phones in India often use a 32-bit Android.
+- **The build uses few processor cores on a computer with little memory.** C++ compilers would fill the
+  8 GB of this Mac.
+
+## Decisions about the server
+
+- **AI requests are shared between models, not only keys.** The three Groq keys share one limit: the
+  number of requests left went down by one with each call, whichever key was used. Three models have
+  three separate limits.
+- **The AI never writes text for people.** It once told a traveller to try Goa, "which we have". Now it
+  only fills in fields, code checks them, and the app writes the reply. A word like "hills" is not
+  taken for a place, and "Himachal" searches the places we have there.
+- **One Google client for the web and phones.** The server talks to Google, so the secret stays there
+  and the app needs no extra native package.
+- **Google wins a Gmail address.** Emails are not checked at sign-up, so someone could sign up with an
+  address that is not theirs and wait for the owner. When the owner comes with Google, the account goes
+  to them, and the old password and sessions stop working. For other mail providers Google does not
+  prove who owns the address, so there the password stays.
+- **Accounts are in a SQLite file**, with the SQLite inside Node. No extra package, but the host needs a
+  disk that stays.
 
 ## Known limits
 
+- Tested in Chrome, and on Android 15 and 17 in an emulator, with and without a server. Not on a real
+  phone yet. The iPhone version has never been opened.
+- Google sign-in was tested with a stand-in for Google, not with a real client ID.
+- No password reset and no email check. Both need a service that sends emails.
+- The limits on sign-in tries and AI searches are kept in memory. They start again with the server.
 - No running days: a train that runs 3 days a week looks daily.
 - No clock times: the engine adds 2 hours per change and does not know when a train leaves.
-- `npm audit` reports problems in the development tools that Expo and Jest install. Not looked at yet.
-- `App.tsx` is a simple test page for the engine, tried in Chrome only. Phase 2 replaces it.
+- `LICENSE` came with Expo's template and still names Expo as the owner.
+- `npm audit` reports problems in the tools of Expo and Jest, and in a part of react-native-svg that the
+  app does not use. None of that code is in the built app. Expo has to update its tools first.
