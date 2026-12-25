@@ -11,7 +11,8 @@ import type { Db } from '../db';
 const POSTGRES = `
   const { parentPort } = require('node:worker_threads');
   const { PGlite } = require(${JSON.stringify(require.resolve('@electric-sql/pglite'))});
-  const server = new PGlite();
+  const { pgcrypto } = require(${JSON.stringify(require.resolve('@electric-sql/pglite/contrib/pgcrypto'))});
+  const server = new PGlite({ extensions: { pgcrypto } });
   parentPort.on('message', async ({ port, statement, values }) => {
     try {
       port.postMessage({ rows: (await server.query(statement, values)).rows });

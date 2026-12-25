@@ -1,4 +1,6 @@
 /** @jest-environment node */
+import { randomBytes, scryptSync } from 'node:crypto';
+
 import { checkSignIn, checkSignUp } from '@/lib/account';
 
 import { createAccounts } from '../accounts';
@@ -65,6 +67,27 @@ describe('form rules', () => {
     expect(checkSignUp(ASHA)).toEqual({});
     // An old short password must still get to the server.
     expect(checkSignIn({ email: 'a@b.in', password: 'short' })).toEqual({});
+  });
+});
+
+describe('an account with the old kind of hash', () => {
+  it('opens with the same password, and gets the new kind', async () => {
+    const db = await openTestDb();
+    const accounts = createAccounts(db);
+    const salt = randomBytes(16);
+    const hash = scryptSync(ASHA.password, salt, 32, { N: 2 ** 15, r: 8, p: 3, maxmem: 2 ** 26 });
+    await db(
+      `INSERT INTO users (id, name, email, salt, hash, created_at)
+       VALUES ('old', 'Asha', 'asha@example.com', $1, $2, 0)`,
+      [salt.toString('base64'), hash.toString('base64')],
+    );
+    expect(await accounts.signIn({ ...ASHA, password: 'mountain-roads' })).toBeNull();
+    for (const round of [1, 2]) {
+      expect(await accounts.signIn(ASHA)).toMatchObject({ user: { id: 'old' } });
+      expect(await accounts.signIn({ ...ASHA, password: `wrong-${round}` })).toBeNull();
+      const [user] = await db<{ salt: null; hash: string }>('SELECT salt, hash FROM users');
+      expect(user).toEqual({ salt: null, hash: expect.stringMatching(/^\$2a\$11\$.{53}$/) });
+    }
   });
 });
 

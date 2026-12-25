@@ -43,5 +43,8 @@ yarn-error.*
 # local accounts database
 /.data
 
+# made by a trial deploy, with the keys inside
+/deploy.tar.gz
+
 # finished Android apps
 /apk

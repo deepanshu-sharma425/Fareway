@@ -23,6 +23,7 @@ import {
 } from '@/lib/plan';
 import type { Suggestion } from '@/lib/plan';
 import { hasServer } from '@/lib/server';
+import { toChoice } from '@/lib/suggest';
 import { countText, MONTH_NAMES } from '@/lib/trip';
 import { useSession } from '@/session/SessionProvider';
 
@@ -79,7 +80,7 @@ export default function Picks() {
   const [plan] = useState(() => readPlan(params));
   const wish = typeof params.wish === 'string' ? params.wish.slice(0, WISH_MAX_LENGTH) : '';
   const { trips, closest } = useMemo(() => searchBudget(network, toSearch(plan)), [plan]);
-  const result = usePicks(trips, { ...planParams(plan), wish });
+  const result = usePicks(trips, { ...planParams(plan), wish, trips: trips.map(toChoice) });
   const monthName = MONTH_NAMES[plan.month - 1];
 
   return (

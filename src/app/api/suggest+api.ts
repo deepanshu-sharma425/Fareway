@@ -1,6 +1,6 @@
 import { network } from '@/data/network';
-import { searchBudget } from '@/engine/budget';
-import { readPlan, toSearch, WISH_MAX_LENGTH } from '@/lib/plan';
+import { readPlan, WISH_MAX_LENGTH } from '@/lib/plan';
+import { readChoices } from '@/lib/suggest';
 import { askAi } from '@/server/ai';
 import { asText, fail, getSignedInUser, readBody } from '@/server/http';
 import {
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   const plan = readPlan(body);
   const wish = asText(body.wish).trim().slice(0, WISH_MAX_LENGTH);
 
-  const { trips } = searchBudget(network, toSearch(plan));
+  const trips = readChoices(network, body.trips);
   if (trips.length === 0) return Response.json({ picks: [] });
 
   const answer = await askAi(user.id, {

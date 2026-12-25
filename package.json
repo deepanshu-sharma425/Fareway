@@ -53,7 +53,8 @@
     "check:final": "tsx scripts/final-checks.ts",
     "route": "tsx scripts/route.ts",
     "budget": "tsx scripts/budget.ts",
-    "apk": "tsx scripts/apk.ts"
+    "apk": "tsx scripts/apk.ts",
+    "deploy": "tsx scripts/deploy.ts"
   },
   "private": true,
   "jest": {

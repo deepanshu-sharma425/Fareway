@@ -1,10 +1,9 @@
 import { isInSeason } from '@/engine/budget';
-import type { BudgetTrip } from '@/engine/budget';
-import { hasAltitudeRisk } from '@/engine/prosCons';
 import type { Month } from '@/engine/types';
 import { MAX_SUGGESTIONS } from '@/lib/plan';
 import type { Plan, Suggestion } from '@/lib/plan';
-import { hoursText, MONTH_NAMES, wayText } from '@/lib/trip';
+import type { PlaceChoice } from '@/lib/suggest';
+import { hoursText, MONTH_NAMES } from '@/lib/trip';
 
 /**
  * The AI picks from places that already fit the days and the budget. The route engine makes the
@@ -29,7 +28,7 @@ asked for, do not claim it. Say what the place is good for instead. Never say th
 way is safe. Never write a price or any other number, because the app
 shows them. Do not start with the name of the place.`;
 
-export function getSuggestSchema(trips: readonly BudgetTrip[]) {
+export function getSuggestSchema(trips: readonly PlaceChoice[]) {
   return {
     type: 'object',
     properties: {
@@ -51,21 +50,22 @@ export function getSuggestSchema(trips: readonly BudgetTrip[]) {
   };
 }
 
-function describeTrip({ place, there, daysThere, moneyLeft }: BudgetTrip, month: Month) {
+function describeTrip(choice: PlaceChoice, month: Month) {
+  const { place, way, hours, daysThere, moneyLeft, altitudeRisk } = choice;
   return {
     place: place.id,
     in: place.state,
     about: place.about,
     kinds: place.tags,
     inSeason: isInSeason(place, month),
-    altitudeRisk: hasAltitudeRisk(there),
-    way: `${wayText(there.legs)}, ${hoursText(there.totals.hours)} each way`,
-    daysThere: Math.round(daysThere * 10) / 10,
+    altitudeRisk,
+    way: `${way}, ${hoursText(hours)} each way`,
+    daysThere,
     rupeesLeft: moneyLeft,
   };
 }
 
-export function getSuggestMessage(plan: Plan, trips: readonly BudgetTrip[], wish: string): string {
+export function getSuggestMessage(plan: Plan, trips: readonly PlaceChoice[], wish: string): string {
   return JSON.stringify({
     answers: {
       days: plan.days,
@@ -89,7 +89,7 @@ function readWhy(value: unknown): string {
 /** null when it does not name enough places from the list. Then another model gets a try. */
 export function readSuggestions(
   answer: unknown,
-  trips: readonly BudgetTrip[],
+  trips: readonly PlaceChoice[],
 ): Suggestion[] | null {
   const picks = (answer as { picks?: unknown } | null)?.picks;
   if (!Array.isArray(picks)) return null;

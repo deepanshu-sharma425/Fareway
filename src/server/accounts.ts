@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 
 import { cleanEmail } from '@/lib/account';
 import type { AccountForm, User } from '@/lib/account';
@@ -9,18 +9,28 @@ import type { Db } from './db';
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SESSION_DAYS = 60;
 
-/** About 100 ms and 32 MB per password, which makes guessing slow. */
-const SCRYPT = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
+/**
+ * bcrypt, in the database. It takes about 0.1 seconds, which makes guessing slow. The web server
+ * can't do it, because on a free host it gets only 0.01 seconds of computing time per request.
+ */
+const NEW_SALT = `gen_salt('bf', 11)`;
 
-const hashPassword = (password: string, salt: Uint8Array) =>
-  new Promise<Buffer>((done, fail) => {
-    scrypt(password.normalize('NFKC'), salt, 32, SCRYPT, (error, hash) =>
-      error ? fail(error) : done(hash),
+/** bcrypt reads only 72 bytes, so it gets a short text that depends on the whole password. */
+const shorten = (password: string) =>
+  createHash('sha256').update(password.normalize('NFKC')).digest('base64');
+
+/** Accounts from before 25 December 2026 have an scrypt hash until the person signs in again. */
+const OLD_SCRYPT = { N: 2 ** 15, r: 8, p: 3, maxmem: 64 * 1024 * 1024 };
+
+const isOldPassword = (password: string, salt: string, hash: string) =>
+  new Promise<boolean>((done, fail) => {
+    const key = password.normalize('NFKC');
+    scrypt(key, Buffer.from(salt, 'base64'), 32, OLD_SCRYPT, (error, found) =>
+      error ? fail(error) : done(timingSafeEqual(found, Buffer.from(hash, 'base64'))),
     );
   });
 
 interface UserRow extends User {
-  /** Both in base64. */
   salt: string | null;
   hash: string | null;
   google_id: string | null;
@@ -64,19 +74,18 @@ export function createAccounts(db: Db, now = Date.now) {
   async function addUser(user: {
     name: string;
     email: string;
-    salt?: Buffer;
-    hash?: Buffer;
+    password?: string;
     googleId?: string;
   }): Promise<string | null> {
     const added = await db<{ id: string }>(
-      `INSERT INTO users (id, name, email, salt, hash, google_id, created_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) ON CONFLICT DO NOTHING RETURNING id`,
+      // Without a password $4 is NULL, and so is the hash.
+      `INSERT INTO users (id, name, email, hash, google_id, created_at)
+       VALUES ($1, $2, $3, crypt($4, ${NEW_SALT}), $5, $6) ON CONFLICT DO NOTHING RETURNING id`,
       [
         randomUUID(),
         user.name.trim(),
         cleanEmail(user.email),
-        user.salt?.toString('base64') ?? null,
-        user.hash?.toString('base64') ?? null,
+        user.password === undefined ? null : shorten(user.password),
         user.googleId ?? null,
         now(),
       ],
@@ -88,22 +97,31 @@ export function createAccounts(db: Db, now = Date.now) {
     startSession,
 
     /** null when the email already has an account. */
-    async signUp({ name, email, password }: AccountForm): Promise<Session | null> {
-      if (await findUser(email)) return null;
-      const salt = randomBytes(16);
-      const id = await addUser({ name, email, salt, hash: await hashPassword(password, salt) });
+    async signUp(form: AccountForm): Promise<Session | null> {
+      const id = await addUser(form);
       return id ? startSession(id) : null;
     },
 
     /** null when the email or the password is wrong. It does not say which one. */
     async signIn(form: Omit<AccountForm, 'name'>): Promise<Session | 'use-google' | null> {
-      const user = await findUser(form.email);
-      if (user && !user.hash) return 'use-google';
-      // Hash even without a user, so the reply time does not show which emails have an account.
-      const salt = user?.salt ? Buffer.from(user.salt, 'base64') : randomBytes(16);
-      const hash = await hashPassword(form.password, salt);
-      const isRight = user?.hash && timingSafeEqual(hash, Buffer.from(user.hash, 'base64'));
-      return isRight ? startSession(user.id) : null;
+      const password = shorten(form.password);
+      // Hashes even without a user, so the reply time does not show which emails have an account.
+      const [user] = await db<{ id: string | null; salt: string; hash: string; tried: string }>(
+        `SELECT id, salt, hash,
+           crypt($2, CASE WHEN hash LIKE '$2%' THEN hash ELSE ${NEW_SALT} END) AS tried
+         FROM (SELECT 1) AS one LEFT JOIN users ON email = $1`,
+        [cleanEmail(form.email), password],
+      );
+      if (!user.id) return null;
+      if (!user.hash) return 'use-google';
+      if (user.salt) {
+        if (!(await isOldPassword(form.password, user.salt, user.hash))) return null;
+        await db(`UPDATE users SET salt = NULL, hash = crypt($2, ${NEW_SALT}) WHERE id = $1`, [
+          user.id,
+          password,
+        ]);
+      } else if (user.tried !== user.hash) return null;
+      return startSession(user.id);
     },
 
     /** Returns the user id, or null when the email belongs to an account we can't hand over. */

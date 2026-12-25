@@ -29,10 +29,16 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "output": "server"
+      "output": "static"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "origin": "https://fareway.expo.app",
+          "apiRoutes": true
+        }
+      ],
       "expo-status-bar",
       "expo-secure-store",
       "expo-font",
@@ -50,6 +56,12 @@
     "scheme": "fareway",
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "fdd067cc-0a3c-4545-b7a1-50db97866097"
+      }
+    },
+    "owner": "deepanshuchuiwal"
   }
 }

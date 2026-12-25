@@ -6,7 +6,9 @@ import { neon } from '@neondatabase/serverless';
 export type Db = <Row = object>(statement: string, values?: unknown[]) => Promise<Row[]>;
 
 const TABLES = [
-  // salt and hash are empty when the person only uses Google.
+  // Hashes passwords. See accounts.ts.
+  'CREATE EXTENSION IF NOT EXISTS pgcrypto',
+  // hash is empty when the person only uses Google. salt is only there for an old kind of hash.
   `CREATE TABLE IF NOT EXISTS users (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
@@ -54,8 +56,11 @@ const TABLES = [
 ];
 
 export async function createTables(db: Db): Promise<void> {
-  // The last table is there, so all of them are. This saves many trips to the database.
-  const [found] = await db<{ ready: boolean }>(`SELECT to_regclass('tries') IS NOT NULL AS ready`);
+  // One question in place of many, because the database can be far away.
+  const [found] = await db<{ ready: boolean }>(
+    `SELECT to_regclass('tries') IS NOT NULL
+       AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pgcrypto') AS ready`,
+  );
   if (found.ready) return;
   for (const table of TABLES) await db(table);
 }
@@ -67,11 +72,14 @@ export function openDb(address: string): Db {
   let ready: Promise<void> | null = null;
 
   return async (statement, values) => {
-    ready ??= createTables(run).catch((error: unknown) => {
-      // Try again with the next request.
-      ready = null;
-      throw error;
-    });
+    ready ??= createTables(run)
+      // Two servers that make the same table at the same moment get in each other's way once.
+      .catch(() => createTables(run))
+      .catch((error: unknown) => {
+        // Try again with the next request.
+        ready = null;
+        throw error;
+      });
     await ready;
     return run(statement, values);
   };

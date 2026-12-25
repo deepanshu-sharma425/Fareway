@@ -91,6 +91,15 @@ app, the settings, the commands and where things are.
 - **Accounts are in Postgres at Neon** (changed on 25 December 2026, before it was a SQLite file). The
   host needs no disk. Each query takes about 0.3 seconds from India to the database in Ohio, so the
   server asks for everything in as few queries as it can. Tests use PGlite.
+- **Online on Expo's free hosting** (since 25 December 2026), at fareway.expo.app. A request gets only 10
+  milliseconds of computing time there. So the pages are made at build time (`web.output: static`), the
+  app sends the places that fit and the server only checks them, and passwords are hashed with bcrypt
+  in the database. An old scrypt hash is replaced when the person signs in.
+- **Limits are counted in the database**, because the host runs many small servers that share no memory:
+  8 sign-in tries in 15 minutes per email, 20 AI answers an hour per person, and 30 new accounts an hour
+  per network.
+- **`npm run deploy` picks the settings it sends.** Expo's own command sends all of `.env.local`, also
+  the password of the Android key.
 - **The app never guesses the starting city.** It asks once and remembers the answer on the phone or in
   the browser.
 
@@ -100,7 +109,7 @@ app, the settings, the commands and where things are.
   phone yet. The iPhone version has never been opened.
 - Google sign-in was tested with a stand-in for Google, not with a real client ID.
 - No password reset and no email check. Both need a service that sends emails.
-- The limits on sign-in tries and AI searches are kept in memory. They start again with the server.
+- The free hosting blocks everyone for a short while after about 100 requests in a few seconds.
 - No running days: a train that runs 3 days a week looks daily.
 - No clock times: the engine adds 2 hours per change and does not know when a train leaves.
 - `LICENSE` came with Expo's template and still names Expo as the owner.

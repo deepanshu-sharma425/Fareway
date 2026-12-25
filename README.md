@@ -4,6 +4,8 @@ Fareway plans trips from India by flight, train, bus, taxi and car. You say wher
 compares the ways to get there by price, comfort and time. If you do not know where to go, it asks you
 six questions and suggests three places. It is one code base for the web, Android and iPhone.
 
+**Try it: [fareway.expo.app](https://fareway.expo.app)**
+
 |                                                                           Pick a trip                                                                           |                                                      Compare the routes                                                      |                                                        See every step                                                        |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: |
 | <img src="docs/screenshots/home.png" width="250" alt="Home screen with a line map on a green board and the sentence: From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/routes.png" width="250" alt="Three routes from Delhi to Leh with price, hours and the changes" /> | <img src="docs/screenshots/route.png" width="250" alt="One route in detail: each bus, its fare, and what to keep in mind" /> |
@@ -148,20 +150,21 @@ scan it first, because it is not from the Play Store. Fareway runs on Android 7 
 | :---------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
 | <img src="docs/screenshots/android-home.png" width="220" alt="Fareway on Android: the map and the sentence From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/android-route.png" width="220" alt="Fareway on Android: a bus to Manali and a shared taxi to Leh, with fares" /> | <img src="docs/screenshots/android-budget.png" width="220" alt="Fareway on Android: places that fit a budget of 10,000 rupees and 5 days" /> |
 
-### Connect the app to your server
+### The address of the server
 
-The website brings its own server, and an app file can't. So without a server address, the app opens
-straight on the trip planner. Routes, prices, closed roads and the budget search all work, even without
-internet. So do the six questions, but there the app picks the three places itself, without AI. Sign in, AI search and saved trips stay hidden, because they need the server. To turn them on:
+The website brings its own server, and an app file can't. So `app.json` names the address, and the app
+asks that server for sign-in, AI and saved trips:
 
-1. [Put the server online](#put-it-online).
-2. Give the app its address. In `app.json`, replace `"expo-router"` with this:
+```json
+["expo-router", { "origin": "https://fareway.expo.app", "apiRoutes": true }]
+```
 
-   ```json
-   ["expo-router", { "origin": "https://your-address" }]
-   ```
+If you [host your own copy](#put-it-online), change the address there, run `npm run apk` again, and
+install the new file over the old app.
 
-3. Run `npm run apk` again, and install the new file over the old app.
+You can also take out `"origin"`. Then the app opens straight on the trip planner, without sign-in.
+Routes, prices, closed roads, the budget search and the six questions all work, even without internet,
+but the app picks the three places itself, without AI.
 
 ### Keep the signing key
 
@@ -180,14 +183,14 @@ is free, needs no ID, and covers up to 50 phones. Register the name `com.fareway
 
 All settings live in `.env.local`. Git ignores this file, so your keys stay on your computer.
 
-| Name                   | Needed for     | What it is                                                         |
-| ---------------------- | -------------- | ------------------------------------------------------------------ |
-| `DATABASE_URL`         | Accounts       | The Neon connection string, with its password                      |
-| `GROQ_API_KEYS`        | AI search      | One or more Groq keys, separated by commas                         |
-| `GOOGLE_CLIENT_ID`     | Google sign-in | From the Google console                                            |
-| `GOOGLE_CLIENT_SECRET` | Google sign-in | From the Google console                                            |
-| `APP_ORIGIN`           | Going online   | The public `https` address of the app, when it runs behind a proxy |
-| `ANDROID_KEY_PASSWORD` | Android app    | Opens the signing key. `npm run apk` makes both                    |
+| Name                   | Needed for     | What it is                                                            |
+| ---------------------- | -------------- | --------------------------------------------------------------------- |
+| `DATABASE_URL`         | Accounts       | The Neon connection string, with its password                         |
+| `GROQ_API_KEYS`        | AI search      | One or more Groq keys, separated by commas                            |
+| `GOOGLE_CLIENT_ID`     | Google sign-in | From the Google console                                               |
+| `GOOGLE_CLIENT_SECRET` | Google sign-in | From the Google console                                               |
+| `APP_ORIGIN`           | Your own proxy | The public `https` address. `npm run deploy` takes it from `app.json` |
+| `ANDROID_KEY_PASSWORD` | Android app    | Opens the signing key. `npm run apk` makes both                       |
 
 Never start one of these names with `EXPO_PUBLIC_`. Expo puts such values inside the app, where anyone
 can read them.
@@ -253,8 +256,8 @@ The code is in [src/server/balancer.ts](src/server/balancer.ts),
 
 - Accounts, sessions and saved trips are in a Postgres database at Neon. Only the server talks to it.
   The tests use a small Postgres that runs inside Node, so they never touch your data.
-- Passwords are stored only as scrypt hashes. Session tokens are stored only as hashes too, and they
-  end after 60 days.
+- Passwords are stored only as bcrypt hashes, which the database makes. Session tokens are stored only
+  as hashes too, and they end after 60 days.
 - After 8 wrong passwords for one email, sign-in waits up to 15 minutes. The AI answers each
   person 20 times an hour.
 - With Google, the server does the exchange and checks who signed in. The client secret never reaches
@@ -308,6 +311,7 @@ docs/           The screenshots in this file
 | `npm run web`                                | Starts the app in the browser                             |
 | `npm start`                                  | Starts the server and shows the QR code for a phone       |
 | `npm run apk`                                | Builds the Android app into `apk/`                        |
+| `npm run deploy`                             | Puts the website and the server online                    |
 | `npm test`                                   | Tests for the engine and the server                       |
 | `npm run typecheck`, `npm run lint`          | Checks types and code style                               |
 | `npm run format`                             | Formats every file                                        |
@@ -318,26 +322,32 @@ docs/           The screenshots in this file
 
 ## Put it online
 
+The app is online at **[fareway.expo.app](https://fareway.expo.app)**, on
+[Expo's hosting](https://docs.expo.dev/eas/hosting/introduction/). After a change, this puts the new
+version there:
+
 ```bash
-npx expo export --platform web
-npx expo serve
+npm run deploy
 ```
 
-The first command builds the app into `dist/`. The second one runs that build on your computer, so you
-can try it first.
+It sends the settings that the server needs, builds the website, and puts it online. The Android key
+password stays on your computer.
 
-For a real server you need two things:
+To host your own copy:
 
-- **A host that runs Node.** It does not need a disk of its own, because the accounts are at Neon. Set
-  `DATABASE_URL` there. A host close to the database answers faster.
-- **An `https` address.** Set `APP_ORIGIN` to it, and add
-  `https://your-address/api/auth/google/callback` in the Google console.
+1. Make a free account at [expo.dev](https://expo.dev/signup), and sign in with
+   `npx eas-cli@latest login`.
+2. In `app.json`, take out `owner` and `projectId`, and change `origin` to the address you want:
+   `https://your-name.expo.app`.
+3. Run `npx eas-cli@latest init`.
+4. The first time, run `npm run deploy -- --dev-domain your-name`. If the address says that nothing was
+   found, wait a minute.
+5. For Google sign-in, add `https://your-name.expo.app/api/auth/google/callback` in the Google console.
 
-`npx expo serve` is meant for testing. For the real server, use one of
-[Expo's adapters](https://docs.expo.dev/router/web/server-runtime/#hosting-on-third-party-services),
-for example the one for Express. It does not read `.env.local`, so enter the settings at your host.
-
-Then [connect the Android app](#connect-the-app-to-your-server) to the same address.
+The free plan has two limits. A request gets only 10 milliseconds of computing time, so the pages are
+made in advance, the database hashes the passwords, and the phone or browser does the route search. And
+after about 100 requests in a few seconds, the server answers nobody for a short while. That is enough
+for a small group of people. For more, Expo has paid plans.
 
 ## How far to trust the numbers
 
