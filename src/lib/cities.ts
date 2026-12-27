@@ -54,11 +54,15 @@ const OTHER_NAMES: Record<string, string> = {
   gulbarga: 'kalaburagi',
   gurgaon: 'gurugram',
   hospet: 'hosapete',
+  havelock: 'port-blair',
   hubli: 'hubballi',
+  kanyakumari: 'kanniyakumari',
   kashi: 'varanasi',
   madras: 'chennai',
   madgaon: 'margao',
+  madikeri: 'coorg',
   mangalore: 'mangaluru',
+  mcleodganj: 'dharamshala',
   mysore: 'mysuru',
   newdelhi: 'delhi',
   osmanabad: 'dharashiv',
@@ -92,10 +96,12 @@ const otherNames = new Map<string, string[]>();
 for (const [name, id] of Object.entries(OTHER_NAMES)) {
   otherNames.set(id, [...(otherNames.get(id) ?? []), name]);
 }
+export const otherNamesOf = (id: string): readonly string[] => otherNames.get(id) ?? [];
+
 /** The largest city first. An old name comes right after the new one. */
 const names = CITIES.flatMap(({ place }) => [
   { place, name: plain(place.name) },
-  ...(otherNames.get(place.id) ?? []).map((name) => ({ place, name })),
+  ...otherNamesOf(place.id).map((name) => ({ place, name })),
 ]);
 
 /** The city with exactly this name. When two share it, the larger one, or the one in this state. */

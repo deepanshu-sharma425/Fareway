@@ -1,19 +1,24 @@
 import type { BudgetQuery } from '@/engine/budget';
-import type { Area, Month, PlaceTag } from '@/engine/types';
+import type { Area, Company, HotelKind, Interest, Month } from '@/engine/types';
 
-import { countText, readNumber, readTrip } from './trip';
+import { countText, listText, readChoice, readNumber, readTrip } from './trip';
 import type { Params } from './trip';
 
 /** What the questions ask for. null means that anything is fine. */
 export interface Plan {
   days: number;
-  tag: PlaceTag | null;
+  /** Nothing in the list means that anything is fine. */
+  likes: readonly Interest[];
+  company: Company | null;
   area: Area | null;
+  hotel: HotelKind;
   /** Rupees per person for the whole trip. */
   budget: number;
   from: string;
   month: Month;
   travellers: number;
+  /** The person's own words. */
+  wish: string;
 }
 
 /** A place that the AI picked. why is empty when its reason was not good enough to show. */
@@ -26,20 +31,40 @@ export const MAX_SUGGESTIONS = 3;
 export const WISH_MAX_LENGTH = 200;
 export const BUDGET_RANGE = { min: 500, max: 500_000 };
 
-export const KINDS = [
-  { value: 'mountain', name: 'Mountains', inSentence: 'to the mountains' },
-  { value: 'beach', name: 'Beach', inSentence: 'to the beach' },
-  { value: 'heritage', name: 'Cities and forts', inSentence: 'to cities and forts' },
-  { value: 'spiritual', name: 'Spiritual places', inSentence: 'to spiritual places' },
-  { value: 'weekend', name: 'Somewhere close', inSentence: 'somewhere close' },
-  { value: null, name: 'Anything', inSentence: 'anywhere' },
-] as const;
+export const LIKES: readonly { value: Interest; name: string; inSentence: string }[] = [
+  { value: 'mountain', name: 'Mountains', inSentence: 'mountains' },
+  { value: 'beach', name: 'Beaches', inSentence: 'beaches' },
+  { value: 'snow', name: 'Snow', inSentence: 'snow' },
+  { value: 'nature', name: 'Nature and wildlife', inSentence: 'nature' },
+  { value: 'heritage', name: 'Forts and history', inSentence: 'history' },
+  { value: 'spiritual', name: 'Spiritual places', inSentence: 'spiritual places' },
+  { value: 'adventure', name: 'Adventure', inSentence: 'adventure' },
+  { value: 'food', name: 'Good food', inSentence: 'good food' },
+  { value: 'lively', name: 'City life', inSentence: 'city life' },
+  { value: 'quiet', name: 'Peace and quiet', inSentence: 'quiet places' },
+  { value: 'close', name: 'Somewhere close', inSentence: 'places close to home' },
+];
+const INTERESTS = LIKES.map(({ value }) => value);
+
+export const COMPANIES: readonly { value: Company; name: string; people: number }[] = [
+  { value: 'alone', name: 'Just me', people: 1 },
+  { value: 'couple', name: 'Two of us', people: 2 },
+  { value: 'friends', name: 'Friends', people: 4 },
+  { value: 'family', name: 'Family with children', people: 4 },
+  { value: 'parents', name: 'Family with older parents', people: 4 },
+];
 
 export const AREAS = [
   { value: 'india', name: 'In India', inSentence: 'in India' },
   { value: 'abroad', name: 'Another country', inSentence: 'abroad' },
   { value: null, name: 'Both are fine', inSentence: 'in India or abroad' },
 ] as const;
+
+export const HOTELS: readonly { value: HotelKind; name: string; inSentence: string }[] = [
+  { value: 'budget', name: 'Budget', inSentence: 'budget hotels' },
+  { value: 'mid', name: 'Mid-range', inSentence: 'mid-range hotels' },
+  { value: 'expensive', name: 'Expensive', inSentence: 'expensive hotels' },
+];
 
 export const DAYS = [2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 21, 30];
 
@@ -50,12 +75,21 @@ export const BUDGETS: Record<Area | 'both', readonly number[]> = {
   both: [5000, 10_000, 15_000, 20_000, 30_000, 50_000, 75_000, 100_000],
 };
 
-const inSentence = <T>(options: readonly { value: T; inSentence: string }[], value: T) =>
+const nameInSentence = <T>(options: readonly { value: T; inSentence: string }[], value: T) =>
   options.find((option) => option.value === value)?.inSentence ?? '';
 
-/** "5 days to the beach, in India" */
-export const planText = ({ days, tag, area }: Pick<Plan, 'days' | 'tag' | 'area'>) =>
-  `${countText(days, 'day')} ${inSentence(KINDS, tag)}, ${inSentence(AREAS, area)}`;
+export const likesText = (likes: readonly Interest[]) =>
+  listText(likes.map((like) => nameInSentence(LIKES, like)));
+export const hotelText = (hotel: HotelKind) => nameInSentence(HOTELS, hotel);
+
+/** "5 days in India, for beaches and good food" */
+export const planText = ({ days, likes, area }: Pick<Plan, 'days' | 'likes' | 'area'>) =>
+  [
+    `${countText(days, 'day')} ${nameInSentence(AREAS, area)}`,
+    likes.length > 0 && `for ${likesText(likes)}`,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
 /** What a trip that does not fit is missing: "more money and more days" */
 export const needsText = (trip: { overBudget: boolean; tooShort: boolean }) =>
@@ -68,6 +102,12 @@ export const withValue = (values: readonly number[], value: number) =>
 const orNull = <T extends string>(value: unknown, choices: readonly (T | null)[]) =>
   choices.find((choice) => choice !== null && choice === value) ?? null;
 
+/** "mountain,snow". Older links have one tag, and its word for somewhere close was weekend. */
+function readLikes({ likes, tag }: Params): Interest[] {
+  const words = typeof likes === 'string' ? likes.split(',') : [tag === 'weekend' ? 'close' : tag];
+  return INTERESTS.filter((interest) => words.includes(interest));
+}
+
 /** Reads a plan from a web address or a request, and replaces every value that makes no sense. */
 export function readPlan(params: Params): Plan {
   const { from, month, travellers } = readTrip(params);
@@ -77,26 +117,47 @@ export function readPlan(params: Params): Plan {
     travellers,
     days: readNumber(params.days, 1, 30, 5),
     budget: readNumber(params.budget, BUDGET_RANGE.min, BUDGET_RANGE.max, 10_000),
-    tag: orNull(
-      params.tag,
-      KINDS.map(({ value }) => value),
+    likes: readLikes(params),
+    company: orNull(
+      params.company,
+      COMPANIES.map(({ value }) => value),
+    ),
+    hotel: readChoice(
+      params.hotel,
+      HOTELS.map(({ value }) => value),
+      'budget',
     ),
     area: orNull(
       params.area,
       AREAS.map(({ value }) => value),
     ),
+    wish: typeof params.wish === 'string' ? params.wish.trim().slice(0, WISH_MAX_LENGTH) : '',
   };
 }
 
-/** The same plan for a link. An address has no null, so those are left out. */
-export const planParams = ({ tag, area, ...plan }: Plan) => ({
+/** The same plan for a link. What the person did not say is left out. */
+export const planParams = ({ likes, company, area, wish, ...plan }: Plan) => ({
   ...plan,
-  ...(tag && { tag }),
+  ...(likes.length > 0 && { likes: likes.join(',') }),
+  ...(company && { company }),
   ...(area && { area }),
+  ...(wish && { wish }),
 });
 
-export const toSearch = ({ tag, area, ...plan }: Plan): BudgetQuery => ({
-  ...plan,
-  tag: tag ?? undefined,
+export const toSearch = ({
+  from,
+  budget,
+  days,
+  month,
+  travellers,
+  hotel,
+  area,
+}: Plan): BudgetQuery => ({
+  from,
+  budget,
+  days,
+  month,
+  travellers,
+  hotel,
   area: area ?? undefined,
 });

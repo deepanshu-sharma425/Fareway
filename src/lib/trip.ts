@@ -39,6 +39,10 @@ export const MAX_TRAVELLERS = 6;
 export const countText = (count: number, one: string, many = `${one}s`) =>
   `${count} ${count === 1 ? one : many}`;
 
+/** "beaches, snow and good food" */
+export const listText = (words: readonly string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+
 export const peopleText = (count: number) => countText(count, 'person', 'people');
 
 /** 14.5 becomes "14.5 h" and 14 becomes "14 h". */

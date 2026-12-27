@@ -69,8 +69,8 @@ export const CONFIG = {
     longStay: 1.5,
     /** Weather or travel time worse than this pulls the whole score down, at most to this share. */
     weakest: { fine: 0.4, least: 0.65 },
-    /** Points off when a part of the place is closed. */
-    partlyOpen: 8,
+    /** Points on top of the score, or off it. */
+    extra: { wanted: 25, partlyOpen: 8, unwanted: 25, effort: 30 },
     pick: {
       /** Points off for a place that is close to one above it and of the same kind. */
       alike: 14,

@@ -1,4 +1,4 @@
-import type { Area, Filter, Month, PlaceTag } from '@/engine/types';
+import type { Area, Company, Filter, HotelKind, Interest, Month } from '@/engine/types';
 
 export const ASK_MAX_LENGTH = 300;
 
@@ -19,7 +19,9 @@ export type AskSearch =
       travellers: number | null;
       budget: number | null;
       days: number | null;
-      tag: PlaceTag | null;
+      likes: readonly Interest[];
+      company: Company | null;
+      hotel: HotelKind | null;
       area: Area | null;
     };
 

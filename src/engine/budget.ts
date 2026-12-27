@@ -246,17 +246,17 @@ export function searchBudget(network: Network, query: BudgetQuery): BudgetResult
   return { trips: all.filter(fits), others: all.filter((trip) => !fits(trip)) };
 }
 
-/** For each place that the days allow, the lowest cost of a trip. */
-export function listLowestCosts(network: Network, query: Omit<BudgetQuery, 'budget'>): number[] {
+/** For each place that the days allow, the cheapest trip. The money plays no part. */
+export function listCheapest(network: Network, query: Omit<BudgetQuery, 'budget'>): BudgetTrip[] {
   const { avoid = [] } = query;
   const wide = { ...query, budget: Infinity };
   return listGoals(network, wide).flatMap((place) => {
-    const costs = [...findRides(network, wide, place)]
+    const trips = [...findRides(network, wide, place)]
       .filter(([mode]) => mode !== 'car' && !avoid.includes(mode))
       .map(([mode, { price }]) => makeTrip(wide, place, mode, price))
       .filter(({ tooShort }) => !tooShort)
-      .map(({ cost }) => cost);
-    return costs.length > 0 ? [Math.min(...costs)] : [];
+      .sort((a, b) => a.cost - b.cost);
+    return trips.slice(0, 1);
   });
 }
 

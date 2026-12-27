@@ -10,8 +10,17 @@ export interface Wishes {
   /** Nothing in the list means that anything is fine. */
   interests: readonly Interest[];
   company?: Company | null;
+  /** What they do not want. */
+  dislikes?: readonly Interest[];
   /** Words from their own text that say something about a place, such as "tiger". */
   words?: readonly string[];
+  /** Ids of places that they know already. */
+  without?: readonly string[];
+  /** Ids of the places that they named, or that are in the part of the country that they named. */
+  wanted?: readonly string[];
+  /** They can't or don't want to walk much. */
+  isEasy?: boolean;
+  temperature?: 'warm' | 'cool' | null;
 }
 
 export type PartKind = 'wishes' | 'weather' | 'time' | 'company' | 'money' | 'words';
@@ -69,10 +78,18 @@ function scoreWishes(trip: BudgetTrip, interests: readonly Interest[], month: Mo
   return average(values.sort((a, b) => b - a).slice(0, 3));
 }
 
-function scoreWeather(place: Place, month: Month, interests: readonly Interest[]): number {
+function scoreWeather(
+  place: Place,
+  month: Month,
+  { interests, temperature }: Pick<Wishes, 'interests' | 'temperature'>,
+): number {
   if (interests.includes('snow') && hasSnow(place, month)) return 1;
   const weather = weatherIn(place, month);
   const score = weather ? pleasant(weather) : 0.8;
+  if (weather && temperature) {
+    const { high } = weather;
+    return score * (temperature === 'cool' ? 1 - between(high, 23, 32) : between(high, 14, 26));
+  }
   const { inSeason, outOfSeason } = CONFIG.match.weather;
   return isInSeason(place, month)
     ? inSeason + (1 - inSeason) * score
@@ -119,37 +136,41 @@ function scoreCompany(trip: BudgetTrip, company: Company, month: Month): number 
 const scoreMoney = ({ cost, moneyLeft }: BudgetTrip) =>
   1 - 0.5 * between(cost / (cost + moneyLeft), 0.75, 1);
 
-/** Everything that we know about a place, as one text to look in. */
+/** Everything that we know about a place, as plain words with a space around each. */
 const texts = new WeakMap<Place, string>();
 function textOf(place: Place): string {
   const text =
     texts.get(place) ??
-    [
+    ` ${[
       place.name,
       place.state,
       place.about,
       place.children,
       place.once?.what,
+      place.entry?.cost === 0 && 'visa free',
       ...Object.values(place.offers).map(([, what]) => what),
-    ]
-      .join(' ')
-      .toLowerCase();
+    ].join(' ')} `
+      .toLowerCase()
+      .replace(/[^a-z]+/g, ' ');
   texts.set(place, text);
   return text;
 }
 
-export const hasWord = (place: Place, word: string) => textOf(place).includes(word);
+/** "tiger" also finds "tigers". A short word like "tea" must be the whole word. */
+export const hasWord = (place: Place, word: string) =>
+  textOf(place).includes(word.length < 4 ? ` ${word} ` : ` ${word}`);
 
 export function matchTrip(
   trip: BudgetTrip,
-  { interests, company, words = [] }: Wishes,
+  wishes: Wishes,
   { days, month }: { days: number; month: Month },
 ): Match {
+  const { interests, company, words = [] } = wishes;
   const { weights } = CONFIG.match;
-  const wishes = interests.length > 0 ? weights.wishes : weights.appeal;
+  const wishWeight = interests.length > 0 ? weights.wishes : weights.appeal;
   const parts: Part[] = [
-    { kind: 'wishes', score: scoreWishes(trip, interests, month), weight: wishes },
-    { kind: 'weather', score: scoreWeather(trip.place, month, interests), weight: weights.weather },
+    { kind: 'wishes', score: scoreWishes(trip, interests, month), weight: wishWeight },
+    { kind: 'weather', score: scoreWeather(trip.place, month, wishes), weight: weights.weather },
     { kind: 'time', score: scoreTime(trip, days), weight: weights.time },
     { kind: 'money', score: scoreMoney(trip), weight: weights.money },
   ];
@@ -164,12 +185,24 @@ export function matchTrip(
 
   const total = parts.reduce((sum, { weight }) => sum + weight, 0);
   const score = parts.reduce((sum, part) => sum + part.score * part.weight, 0) / total;
-  const isPartlyOpen = trip.place.closed?.partly?.includes(month) ?? false;
   return {
     trip,
     parts,
-    score: 100 * score * weakest(parts) - (isPartlyOpen ? CONFIG.match.partlyOpen : 0),
+    score: Math.max(0, 100 * score * weakest(parts) + getExtra(trip.place, wishes, month)),
   };
+}
+
+/** Points for and against a place that have nothing to do with the trip itself. */
+function getExtra(place: Place, wishes: Wishes, month: Month): number {
+  const { dislikes = [], wanted, isEasy } = wishes;
+  const { extra } = CONFIG.match;
+  const unwanted = Math.max(0, ...dislikes.map((interest) => place.offers[interest]?.[0] ?? 0));
+  return (
+    (wanted?.includes(place.id) ? extra.wanted : 0) -
+    (place.closed?.partly?.includes(month) ? extra.partlyOpen : 0) -
+    (unwanted / 3) * extra.unwanted -
+    (isEasy ? ((place.effort - 1) / 2) * extra.effort : 0)
+  );
 }
 
 /**
@@ -184,19 +217,23 @@ function weakest(parts: readonly Part[]): number {
   return least + (1 - least) * between(worst, 0, fine);
 }
 
-/** Best first. A place with nothing of what the person asked for is left out. */
+/** A place with nothing of what the person asked for is no answer. */
+export const meetsWishes = (
+  trip: BudgetTrip,
+  { interests, without = [] }: Wishes,
+  month: Month,
+): boolean =>
+  !without.includes(trip.place.id) &&
+  (interests.length === 0 || interests.some((interest) => levelOf(trip, interest, month) > 0));
+
+/** Best first. */
 export function rankTrips(
   trips: readonly BudgetTrip[],
   wishes: Wishes,
   when: { days: number; month: Month },
 ): Match[] {
-  const { interests } = wishes;
   return trips
-    .filter(
-      (trip) =>
-        interests.length === 0 ||
-        interests.some((interest) => levelOf(trip, interest, when.month) > 0),
-    )
+    .filter((trip) => meetsWishes(trip, wishes, when.month))
     .map((trip) => matchTrip(trip, wishes, when))
     .sort((a, b) => b.score - a.score || a.trip.cost - b.trip.cost);
 }

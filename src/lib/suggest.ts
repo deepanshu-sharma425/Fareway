@@ -1,31 +1,40 @@
-import type { BudgetTrip } from '@/engine/budget';
+import type { Match } from '@/engine/match';
 import { hasAltitudeRisk } from '@/engine/prosCons';
 import type { Network, Place } from '@/engine/types';
 
 import { wayText } from './trip';
 
 /**
- * A place that fits, as the app sends it to the AI. The app has worked it out already, and the free
+ * A trip that fits, as the app sends it to the AI. The app has worked it out already, and the free
  * server has too little computing time to do it again.
  */
 export interface Choice {
   place: string;
+  /** How well it fits, 0 to 100. */
+  score: number;
   /** "train and bus" */
   way: string;
   /** One way. */
   hours: number;
   daysThere: number;
+  /** Rupees per person. */
+  cost: number;
   moneyLeft: number;
   altitudeRisk: boolean;
 }
 
-export const toChoice = ({ place, there, daysThere, moneyLeft }: BudgetTrip): Choice => ({
-  place: place.id,
-  way: wayText(there.legs),
-  hours: there.totals.hours,
-  daysThere: Math.round(daysThere * 10) / 10,
-  moneyLeft,
-  altitudeRisk: hasAltitudeRisk(there),
+/** Enough to choose from, and few enough for the free AI, which reads only so much in a minute. */
+export const MAX_CHOICES = 12;
+
+export const toChoice = ({ trip, score }: Match): Choice => ({
+  place: trip.place.id,
+  score: Math.min(100, Math.round(score)),
+  way: wayText(trip.there.legs),
+  hours: trip.there.totals.hours,
+  daysThere: Math.round(trip.daysThere * 10) / 10,
+  cost: trip.cost,
+  moneyLeft: trip.moneyLeft,
+  altitudeRisk: hasAltitudeRisk(trip.there),
 });
 
 export type PlaceChoice = Omit<Choice, 'place'> & { place: Place };
@@ -36,15 +45,15 @@ const isAmount = (value: unknown, max: number): value is number =>
 /** Keeps the choices that make sense, each with its place from our own list. */
 export function readChoices(network: Network, value: unknown): PlaceChoice[] {
   const found = new Map<string, PlaceChoice>();
-  for (const item of Array.isArray(value) ? value.slice(0, network.places.length) : []) {
-    const { way, hours, daysThere, moneyLeft, altitudeRisk, ...rest } = (item ??
+  for (const item of Array.isArray(value) ? value.slice(0, MAX_CHOICES) : []) {
+    const { score, way, hours, daysThere, cost, moneyLeft, altitudeRisk, ...rest } = (item ??
       {}) as Partial<Choice>;
     const place = network.places.find(({ id }) => id === rest.place);
     const isWay = typeof way === 'string' && /^[a-z ,]{1,40}$/.test(way);
     if (!place || !isWay || typeof altitudeRisk !== 'boolean') continue;
-    if (!isAmount(hours, 200) || !isAmount(daysThere, 30) || !isAmount(moneyLeft, 500_000))
-      continue;
-    found.set(place.id, { place, way, hours, daysThere, moneyLeft, altitudeRisk });
+    if (!isAmount(score, 100) || !isAmount(hours, 200) || !isAmount(daysThere, 30)) continue;
+    if (!isAmount(cost, 1_000_000) || !isAmount(moneyLeft, 500_000)) continue;
+    found.set(place.id, { place, score, way, hours, daysThere, cost, moneyLeft, altitudeRisk });
   }
   return [...found.values()];
 }

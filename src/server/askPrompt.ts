@@ -1,6 +1,7 @@
-import type { Area, Filter, Month, Network, PlaceTag } from '@/engine/types';
+import type { Area, Filter, Month, Network } from '@/engine/types';
 import type { AskResult } from '@/lib/ask';
 import { findByName } from '@/lib/cities';
+import { COMPANIES, HOTELS, LIKES } from '@/lib/plan';
 
 /**
  * The AI only turns a sentence into a search. Prices, hours and routes come from the engine and
@@ -8,8 +9,12 @@ import { findByName } from '@/lib/cities';
  */
 
 const FILTERS: readonly Filter[] = ['price', 'comfort', 'mix'];
-const TAGS: readonly PlaceTag[] = ['mountain', 'beach', 'heritage', 'spiritual', 'weekend'];
 const AREAS: readonly Area[] = ['india', 'abroad'];
+const INTERESTS = LIKES.map(({ value }) => value);
+const COMPANY = COMPANIES.map(({ value }) => value);
+const HOTEL_KINDS = HOTELS.map(({ value }) => value);
+/** Someone who likes everything has not said what they want. */
+const MAX_LIKES = 4;
 
 const destinationIds = (network: Network) =>
   network.places.filter(({ roles }) => roles.includes('destination')).map(({ id }) => id);
@@ -32,7 +37,9 @@ export function getSchema(network: Network) {
     filter: choice(FILTERS),
     budget: wholeNumber,
     days: wholeNumber,
-    tag: choice(TAGS),
+    likes: { type: 'array', items: { type: 'string', enum: INTERESTS } },
+    company: choice(COMPANY),
+    hotel: choice(HOTEL_KINDS),
     area: choice(AREAS),
   };
   return {
@@ -63,7 +70,7 @@ kind, in this order:
    type of place, such as mountains.
 3. "unclear" for everything else.
 
-Fields. Use null for anything the sentence does not say. Never guess.
+Fields. Use null, or an empty list, for anything the sentence does not say. Never guess.
 - from: the town where the trip starts, with its usual English name.
 - to: the place to go to, when it is in the list. Other names for a place count: Banaras is
   varanasi, Ladakh is leh, Kashmir is srinagar.
@@ -77,15 +84,19 @@ Fields. Use null for anything the sentence does not say. Never guess.
 - budget: rupees for one person for the whole trip. "8k" is 8000. If the budget is for a group,
   divide it by the number of people.
 - days: length of the trip. A weekend is 2, a long weekend is 3, a week is 7.
-- tag: "mountain", "beach", "heritage" (cities, forts and history), "spiritual" or "weekend" (short
-  trips).
+- likes: what they want there: "mountain" (hills too), "snow", "beach", "nature" (forests, lakes,
+  animals), "adventure", "heritage" (forts and history), "spiritual", "food", "lively" (city life,
+  shopping, parties), "quiet" (few people) or "close" (a short way from home).
+- company: "alone", "couple", "friends", "family" (with children) or "parents" (with older people).
+- hotel: "budget" (simple, cheap), "mid" (good, three stars) or "expensive" (luxury, five stars).
 - area: "abroad" only if they say another country, "india" only if they say India. Else null.
 
 Examples:
-"3 days in the hills under 5k" is budget, days 3, budget 5000, tag mountain, all else null.
+"3 days in the hills under 5k" is budget, days 3, budget 5000, likes mountain, all else null.
 "banaras jana hai sasta wala" is trip, to varanasi, filter price, all else null.
-"mumbai se pune" is trip, from Mumbai, otherTo Pune, all else null.
-"beach trip abroad" is budget, tag beach, area abroad, all else null.
+"mumbai se nashik" is trip, from Mumbai, otherTo Nashik, all else null.
+"quiet beach abroad with my wife, nice hotel" is budget, likes beach and quiet, company couple,
+hotel mid, area abroad, all else null.
 "plan something" is unclear, all else null.`;
 }
 
@@ -138,23 +149,28 @@ export function readAnswer(network: Network, answer: unknown): AskResult | null 
     month: inRange(raw.month, 1, 12) as Month | null,
     travellers: inRange(raw.travellers, 1, 6),
   };
-  const budgetSearch = (tag: PlaceTag | null): AskResult => ({
-    kind: 'budget',
-    ...shared,
-    budget: inRange(raw.budget, 500, 500_000),
-    days: inRange(raw.days, 1, 30),
-    tag: oneOf(TAGS, raw.tag) ?? tag,
-    area: oneOf(AREAS, raw.area),
-  });
-
-  if (inState.length > 1) {
-    return budgetSearch(
-      TAGS.find((tag) => inState.every(({ tags }) => tags.includes(tag))) ?? null,
-    );
+  // "Himachal" is no place on our list, but we have places in it. The person's own words go with
+  // the search, and there the name of a state brings its places to the top.
+  if (inState.length > 1 || (raw.kind === 'budget' && !to.known && inState.length === 0)) {
+    return {
+      kind: 'budget',
+      ...shared,
+      budget: inRange(raw.budget, 500, 500_000),
+      days: inRange(raw.days, 1, 30),
+      likes: readLikes(raw.likes),
+      company: oneOf(COMPANY, raw.company),
+      hotel: oneOf(HOTEL_KINDS, raw.hotel),
+      area: oneOf(AREAS, raw.area),
+    };
   }
   const goal = to.known ?? inState[0]?.id;
   if (goal && goal === from?.id) return { kind: 'unclear' };
   if (goal) return { kind: 'trip', ...shared, to: goal, filter: oneOf(FILTERS, raw.filter) };
-  if (raw.kind === 'budget') return budgetSearch(null);
   return raw.kind === 'unclear' ? { kind: 'unclear' } : null;
 }
+
+const readLikes = (value: unknown) =>
+  INTERESTS.filter((interest) => Array.isArray(value) && value.includes(interest)).slice(
+    0,
+    MAX_LIKES,
+  );
