@@ -1,8 +1,11 @@
 import { Link } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useRef } from 'react';
+import type { ComponentRef, ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   FadeInDown,
+  FadeInLeft,
+  FadeOut,
   LinearTransition,
   useAnimatedStyle,
   useSharedValue,
@@ -12,14 +15,18 @@ import Animated, {
 import { PLACE_PHOTOS } from '@/data/photos';
 import { isInSeason } from '@/engine/budget';
 import type { BudgetTrip } from '@/engine/budget';
+import { isSnowTrip } from '@/engine/reasons';
 import { formatRupees } from '@/engine/prosCons';
+import { readWishes } from '@/lib/matches';
 import { planParams } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
 import { daysText, hoursText, MONTH_NAMES, wayText } from '@/lib/trip';
 import { color, ease, looks, WIDE } from '@/theme';
 
+import { Count } from './Count';
 import { Icon, modeIcon } from './Icon';
 import { OnSign } from './Look';
+import { leaveFrom } from './photoMove';
 import { Picture } from './Picture';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
@@ -39,7 +46,7 @@ interface Props {
   index: number;
   /** Why this place. */
   text: string;
-  tag?: string;
+  tag?: string | null;
 }
 
 /** One place that a person can afford: its photo, the price on a road sign, and the way there. */
@@ -50,17 +57,27 @@ export function PlaceCard({ trip, plan, index, text, tag }: Props) {
   const way = `${hoursText(there.totals.hours)} by ${wayText(there.legs)}`;
   const stay = `${daysText(daysThere)} there`;
   const month = MONTH_NAMES[plan.month - 1];
-  const isGood = isInSeason(place, plan.month);
+  const goodFor = isSnowTrip(place, readWishes(plan), plan.month)
+    ? 'snow'
+    : isInSeason(place, plan.month) && 'good';
 
   const near = useSharedValue(1);
   const zoom = useAnimatedStyle(() => ({ transform: [{ scale: near.get() }] }));
   const zoomTo = (scale: number) => near.set(withTiming(scale, { duration: 700, easing: ease }));
+
+  /** The next page starts its photo where this one is. */
+  const photoRef = useRef<ComponentRef<typeof View>>(null);
+  const measure = () =>
+    photoRef.current?.measureInWindow((x, y, width, height) =>
+      leaveFrom(PLACE_PHOTOS[place.id], { x, y, width, height }),
+    );
 
   return (
     <Animated.View
       entering={FadeInDown.duration(480)
         .delay(Math.min(index, 6) * 70)
         .easing(ease)}
+      exiting={FadeOut.duration(160)}
       layout={LinearTransition.duration(420).easing(ease)}
       style={[styles.cell, isWide && styles.third]}
     >
@@ -75,30 +92,39 @@ export function PlaceCard({ trip, plan, index, text, tag }: Props) {
             moneyText(moneyLeft),
             way,
             stay,
-            isGood && `good in ${month}`,
+            goodFor && `${goodFor} in ${month}`,
             text,
           ]
             .filter(Boolean)
             .join(', ')}
+          onPressIn={measure}
           onHoverIn={() => zoomTo(1.05)}
           onHoverOut={() => zoomTo(1)}
         >
-          <View style={styles.photo}>
+          <View ref={photoRef} style={styles.photo}>
             <Animated.View style={[StyleSheet.absoluteFill, zoom]}>
               <Picture photo={PLACE_PHOTOS[place.id]} style={StyleSheet.absoluteFill} />
             </Animated.View>
             {tag && (
-              <View style={styles.tag}>
+              <Animated.View
+                key={tag}
+                entering={FadeInLeft.duration(360).delay(160).easing(ease)}
+                style={styles.tag}
+              >
                 <Txt size="small" weight="bold">
                   {tag}
                 </Txt>
-              </View>
+              </Animated.View>
             )}
             <OnSign>
               <View style={styles.price}>
-                <Txt size="title" weight="bold" style={styles.tabular}>
-                  {formatRupees(cost)}
-                </Txt>
+                <Count
+                  value={cost}
+                  format={formatRupees}
+                  size="title"
+                  weight="bold"
+                  style={styles.tabular}
+                />
                 <Txt size="small" tone="soft">
                   per person
                 </Txt>
@@ -110,7 +136,11 @@ export function PlaceCard({ trip, plan, index, text, tag }: Props) {
               {place.name}
               {state !== '' && <Txt tone="soft">{`  ${state}`}</Txt>}
             </Txt>
-            <Txt weight="semibold" tone={moneyLeft >= 0 ? 'accent' : 'red'} style={styles.tabular}>
+            <Txt
+              weight="semibold"
+              tone={moneyLeft >= 0 ? 'accent' : 'red'}
+              style={[styles.tabular, styles.money]}
+            >
               {moneyText(moneyLeft)}
             </Txt>
           </View>
@@ -118,7 +148,9 @@ export function PlaceCard({ trip, plan, index, text, tag }: Props) {
           <View style={styles.facts}>
             <Icon name={modeIcon(mode)} size={19} tint={looks.paper.soft} />
             <Txt size="small" tone="soft" style={styles.fact}>
-              {[way, stay, isGood && `good in ${month.slice(0, 3)}`].filter(Boolean).join(', ')}
+              {[way, stay, goodFor && `${goodFor} in ${month.slice(0, 3)}`]
+                .filter(Boolean)
+                .join(', ')}
             </Txt>
           </View>
         </Tap>
@@ -161,6 +193,7 @@ const styles = StyleSheet.create({
   },
   name: { flexShrink: 1 },
   tabular: { fontVariant: ['tabular-nums'] },
+  money: { flexShrink: 0 },
   text: { marginTop: 2 },
   facts: { marginTop: 8, flexDirection: 'row', gap: 8 },
   fact: { flexShrink: 1 },

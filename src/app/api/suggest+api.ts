@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     user: getSuggestMessage(plan, trips),
     schemaName: 'suggestions',
     schema: getSuggestSchema(trips),
-    parse: (value) => readSuggestions(value, trips),
+    parse: (value) => readSuggestions(value, trips, plan.month),
   });
   if ('value' in answer) return Response.json({ picks: answer.value });
   return answer.problem === 'limit'

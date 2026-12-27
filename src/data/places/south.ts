@@ -1,5 +1,4 @@
 import type { Destination } from './shape';
-import { COOL_MONTHS } from './shape';
 
 /** Karnataka, Kerala, Tamil Nadu, Puducherry, Andhra Pradesh and Telangana. */
 export const south: readonly Destination[] = [

@@ -66,9 +66,15 @@ export function Options<T extends string | number | null>(props: Props<T>) {
                 style={[styles.name, !large && styles.small]}
               >
                 {name}
-                {detail && (
+                {detail && columns === 1 && (
                   <Txt size={large ? 'body' : 'small'} tone="soft">
                     {'  '}
+                    {detail}
+                  </Txt>
+                )}
+                {detail && columns > 1 && (
+                  <Txt size="small" tone="soft">
+                    {'\n'}
                     {detail}
                   </Txt>
                 )}

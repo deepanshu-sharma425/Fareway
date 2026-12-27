@@ -14,11 +14,14 @@ export function place(id: string, overrides: Partial<Place> = {}): Place {
     lon: 77,
     altitudeM: 200,
     roles: ['destination'],
-    tags: [],
+    offers: {},
     hasRailway: true,
     hasAirport: true,
     bestMonths: ALL_YEAR,
     minDays: 1,
+    fullDays: 5,
+    effort: 1,
+    rooms: { mid: 2000, expensive: 6000 },
     dailyCost: { stay: 500, food: 300, localTravel: 200 },
     about: 'A made-up place.',
     ...overrides,
@@ -63,7 +66,13 @@ export const places = [
   place('city', { lat: 28, roles: ['start'] }),
   place('junction', { lat: 30, altitudeM: 400, roles: ['change'] }),
   place('valley', { lat: 32, altitudeM: 1600 }),
-  place('peak', { lat: 34, altitudeM: 3500, hasRailway: false, minDays: 3, tags: ['mountain'] }),
+  place('peak', {
+    lat: 34,
+    altitudeM: 3500,
+    hasRailway: false,
+    minDays: 3,
+    offers: { mountain: [3, 'high white peaks'] },
+  }),
 ];
 
 export const connections = [

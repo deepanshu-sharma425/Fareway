@@ -13,7 +13,7 @@ interface Props extends Omit<PressableProps, 'style' | 'children'> {
 }
 
 /** The one button behaviour of the app: it fades a little while the finger is down. */
-export function Tap({ style, disabled, children, ...props }: Props) {
+export function Tap({ style, disabled, onPressIn, children, ...props }: Props) {
   const pressed = useSharedValue(0);
   const fade = useAnimatedStyle(() => ({ opacity: 1 - pressed.get() * 0.45 }));
 
@@ -21,7 +21,10 @@ export function Tap({ style, disabled, children, ...props }: Props) {
     <AnimatedPressable
       accessibilityRole="button"
       disabled={disabled}
-      onPressIn={() => pressed.set(withTiming(1, { duration: 80 }))}
+      onPressIn={(event) => {
+        pressed.set(withTiming(1, { duration: 80 }));
+        onPressIn?.(event);
+      }}
       onPressOut={() => pressed.set(withTiming(0, { duration: 260, easing: ease }))}
       style={[style, fade]}
       {...props}

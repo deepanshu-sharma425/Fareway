@@ -1,5 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
@@ -7,6 +7,7 @@ import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated'
 import { BookingRow } from '@/components/BookingRow';
 import { Button } from '@/components/Button';
 import { CostLines } from '@/components/CostLines';
+import { Count } from '@/components/Count';
 import { EstimateNote } from '@/components/EstimateNote';
 import { Icon, modeIcon } from '@/components/Icon';
 import { Months } from '@/components/Months';
@@ -15,7 +16,9 @@ import { PhotoCredits } from '@/components/PhotoCredits';
 import { moneyText } from '@/components/PlaceCard';
 import { ChosenDot } from '@/components/Options';
 import { Blank, Sentence, Words } from '@/components/Sentence';
+import { Reasons } from '@/components/Reasons';
 import { Sights } from '@/components/Sights';
+import { Tabs } from '@/components/Tabs';
 import { Tap } from '@/components/Tap';
 import { TextLink } from '@/components/TextLink';
 import { RouteLine } from '@/components/Track';
@@ -23,13 +26,16 @@ import { MonthBlank } from '@/components/TripBlanks';
 import { tight, Txt } from '@/components/Txt';
 import { getNetwork } from '@/data/network';
 import { PLACE_PHOTOS, SIGHTS } from '@/data/photos';
-import { findTimeProblem, isInSeason, planPlace } from '@/engine/budget';
+import { findTimeProblem, hotelPerNight, isInSeason } from '@/engine/budget';
 import type { BudgetTrip } from '@/engine/budget';
 import { ALTITUDE_NOTE, formatRupees, hasAltitudeRisk } from '@/engine/prosCons';
+import { getCautions, getReasons, isSnowTrip } from '@/engine/reasons';
 import { findPlace } from '@/engine/searchTrip';
-import type { Mode, Month } from '@/engine/types';
+import type { HotelKind, Mode, Month } from '@/engine/types';
+import { hasSnow, weatherIn, weatherText } from '@/engine/weather';
 import { hotelLink, ticketLink } from '@/lib/booking';
-import { DAYS, readPlan, withValue } from '@/lib/plan';
+import { matchFor, planFor, readWishes } from '@/lib/matches';
+import { DAYS, HOTELS, hotelText, readPlan, withValue } from '@/lib/plan';
 import {
   countText,
   daysText,
@@ -47,29 +53,28 @@ const MAX_DAYS = 45;
 export default function TripCosts() {
   const params = useLocalSearchParams();
   const isWide = useWindowDimensions().width >= WIDE;
-  const [plan] = useState(() => readPlan(params));
-  const network = getNetwork(plan.from);
+  const [answers] = useState(() => readPlan(params));
+  const network = getNetwork(answers.from);
   const place = findPlace(network, readTrip(params).to);
-  const [month, setMonth] = useState(plan.month);
+  const [month, setMonth] = useState(answers.month);
   /** The days that the person chose, and the ones that they added for a slower way. */
-  const [days, setDays] = useState(plan.days);
+  const [days, setDays] = useState(answers.days);
   const [extraDays, setExtraDays] = useState(0);
   const [mode, setMode] = useState<Mode | null>(null);
 
-  const { from, budget, travellers } = plan;
-  const { chosen, current } = useMemo(() => {
-    const query = { from, budget, travellers, month };
-    return {
-      chosen: planPlace(network, { ...query, days }, place),
-      current: planPlace(network, { ...query, days: days + extraDays }, place),
-    };
-  }, [network, from, budget, travellers, month, days, extraDays, place]);
+  const [hotel, setHotel] = useState(answers.hotel);
+
+  const { from, budget, travellers } = answers;
+  const plan = { ...answers, month, hotel, days: days + extraDays };
+  const chosen = planFor({ ...plan, days }, place);
+  const current = planFor(plan, place);
 
   const changeMonth = (value: Month) => {
     setMonth(value);
     setExtraDays(0);
   };
   const photo = PLACE_PHOTOS[place.id];
+  const sights = SIGHTS[place.id];
 
   const head = (
     <>
@@ -110,6 +115,10 @@ export default function TripCosts() {
 
   const trip = current.ways.find((way) => way.mode === mode) ?? current.best;
   const problem = findTimeProblem(trip, current, chosen.best.daysThere);
+  const wishes = readWishes(plan);
+  const reasons = getReasons(matchFor(plan, trip), wishes, month, MONTH_NAMES[month - 1]);
+  const cautions = getCautions(trip, month);
+  const weather = weatherIn(place, month);
 
   const total = <Total trip={trip} budget={budget} travellers={travellers} />;
 
@@ -143,11 +152,9 @@ export default function TripCosts() {
           extraHours={problem.extraHours}
           extraDays={problem.extraDays}
           withDays={
-            planPlace(
-              network,
-              { from, budget, travellers, month, days: days + extraDays + problem.extraDays },
-              place,
-            )?.ways.find((way) => way.mode === trip.mode) ?? null
+            planFor({ ...plan, days: plan.days + problem.extraDays }, place)?.ways.find(
+              (way) => way.mode === trip.mode,
+            ) ?? null
           }
           canAddDays={days + extraDays + problem.extraDays <= MAX_DAYS}
           onChangeWay={setMode}
@@ -173,20 +180,33 @@ export default function TripCosts() {
     </>
   );
 
+  const why = (
+    <Section title="Why it fits you">
+      <Reasons reasons={reasons} />
+    </Section>
+  );
+
   const costs = (
     <>
       <Section title="Cost for each person">
-        <CostLines lines={costLines(trip, days + extraDays)} />
+        <Tabs
+          tabs={HOTELS.map(({ value, name }) => ({
+            value,
+            name,
+            detail: `${formatRupees(hotelPerNight(place, value, travellers))} a night`,
+          }))}
+          selected={hotel}
+          onSelect={setHotel}
+        />
+        <CostLines lines={costLines(trip, plan.days, hotel)} />
         <View style={styles.sum}>
           <Txt weight="bold">Total</Txt>
-          <Txt weight="bold" style={styles.tabular}>
-            {formatRupees(trip.cost)}
-          </Txt>
+          <Count value={trip.cost} format={formatRupees} weight="bold" style={styles.tabular} />
         </View>
         <Txt size="small" tone="soft">
-          Our estimate for simple hotels and food. Check prices before you book.
+          Hotel, food and getting around are our estimates. Check prices before you book.
         </Txt>
-        <EstimateNote from={from} />
+        <EstimateNote legs={[...trip.there.legs, ...trip.back.legs]} />
       </Section>
 
       <Section title="Book it">
@@ -216,20 +236,30 @@ export default function TripCosts() {
     <>
       <Section title="Things to see">
         <Txt>{place.about}</Txt>
-        <Sights sights={SIGHTS[place.id]} />
+        <Sights sights={sights} />
       </Section>
 
       <Section title="Best time to go">
         <Months best={place.bestMonths} selected={month} onSelect={changeMonth} />
+        {weather && (
+          <Txt>
+            {MONTH_NAMES[month - 1]}: {weatherText(weather, hasSnow(place, month))}.
+          </Txt>
+        )}
         <Txt>
           {isInSeason(place, month)
             ? `${MONTH_NAMES[month - 1]} is a good month for ${place.name}.`
-            : `${MONTH_NAMES[month - 1]} is not the best month. Better: ${monthsText(place.bestMonths)}.`}
+            : isSnowTrip(place, wishes, month)
+              ? `${MONTH_NAMES[month - 1]} is a month for snow. For everything else: ${monthsText(place.bestMonths)}.`
+              : `${MONTH_NAMES[month - 1]} is not the best month. Better: ${monthsText(place.bestMonths)}.`}
         </Txt>
       </Section>
 
-      {(hasAltitudeRisk(trip.there) || place.entry) && (
+      {(hasAltitudeRisk(trip.there) || place.entry || cautions.length > 0) && (
         <Section title="Good to know">
+          {cautions.map((text) => (
+            <Txt key={text}>{text}</Txt>
+          ))}
           {hasAltitudeRisk(trip.there) && (
             <Txt>
               {ALTITUDE_NOTE.text}. <Txt tone="soft">{ALTITUDE_NOTE.detail}</Txt>
@@ -245,7 +275,7 @@ export default function TripCosts() {
       >
         Compare all routes to {place.name}
       </TextLink>
-      <PhotoCredits photos={[photo, ...SIGHTS[place.id].map((sight) => sight.photo)]} />
+      <PhotoCredits photos={[photo, ...sights.map((sight) => sight.photo)]} />
     </>
   );
 
@@ -260,12 +290,14 @@ export default function TripCosts() {
             </>
           }
         >
-          <View style={styles.first}>{travel}</View>
+          <View style={styles.first}>{why}</View>
+          {travel}
           {about}
         </Columns>
       ) : (
         <>
           {total}
+          {why}
           {travel}
           {costs}
           {about}
@@ -280,9 +312,7 @@ function Total(props: { trip: BudgetTrip; budget: number; travellers: number }) 
   const { cost, moneyLeft } = trip;
   return (
     <View accessibilityLiveRegion="polite" style={styles.total}>
-      <Txt weight="bold" style={styles.cost}>
-        {formatRupees(cost)}
-      </Txt>
+      <Count value={cost} format={formatRupees} weight="bold" style={styles.cost} />
       <Txt tone={moneyLeft >= 0 ? 'accent' : 'red'}>
         {moneyLeft >= 0
           ? `${moneyText(moneyLeft)} from ${formatRupees(budget)} each`
@@ -399,16 +429,22 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function costLines({ costs, nightsThere, daysThere, place }: BudgetTrip, days: number) {
+function costLines(trip: BudgetTrip, days: number, hotel: HotelKind) {
+  const { costs, nightsThere, daysThere, place } = trip;
   return [
     { name: 'Travel', detail: 'there and back', amount: costs.travel },
-    { name: 'Hotel', detail: countText(nightsThere, 'night'), amount: costs.stay },
+    {
+      name: 'Hotel',
+      detail: `${countText(nightsThere, 'night')}, ${hotelText(hotel)}`,
+      amount: costs.stay,
+    },
     { name: 'Food', detail: countText(days, 'day'), amount: costs.food },
     {
       name: 'Getting around',
       detail: countText(Math.max(0, Math.ceil(daysThere)), 'day'),
       amount: costs.localTravel,
     },
+    ...(place.once ? [{ name: place.once.what, detail: 'once', amount: costs.once }] : []),
     ...(place.entry
       ? [
           {

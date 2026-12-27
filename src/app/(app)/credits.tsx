@@ -14,6 +14,16 @@ const DATA = [
   },
   { name: 'Airports', by: 'OurAirports, public domain', url: 'https://ourairports.com/data/' },
   { name: 'Railway stations', by: 'DataMeet', url: 'https://github.com/datameet/railways' },
+  {
+    name: 'Usual weather',
+    by: 'The climate tables of Wikipedia, CC BY-SA 4.0',
+    url: 'https://en.wikipedia.org/wiki/Climate_of_India',
+  },
+  {
+    name: 'Road distances',
+    by: 'OpenStreetMap contributors, ODbL',
+    url: 'https://www.openstreetmap.org/copyright',
+  },
   { name: 'Icons', by: 'Lucide, ISC License', url: 'https://lucide.dev/license' },
 ];
 

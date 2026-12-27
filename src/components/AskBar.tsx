@@ -13,7 +13,8 @@ import { TravelLine } from './TravelLine';
 import { textStyle, Txt } from './Txt';
 
 /** Turns a sentence into a search with AI. The numbers still come from the route engine. */
-export function AskBar({ onUnderstood }: { onUnderstood: (search: AskSearch) => void }) {
+export function AskBar(props: { onUnderstood: (search: AskSearch, text: string) => void }) {
+  const { onUnderstood } = props;
   const { request } = useSession();
   const look = useLook();
   const [text, setText] = useState('');
@@ -29,7 +30,7 @@ export function AskBar({ onUnderstood }: { onUnderstood: (search: AskSearch) => 
       const result = await request<AskResult>('/api/ask', { body: { text: text.trim() } });
       if (result.kind === 'trip' || result.kind === 'budget') {
         setText('');
-        onUnderstood(result);
+        onUnderstood(result, text.trim());
       } else setReply(problemText(result));
     } catch (error) {
       setReply(error instanceof ApiError ? error.message : 'Something went wrong. Try again.');

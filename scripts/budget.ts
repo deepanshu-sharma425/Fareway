@@ -1,36 +1,32 @@
-/** npm run budget -- delhi 5000 3 10 [mountain] */
-import { getNetwork } from '../src/data/network';
-import { searchBudget } from '../src/engine/budget';
+/** npm run budget -- delhi 5000 3 10 [mountain,quiet] [budget|mid|expensive] [family] */
 import type { BudgetTrip } from '../src/engine/budget';
 import { formatRupees } from '../src/engine/prosCons';
-import type { PlaceTag } from '../src/engine/types';
+import { findMatches } from '../src/lib/matches';
+import { readPlan } from '../src/lib/plan';
 import { MONTHS, readMonth } from './print';
-
-const TAGS: readonly string[] = ['mountain', 'beach', 'heritage', 'spiritual', 'weekend'];
-const isTag = (text: string): text is PlaceTag => TAGS.includes(text);
 
 const describe = ({ place, cost, moneyLeft, daysThere }: BudgetTrip) =>
   `${place.name}: ${formatRupees(cost)} (estimate), ` +
   `${moneyLeft >= 0 ? `${formatRupees(moneyLeft)} left` : `${formatRupees(-moneyLeft)} over`}, ` +
   `${daysThere.toFixed(1)} days there`;
 
-function main([from, budgetText, daysText, monthText, tag]: string[]) {
+function main([from, budget, days, monthText, likes, hotel, company]: string[]) {
   if (!from || !monthText) {
-    throw new Error('Use: npm run budget -- <from> <budget> <days> <month 1-12> [tag]');
+    throw new Error('Use: npm run budget -- <from> <budget> <days> <month 1-12> [likes] [hotel]');
   }
-  if (tag && !isTag(tag)) throw new Error(`Tag must be one of: ${TAGS.join(', ')}`);
-  const [budget, days, month] = [Number(budgetText), Number(daysText), readMonth(monthText)];
-  if (!(budget > 0) || !(days > 0)) throw new Error('Budget and days must be above zero');
+  if (!(Number(budget) > 0) || !(Number(days) > 0)) {
+    throw new Error('Budget and days must be above zero');
+  }
+  // The same reading as for a web address, so a typo in a like is simply left out.
+  const plan = readPlan({ from, budget, days, month: readMonth(monthText), likes, hotel, company });
+  if (plan.from !== from) throw new Error(`There is no city with the id ${from}`);
 
-  console.log(`From ${from}, ${formatRupees(budget)}, ${days} days, ${MONTHS[month - 1]}`);
-  const { trips, closest } = searchBudget(getNetwork(from), {
-    from,
-    budget,
-    days,
-    month,
-    tag: tag && isTag(tag) ? tag : undefined,
-  });
-  for (const trip of trips) console.log(`  ${describe(trip)}`);
+  console.log(
+    `From ${from}, ${formatRupees(plan.budget)}, ${plan.days} days, ${MONTHS[plan.month - 1]}, ` +
+      `${plan.likes.join(' and ') || 'anything'}, ${plan.hotel} hotels`,
+  );
+  const { ranked, closest } = findMatches(plan);
+  for (const { trip, score } of ranked) console.log(`  ${Math.round(score)}  ${describe(trip)}`);
   if (closest) console.log(`  Nothing fits. The closest is ${describe(closest)}`);
 }
 

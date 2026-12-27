@@ -3,7 +3,7 @@ import { isInSeason } from './budget';
 import { COMPANY_LIKES, levelOf } from './match';
 import type { Match, PartKind, Wishes } from './match';
 import { formatRupees } from './prosCons';
-import type { Company, Interest, Month } from './types';
+import type { Company, Interest, Month, Place } from './types';
 import { hasSnow, weatherIn, weatherText } from './weather';
 
 /** Why a trip fits, in sentences. Every one of them comes from our own data. */
@@ -37,6 +37,10 @@ export interface Reason {
   /** 0 to 1. */
   score: number;
 }
+
+/** Snow has its own season, often outside the best months for everything else. */
+export const isSnowTrip = (place: Place, { interests }: Wishes, month: Month) =>
+  interests.includes('snow') && hasSnow(place, month);
 
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const rounded = (value: number) => Math.round(value * 10) / 10;
@@ -102,6 +106,12 @@ function companyText(trip: BudgetTrip, company: Company, month: Month): string {
   return first ? `${capital(first)}.` : 'Nothing special that we know of.';
 }
 
+function seasonNote(place: Place, wishes: Wishes, month: Month): string {
+  if (isInSeason(place, month)) return '';
+  if (isSnowTrip(place, wishes, month)) return ' This is the season for snow.';
+  return ' Not the best time of the year.';
+}
+
 export function getReasons(
   match: Match,
   wishes: Wishes,
@@ -120,7 +130,7 @@ export function getReasons(
     weather: {
       title: `Weather in ${monthName}`,
       text: weather
-        ? `${capital(weatherText(weather, hasSnow(place, month)))}.${isInSeason(place, month) ? '' : ' Not the best time of the year.'}`
+        ? `${capital(weatherText(weather, hasSnow(place, month)))}.${seasonNote(place, wishes, month)}`
         : '',
     },
     time: {

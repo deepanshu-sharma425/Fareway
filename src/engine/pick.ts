@@ -1,11 +1,13 @@
 import { CONFIG } from './config';
 import { distanceKm } from './geo';
 import type { Match } from './match';
+import { formatRupees } from './prosCons';
 import type { Interest, Month, Place } from './types';
 import { between, weatherIn } from './weather';
 
 /** What the person asks for after the first picks. */
-export type Change = 'match' | 'cheaper' | 'closer' | 'warmer' | 'cooler' | 'lessKnown';
+export const CHANGES = ['match', 'cheaper', 'closer', 'warmer', 'cooler', 'lessKnown'] as const;
+export type Change = (typeof CHANGES)[number];
 
 /** 1 for two hill stations in the same valley, 0 for a beach and a fort at two ends of India. */
 export function alike(a: Place, b: Place): number {
@@ -19,6 +21,24 @@ export function alike(a: Place, b: Place): number {
     either += Math.max(one, other);
   }
   return 0.6 * near + 0.4 * (either === 0 ? 0 : both / either);
+}
+
+/** 1 when the person asked for nothing special. */
+function wishesOf({ parts }: Match): number {
+  const part = parts.find(({ kind }) => kind === 'wishes');
+  return part?.weight === CONFIG.match.weights.wishes ? part.score : 1;
+}
+
+/**
+ * The best match and those that are nearly as good. A place far below it, or one without the snow
+ * that the person asked for, is no choice, however cheap or unknown it is.
+ */
+export function goodMatches(ranked: readonly Match[]): Match[] {
+  const [best] = ranked;
+  const { range, sameWishes } = CONFIG.match.pick;
+  return ranked.filter(
+    (match) => match.score >= best.score - range && wishesOf(match) >= sameWishes * wishesOf(best),
+  );
 }
 
 /** The best one that is not like those above it. */
@@ -41,13 +61,14 @@ export function pickThree(ranked: readonly Match[]): Match[] {
   const [best] = ranked;
   if (!best) return [];
 
+  const good = goodMatches(ranked);
   const picked = [best];
   const add = (matches: readonly Match[]) => {
-    const next = pickNext(matches, picked) ?? pickNext(ranked, picked);
+    const next = pickNext(matches, picked) ?? pickNext(good, picked) ?? pickNext(ranked, picked);
     if (next) picked.push(next);
   };
   add(
-    ranked.filter(
+    good.filter(
       ({ trip, score }) => score >= best.score - cheaper && trip.cost <= costsLess * best.trip.cost,
     ),
   );
@@ -55,51 +76,85 @@ export function pickThree(ranked: readonly Match[]): Match[] {
   add(
     hasLessKnown
       ? []
-      : ranked.filter(({ trip, score }) => trip.place.lessKnown && score >= best.score - lessKnown),
+      : good.filter(({ trip, score }) => trip.place.lessKnown && score >= best.score - lessKnown),
   );
   return picked;
 }
 
-const wishesOf = ({ parts }: Match) => parts.find(({ kind }) => kind === 'wishes')?.score ?? 0;
-
 const highIn = (match: Match, month: Month) => weatherIn(match.trip.place, month)?.high ?? 20;
 
-/** The places that still fit well, in another order. */
-export function reorder(ranked: readonly Match[], change: Change, month: Month): Match[] {
-  const [best] = ranked;
-  if (!best) return [];
-  // Cheaper is no help when the beach is gone.
-  const good = ranked.filter(
-    (match) =>
-      match.score >= best.score - CONFIG.match.pick.range &&
-      wishesOf(match) >= CONFIG.match.pick.sameWishes * wishesOf(best),
-  );
+/** How much better than the best match this trip is, in rupees, hours or degrees. */
+function gainOf(match: Match, best: Match, change: Change, month: Month): number {
+  const { place, cost, there } = match.trip;
   switch (change) {
     case 'match':
-      return [...ranked];
+      return match.score - best.score;
     case 'cheaper':
-      return good.sort((a, b) => a.trip.cost - b.trip.cost);
+      return best.trip.cost - cost;
     case 'closer':
-      return good.sort((a, b) => a.trip.there.totals.hours - b.trip.there.totals.hours);
+      return best.trip.there.totals.hours - there.totals.hours;
     case 'warmer':
-      return good.sort((a, b) => highIn(b, month) - highIn(a, month));
+      return highIn(match, month) - highIn(best, month);
     case 'cooler':
-      return good.sort((a, b) => highIn(a, month) - highIn(b, month));
+      return highIn(best, month) - highIn(match, month);
     case 'lessKnown':
-      return good.filter(({ trip }) => trip.place.lessKnown);
+      return place.lessKnown ? match.score : 0;
   }
 }
 
-/** What makes this trip different from the best match. null when there is nothing special. */
-export function labelFor(match: Match, best: Match, month: Month): string | null {
-  if (match === best) return 'Best match';
-  const { trip } = match;
-  if (trip.cost <= CONFIG.match.pick.costsLess * best.trip.cost) return 'Costs less';
-  if (trip.place.lessKnown && !best.trip.place.lessKnown) return 'Less known';
-  const [hours, bestHours] = [trip.there.totals.hours, best.trip.there.totals.hours];
-  if (hours <= 0.7 * bestHours && bestHours - hours >= 3) return 'Shorter way';
-  const degrees = highIn(match, month) - highIn(best, month);
-  if (degrees >= 7) return 'Warmer';
-  if (degrees <= -7) return 'Cooler';
-  return trip.place.lessKnown ? 'Less known' : null;
+/** Places that still fit well and are really cheaper, closer or warmer than the best match. */
+export function reorder(ranked: readonly Match[], change: Change, month: Month): Match[] {
+  const [best] = ranked;
+  if (!best) return [];
+  if (change === 'match') return pickThree(ranked);
+  const { leastGain } = CONFIG.match.pick;
+  const gain = (match: Match) => gainOf(match, best, change, month);
+  return goodMatches(ranked)
+    .filter((match) => match !== best && gain(match) >= leastGain[change])
+    .sort((a, b) => gain(b) - gain(a));
+}
+
+/** "Warmer" is only there when a warmer place fits. */
+export const listChanges = (ranked: readonly Match[], month: Month): Change[] =>
+  CHANGES.filter((change) => reorder(ranked, change, month).length > 0);
+
+/** "₹2,300 less" or "8° warmer" than the best match */
+export function gainText(match: Match, best: Match, change: Change, month: Month): string {
+  const gain = gainOf(match, best, change, month);
+  switch (change) {
+    case 'match':
+      return '';
+    case 'cheaper':
+      return `${formatRupees(gain)} less`;
+    case 'closer':
+      return `${Math.round(gain)} h shorter`;
+    case 'warmer':
+      return `${Math.round(gain)}° warmer`;
+    case 'cooler':
+      return `${Math.round(gain)}° cooler`;
+    case 'lessKnown':
+      return 'Less known';
+  }
+}
+
+/** What makes each trip different from the best match. No two of them say the same. */
+export function labelPicks(picks: readonly Match[], best: Match, month: Month): (string | null)[] {
+  const { costsLess } = CONFIG.match.pick;
+  const used = new Set<string>();
+  return picks.map((match) => {
+    const { cost, there, place } = match.trip;
+    const hours = best.trip.there.totals.hours;
+    const degrees = gainOf(match, best, 'warmer', month);
+    const label = [
+      match === best && 'Best match',
+      cost <= costsLess * best.trip.cost && 'Costs less',
+      place.lessKnown && 'Less known',
+      there.totals.hours <= 0.7 * hours && hours - there.totals.hours >= 3 && 'Shorter way',
+      degrees >= 7 && 'Warmer',
+      degrees <= -7 && 'Cooler',
+    ].find((text) => text && !used.has(text));
+    if (!label) return null;
+    used.add(label);
+    return label;
+  });
 }

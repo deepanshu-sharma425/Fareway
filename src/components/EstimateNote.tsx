@@ -1,14 +1,14 @@
-import { findCity, hasCheckedFares } from '@/data/network';
+import type { Leg } from '@/engine/types';
 
 import { Txt } from './Txt';
 
-/** Most cities have no checked fares, and people should know that before they plan. */
-export function EstimateNote({ from }: { from: string }) {
-  if (hasCheckedFares(from)) return null;
+/** Many ways have no checked fare, and people should know that before they plan. */
+export function EstimateNote({ legs }: { legs: readonly Leg[] }) {
+  if (!legs.some(({ connection }) => connection.fromDistance)) return null;
   return (
     <Txt size="small" tone="soft">
-      Prices and times from {findCity(from)?.name} are our own estimates, worked out from the
-      distance. Check them before you book.
+      Some prices and times here are our own estimates, worked out from the distance. Check them
+      before you book.
     </Txt>
   );
 }

@@ -4,16 +4,17 @@ Fareway plans trips from India by flight, train, bus, taxi and car. Read this fi
 Work stops after each phase until the user says "next". [README.md](README.md) explains how to start the
 app, the settings, the commands and where things are.
 
-| Phase | What                                               | State                                                  |
-| ----- | -------------------------------------------------- | ------------------------------------------------------ |
-| 1     | Route engine, data and tests, no screens           | Done on 25 December 2026                               |
-| 2     | Search, Results, Route details and Explore screens | Done on 25 December 2026                               |
-| 3     | Saved trips, reminders, map, animations            | Done on 25 December 2026, except reminders             |
-| 4     | AI search with a small backend                     | Done on 25 December 2026                               |
-| Extra | Accounts with an email or Google (the user's wish) | Done. Google waits for the user's client ID and secret |
-| Extra | Questions, AI suggestions and costs (user's wish)  | Done on 25 December 2026                               |
-| Extra | Every Indian city, new look, photos (user's wish)  | Done on 27 December 2026                               |
-| 5     | APK, README, GitHub Actions, demo script           | README and APK done. The rest is next                  |
+| Phase | What                                                 | State                                                  |
+| ----- | ---------------------------------------------------- | ------------------------------------------------------ |
+| 1     | Route engine, data and tests, no screens             | Done on 25 December 2026                               |
+| 2     | Search, Results, Route details and Explore screens   | Done on 25 December 2026                               |
+| 3     | Saved trips, reminders, map, animations              | Done on 25 December 2026, except reminders             |
+| 4     | AI search with a small backend                       | Done on 25 December 2026                               |
+| Extra | Accounts with an email or Google (the user's wish)   | Done. Google waits for the user's client ID and secret |
+| Extra | Questions, AI suggestions and costs (user's wish)    | Done on 25 December 2026                               |
+| Extra | Every Indian city, new look, photos (user's wish)    | Done on 27 December 2026                               |
+| Extra | Deeper suggestions, 106 places, hotels (user's wish) | Done on 27 December 2026                               |
+| 5     | APK, README, GitHub Actions, demo script             | README and APK done. The rest is next                  |
 
 ## Decisions about the engine
 
@@ -46,6 +47,33 @@ app, the settings, the commands and where things are.
   altitude risk, and the costs page shows the warning.
 - **The entry rules for other countries** are for Indian passports.
 
+## Decisions about the suggestions
+
+[docs/travel-app-comparison.md](docs/travel-app-comparison.md) has the research behind these.
+
+- **A score first, the AI after it.** `src/engine/match.ts` gives every trip that fits a score from the
+  likes, the weather, the way, who goes, the money and the person's own words. The AI only sees trips that
+  are nearly as good as the best one, at most 12. With a free choice it took Kasol and Nainital for
+  someone who wanted snow in January, and the app's own list had two places with snow above them. It sees
+  more only when the app did not understand the person's own words.
+- **Three picks that are different:** the best match, one that costs at least a fifth less, and one that
+  fewer people know. Two places of the same kind close to each other never both win.
+- **The AI is asked once,** for the first answers. After that the person changes the answers often, and
+  each change shows new places at once, without waiting and without using up the free AI limits. The link
+  "Let the AI choose again" is there for those who want it.
+- **A reason may only name what we know.** A model can praise a lake that is in another state. So every
+  name in its sentence must be in our own facts of that place. The same goes for "quiet", "less known",
+  "snow", "warm" and "children". When the facts say no, the app shows its own sentence.
+- **Hotels in three classes.** A budget bed, a mid-range room and an expensive room. Two people share a
+  room, and one person pays it alone. The price for a night is the middle half of all places, because
+  Dubai and Pushkar have little in common.
+- **Your own words are read by code, not by AI,** in `src/lib/wish.ts`: likes, dislikes, places, regions,
+  "like Goa", "no flights", and simple Hindi. It is instant, and it works without internet.
+- **Every number about the weather is from a table.** "Best months" alone said nothing about a hot April
+  in Ranthambore.
+- **The photo grows from the card into the page** with our own small effect (`photoMove.ts`). Expo 58 has
+  a zoom like this only for iPhones, and Reanimated's shared elements are still behind a flag here.
+
 ## Decisions about the starting city
 
 - **The first page asks one thing: where are you now?** The user wants nothing else on it. There are 20
@@ -73,7 +101,7 @@ app, the settings, the commands and where things are.
   sort tabs, tabs with icons for the kind of place, things to see, the best months, and links to the
   sites that sell the tickets.
 - **Photos are from Wikimedia Commons.** `scripts/photos.json` is the list. `npm run photos` checks each
-  licence, and makes small files. Each of the 96 photos was looked at, because file names there can
+  licence, and makes small files. Each of the 424 photos was looked at, because file names there can
   be wrong. The page `/credits` names the photographers, which the licences ask for.
 - **No map.** It was a line on an empty green area and told nobody anything. A real map needs a map
   service.
@@ -139,6 +167,7 @@ app, the settings, the commands and where things are.
   after a few tries. So nobody has tested those three links from the app to the end.
 - No password reset and no email check. Both need a service that sends emails.
 - The free hosting blocks everyone for a short while after about 100 requests in a few seconds.
+- Nothing in the app knows how full a place is, or on which days it is closed.
 - No running days: a train that runs 3 days a week looks daily.
 - No clock times: the engine adds 2 hours per change and does not know when a train leaves.
 - `LICENSE` came with Expo's template and still names Expo as the owner.

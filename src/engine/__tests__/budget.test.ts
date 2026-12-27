@@ -1,4 +1,11 @@
-import { findTimeProblem, planPlace, searchBudget } from '../budget';
+import {
+  byCloseness,
+  findTimeProblem,
+  hotelPerNight,
+  listCheapest,
+  planPlace,
+  searchBudget,
+} from '../budget';
 import type { BudgetQuery } from '../budget';
 import { connection, connections, network, place, places } from './testNetwork';
 
@@ -17,7 +24,14 @@ describe('searchBudget', () => {
       daysThere: 3 - 24 / 24,
       nightsThere: 1,
       // Food for all 3 days, but the hotel and local travel only for the time there.
-      costs: { travel: 900 + 900, stay: 500, food: 3 * 300, localTravel: 2 * 200, entry: 0 },
+      costs: {
+        travel: 900 + 900,
+        stay: 500,
+        food: 3 * 300,
+        localTravel: 2 * 200,
+        entry: 0,
+        once: 0,
+      },
       cost: 3600,
       moneyLeft: 1400,
     });
@@ -28,41 +42,63 @@ describe('searchBudget', () => {
     expect(ids({ budget: 100000, days: 6 })).toContain('peak');
   });
 
-  it('puts places in season first, then the most time there', () => {
-    const longTrip = { budget: 100000, days: 6 };
-    expect(ids(longTrip)).toEqual(['peak', 'valley']);
-    const summerPeak = places.map((item) =>
-      item.id === 'peak' ? { ...item, bestMonths: [7 as const] } : item,
-    );
-    expect(ids(longTrip, { ...network, places: summerPeak })).toEqual(['valley', 'peak']);
+  it('leaves out a place that is shut, one next door, and a way that nobody wants', () => {
+    const shut = (closed: object) =>
+      places.map((item) => (item.id === 'valley' ? place('valley', { lat: 32, ...closed }) : item));
+    const inWinter = { closed: { months: [12 as const], why: 'Snow' } };
+    expect(ids({}, { ...network, places: shut(inWinter) })).toEqual([]);
+    expect(ids({ month: 11 }, { ...network, places: shut(inWinter) })).toEqual(['valley']);
+    expect(ids({}, { ...network, places: shut({ lat: 28.1 }) })).toEqual([]);
+    expect(ids({ avoid: ['train', 'bus'] })).toEqual([]);
+    expect(search({ avoid: ['train'] }).trips[0].mode).toBe('bus');
   });
 
-  it('filters by the kind of place', () => {
-    expect(ids({ budget: 100000, days: 6, tag: 'mountain' })).toEqual(['peak']);
+  it('pays for the hotel that the person wants, and for what everyone does there', () => {
+    const valley = places[2];
+    expect(hotelPerNight(valley, 'budget', 1)).toBe(500);
+    // One person pays for the whole room, and three need two rooms.
+    expect([1, 2, 3, 4].map((people) => hotelPerNight(valley, 'mid', people))).toEqual([
+      2000, 1000, 1333, 1000,
+    ]);
+    const rich = search({ budget: 20000, hotel: 'expensive', travellers: 2 }).trips[0];
+    expect(rich.costs.stay).toBe(3000);
+
+    const once = { what: 'A safari', cost: 900 };
+    const net = { ...network, places: [...places.slice(0, 2), { ...valley, once }] };
+    expect(search({}, net).trips[0]).toMatchObject({ costs: { once: 900 }, cost: 4500 });
   });
 
   it('tells India and other countries apart, and adds the visa', () => {
     const entry = { cost: 700, rule: 'A visa', source: 'https://example.com' };
     const net = {
-      places: [...places, place('island', { entry })],
+      places: [...places, place('island', { lat: 24, entry })],
       connections: [...connections, connection('city', 'island', { mode: 'flight' })],
     };
     expect(ids({ area: 'abroad' }, net)).toEqual(['island']);
     expect(ids({ area: 'india' }, net)).toEqual(['valley']);
-    expect(ids({}, net)).toEqual(['island', 'valley']);
+    expect(ids({}, net).sort()).toEqual(['island', 'valley']);
     expect(search({ area: 'abroad' }, net).trips[0].costs.entry).toBe(700);
   });
 
-  it('shows the closest place when nothing fits', () => {
-    const { trips, closest } = search({ budget: 500 });
+  it('keeps the trips that need more, the closest one first', () => {
+    const { trips, others } = search({ budget: 500 });
     expect(trips).toEqual([]);
+    const [closest] = [...others].sort(byCloseness);
     expect(closest).toMatchObject({ cost: 3600, overBudget: true, tooShort: false });
-    expect(closest?.place.id).toBe('valley');
+    expect(closest.place.id).toBe('valley');
   });
 
   it('says when the trip is too short, not too costly', () => {
-    const { closest } = search({ budget: 100000, days: 1 });
+    const [closest] = [...search({ budget: 100000, days: 1 }).others].sort(byCloseness);
     expect(closest).toMatchObject({ overBudget: false, tooShort: true });
+  });
+
+  it('knows the cheapest trip to each place, whatever the budget is', () => {
+    const cheapest = listCheapest(network, { from: 'city', days: 6, month: 12 });
+    expect(cheapest.map(({ place: { id }, mode }) => [id, mode])).toEqual([
+      ['valley', 'train'],
+      ['peak', 'flight'],
+    ]);
   });
 });
 

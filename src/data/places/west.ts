@@ -149,7 +149,7 @@ export const west: readonly Destination[] = [
       adventure: [2, 'jeep safaris at sunrise'],
       heritage: [2, 'an old hill fort inside the park'],
     },
-    bestMonths: [10, 11, 12, 1, 2, 3, 4],
+    bestMonths: [10, 11, 12, 1, 2, 3],
     closed: {
       months: [7, 8, 9],
       why: 'The main safari zones are closed from July to September.',
@@ -493,7 +493,7 @@ export const west: readonly Destination[] = [
       quiet: [2, 'forest lodges far from any city'],
       adventure: [2, 'jeep safaris at sunrise'],
     },
-    bestMonths: [10, 11, 12, 1, 2, 3, 4, 5],
+    bestMonths: [10, 11, 12, 1, 2, 3, 4],
     closed: {
       months: [7, 8, 9],
       partly: [10],

@@ -71,6 +71,17 @@ function countLegsTo(graph: Graph, endId: string, maxLegs: number): Map<string, 
   return legs;
 }
 
+/** Is there any way at all? This is much faster than a list of all routes. */
+export function canReach(
+  graph: Graph,
+  startId: string,
+  endId: string,
+  maxLegs: number = CONFIG.maxLegs,
+): boolean {
+  const hasDirect = graph.get(startId)?.some(({ to }) => to.id === endId) ?? false;
+  return hasDirect || countLegsTo(graph, endId, maxLegs + 1).has(startId);
+}
+
 /**
  * Every route from start to end, found with depth-first search.
  * It goes as deep as it can, notes the route, steps back and tries the next leg.

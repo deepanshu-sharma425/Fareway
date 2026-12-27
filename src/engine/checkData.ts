@@ -1,6 +1,6 @@
 import { CONFIG } from './config';
 import { distanceKm } from './geo';
-import { buildGraph, listRoutes } from './listRoutes';
+import { buildGraph, canReach } from './listRoutes';
 import type { Connection, Network } from './types';
 
 export interface DataReport {
@@ -87,7 +87,7 @@ export function checkData(network: Network, today: Date): DataReport {
   const graph = buildGraph(places, connections);
   for (const start of places.filter((place) => place.roles.includes('start'))) {
     for (const end of places.filter((place) => place.roles.includes('destination'))) {
-      if (start.id !== end.id && listRoutes(graph, start.id, end.id, { maxLegs }).length === 0) {
+      if (start.id !== end.id && !canReach(graph, start.id, end.id, maxLegs)) {
         errors.push(`${end.id}: can never be reached from ${start.id}`);
       }
     }

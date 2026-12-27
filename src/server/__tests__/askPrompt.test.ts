@@ -11,7 +11,9 @@ const EMPTY = {
   filter: null,
   budget: null,
   days: null,
-  tag: null,
+  likes: [],
+  company: null,
+  hotel: null,
   area: null,
 };
 const read = (answer: object) => readAnswer(network, { ...EMPTY, ...answer });
@@ -31,21 +33,31 @@ describe('readAnswer', () => {
   it('refuses a trip to a place we do not have', () => {
     expect(read({ kind: 'trip', to: 'pune' })).toBeNull();
     expect(read({ kind: 'trip' })).toBeNull();
-    // Delhi is a start, not a destination.
-    expect(read({ kind: 'trip', to: 'delhi' })).toBeNull();
   });
 
   it('drops numbers that are out of range', () => {
-    expect(read({ kind: 'budget', budget: -5, days: 900, month: 14, travellers: 40 })).toEqual({
+    const wrong = { likes: ['moon', 7], company: 'cat', hotel: 'tent', area: 'space' };
+    expect(
+      read({ kind: 'budget', budget: -5, days: 900, month: 14, travellers: 40, ...wrong }),
+    ).toEqual({
       kind: 'budget',
       from: null,
       month: null,
       travellers: null,
       budget: null,
       days: null,
-      tag: null,
+      likes: [],
+      company: null,
+      hotel: null,
       area: null,
     });
+    expect(read({ kind: 'budget', likes: 'beach' })).toMatchObject({ likes: [] });
+  });
+
+  it('reads what they like, who goes along and the hotel', () => {
+    expect(
+      read({ kind: 'budget', likes: ['quiet', 'beach'], company: 'couple', hotel: 'mid' }),
+    ).toMatchObject({ likes: ['beach', 'quiet'], company: 'couple', hotel: 'mid' });
   });
 
   it('says which place we do not cover, the destination first', () => {
@@ -54,12 +66,12 @@ describe('readAnswer', () => {
       place: 'Pune',
       end: 'to',
     });
-    expect(read({ kind: 'trip', to: 'leh', from: 'Kasol' })).toEqual({
+    expect(read({ kind: 'trip', to: 'leh', from: 'Atlantis' })).toEqual({
       kind: 'notCovered',
-      place: 'Kasol',
+      place: 'Atlantis',
       end: 'from',
     });
-    expect(read({ kind: 'trip', from: 'Kasol', otherTo: 'Pune' })).toMatchObject({
+    expect(read({ kind: 'trip', from: 'Atlantis', otherTo: 'Pune' })).toMatchObject({
       place: 'Pune',
     });
   });
@@ -80,34 +92,28 @@ describe('readAnswer', () => {
   });
 
   it('does not take a type of place for a name', () => {
-    expect(read({ kind: 'budget', otherTo: 'hills', tag: 'mountain' })).toMatchObject({
+    expect(read({ kind: 'budget', otherTo: 'hills', likes: ['mountain'] })).toMatchObject({
       kind: 'budget',
-      tag: 'mountain',
+      likes: ['mountain'],
     });
     // No answer, so the balancer asks another model.
     expect(read({ kind: 'trip', otherTo: 'the hills' })).toBeNull();
   });
 
-  it('searches the places in a state', () => {
+  it('searches the places in a state or a country', () => {
     expect(read({ kind: 'trip', otherTo: 'Himachal', days: 4 })).toMatchObject({
       kind: 'budget',
       days: 4,
-      tag: 'mountain',
     });
-    expect(read({ kind: 'trip', otherTo: 'Rajasthan' })).toMatchObject({ tag: 'heritage' });
-    // Srinagar is the only place we have there.
-    expect(read({ kind: 'trip', otherTo: 'Kashmir' })).toMatchObject({
-      kind: 'trip',
-      to: 'srinagar',
-    });
-  });
-
-  it('searches the places in a country', () => {
-    expect(read({ kind: 'trip', otherTo: 'Nepal' })).toMatchObject({ to: 'kathmandu' });
     expect(read({ kind: 'trip', otherTo: 'Thailand', area: 'abroad' })).toMatchObject({
       kind: 'budget',
       area: 'abroad',
     });
+  });
+
+  it('opens the trip when we have only one place there', () => {
+    expect(read({ kind: 'trip', otherTo: 'Ladakh' })).toMatchObject({ kind: 'trip', to: 'leh' });
+    expect(read({ kind: 'budget', otherTo: 'Meghalaya' })).toMatchObject({ to: 'shillong' });
   });
 
   it('knows when the sentence was not a search', () => {

@@ -1,8 +1,10 @@
 import type { Match } from '@/engine/match';
+import { goodMatches, pickThree } from '@/engine/pick';
 import { hasAltitudeRisk } from '@/engine/prosCons';
 import type { Network, Place } from '@/engine/types';
 
 import { wayText } from './trip';
+import { understoodText } from './wish';
 
 /**
  * A trip that fits, as the app sends it to the AI. The app has worked it out already, and the free
@@ -36,6 +38,20 @@ export const toChoice = ({ trip, score }: Match): Choice => ({
   moneyLeft: trip.moneyLeft,
   altitudeRisk: hasAltitudeRisk(trip.there),
 });
+
+/**
+ * The AI chooses only between trips that are nearly as good as the best one, because it does not
+ * weigh snow, days and money as well as the app does. The app gives no points for words that it did
+ * not understand, so then the AI may look further.
+ */
+export function listChoices(ranked: readonly Match[], wish: string): Choice[] {
+  const isUnclear = wish !== '' && understoodText(wish) === '';
+  const good = new Set([...goodMatches(ranked), ...pickThree(ranked)]);
+  return ranked
+    .filter((match) => isUnclear || good.has(match))
+    .slice(0, MAX_CHOICES)
+    .map(toChoice);
+}
 
 export type PlaceChoice = Omit<Choice, 'place'> & { place: Place };
 

@@ -1,6 +1,7 @@
 import { NavigationBar } from 'expo-navigation-bar';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,6 +10,8 @@ import Animated, {
   useAnimatedRef,
   useAnimatedStyle,
   useScrollOffset,
+  useSharedValue,
+  withTiming,
 } from 'react-native-reanimated';
 import type { SharedValue } from 'react-native-reanimated';
 
@@ -17,6 +20,7 @@ import { color, COLUMN, ease, GUTTER, WIDE, WIDE_COLUMN } from '@/theme';
 
 import { Arrow } from './Arrow';
 import { OnSign } from './Look';
+import { startOf } from './photoMove';
 import { Picture } from './Picture';
 import { Road } from './Road';
 import { Tap } from './Tap';
@@ -90,18 +94,43 @@ export function Page({ title, subtitle, photo, action, head, children }: PagePro
   );
 }
 
-/** The photo moves slower than the page, so it looks far away. */
+const MOVE_MS = 520;
+
+/**
+ * The photo moves slower than the page, so it looks far away. After a tap on a card it starts where
+ * the photo of the card was, and grows to its own place.
+ */
 function Landscape(props: { photo: Photo; action?: ReactNode; scrolled: SharedValue<number> }) {
   const { photo, action, scrolled } = props;
   const { width, height } = useWindowDimensions();
-  const drift = useAnimatedStyle(() => ({
-    transform: [{ translateY: Math.max(0, scrolled.get()) * 0.35 }],
-  }));
+  const { top } = useSafeAreaInsets();
+  const full = Math.min(height * (width >= WIDE ? 0.56 : 0.36), 480);
+  const [start] = useState(() => startOf(photo));
+  const moved = useSharedValue(start ? 0 : 1);
+
+  useEffect(() => {
+    moved.set(withTiming(1, { duration: MOVE_MS, easing: ease }));
+  }, [moved]);
+
+  const above = useAnimatedStyle(() =>
+    moved.get() < 1 ? { zIndex: 1, overflow: 'visible' } : { zIndex: 0, overflow: 'hidden' },
+  );
+  const place = useAnimatedStyle(() => {
+    const drift = { transform: [{ translateY: Math.max(0, scrolled.get()) * 0.35 }] };
+    const left = 1 - moved.get();
+    if (!start || left === 0) return { left: 0, top: 0, width: '100%', height: full, ...drift };
+    return {
+      left: start.x * left,
+      top: (start.y - top) * left,
+      width: width + (start.width - width) * left,
+      height: full + (start.height - full) * left,
+      ...drift,
+    };
+  });
+
   return (
-    <View
-      style={[styles.landscape, { height: Math.min(height * (width >= WIDE ? 0.56 : 0.36), 480) }]}
-    >
-      <Animated.View style={[styles.fill, drift]}>
+    <Animated.View style={[styles.landscape, { height: full }, above]}>
+      <Animated.View style={[styles.photo, place]}>
         <Picture photo={photo} size="large" style={styles.fill} />
       </Animated.View>
       <OnSign>
@@ -112,7 +141,7 @@ function Landscape(props: { photo: Photo; action?: ReactNode; scrolled: SharedVa
           {action && <View style={styles.corner}>{action}</View>}
         </View>
       </OnSign>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -126,10 +155,17 @@ export function Columns({ children, side }: { children: ReactNode; side: ReactNo
   );
 }
 
+interface SignPageProps {
+  bar?: ReactNode;
+  /** Stays at the bottom of the screen, for a button below a long list. */
+  foot?: ReactNode;
+  children: ReactNode;
+}
+
 /** Everything that asks something: the whole page is one green road sign. */
-export function SignPage({ bar, children }: { bar?: ReactNode; children: ReactNode }) {
+export function SignPage({ bar, foot, children }: SignPageProps) {
   return (
-    <Shell ground={color.green}>
+    <Shell ground={color.green} foot={foot && <View style={styles.column}>{foot}</View>}>
       <OnSign>
         <View style={[styles.column, styles.fill]}>
           {bar && <View style={styles.bar}>{bar}</View>}
@@ -157,10 +193,11 @@ interface ShellProps {
   ground: string;
   /** What stands above the content and can follow the scrolling. */
   top?: (scrolled: SharedValue<number>) => ReactNode;
+  foot?: ReactNode;
   children: ReactNode;
 }
 
-function Shell({ ground, top: head, children }: ShellProps) {
+function Shell({ ground, top: head, foot, children }: ShellProps) {
   const { top, bottom } = useSafeAreaInsets();
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrolled = useScrollOffset(scrollRef);
@@ -174,11 +211,16 @@ function Shell({ ground, top: head, children }: ShellProps) {
         ref={scrollRef}
         keyboardShouldPersistTaps="handled"
         style={styles.fill}
-        contentContainerStyle={[styles.scroll, { paddingBottom: bottom + 40 }]}
+        contentContainerStyle={[styles.scroll, { paddingBottom: foot ? 24 : bottom + 40 }]}
       >
         {head?.(scrolled)}
         {children}
       </Animated.ScrollView>
+      {foot && (
+        <View style={[styles.foot, { paddingBottom: bottom + 16 }]}>
+          <OnSign>{foot}</OnSign>
+        </View>
+      )}
     </KeyboardAvoidingView>
   );
 }
@@ -200,7 +242,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: GUTTER,
   },
   paper: { paddingTop: 24 },
-  landscape: { backgroundColor: color.green, overflow: 'hidden' },
+  landscape: { backgroundColor: color.green },
+  photo: { position: 'absolute', overflow: 'hidden' },
+  foot: { paddingTop: 12, backgroundColor: color.green },
   corners: {
     position: 'absolute',
     top: 0,

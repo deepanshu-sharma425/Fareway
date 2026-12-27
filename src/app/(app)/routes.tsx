@@ -31,7 +31,7 @@ const destinations = DESTINATIONS.map(({ id, name, state, entry }) => ({
   value: id,
   name,
   detail: entry && state !== name ? state : undefined,
-}));
+})).sort((a, b) => a.name.localeCompare(b.name));
 
 export default function Routes() {
   const params = useLocalSearchParams();
@@ -105,7 +105,7 @@ export default function Routes() {
 
       {routes.length > 0 && (
         <View style={styles.note}>
-          <EstimateNote from={from} />
+          <EstimateNote legs={routes.flatMap(({ legs }) => legs)} />
         </View>
       )}
 

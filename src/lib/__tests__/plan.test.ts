@@ -1,61 +1,95 @@
 import { network } from '@/data/network';
 import { searchTrip } from '@/engine/searchTrip';
 
-import { needsText, planParams, planText, readPlan, toSearch, withValue } from '../plan';
+import { needsText, nightText, planParams, planText, readPlan, toSearch, withValue } from '../plan';
 import { daysText, monthsText, wayText } from '../trip';
 
 describe('readPlan', () => {
   it('reads the answers from an address', () => {
     const params = {
       days: '7',
-      tag: 'beach',
+      likes: 'snow,beach,moon',
+      company: 'couple',
+      hotel: 'mid',
       area: 'abroad',
       budget: '60000',
       from: 'jaipur',
       month: '3',
       travellers: '2',
+      wish: '  no flights ',
     };
     expect(readPlan(params)).toEqual({
       days: 7,
-      tag: 'beach',
+      likes: ['beach', 'snow'],
+      company: 'couple',
+      hotel: 'mid',
       area: 'abroad',
       budget: 60000,
       from: 'jaipur',
       month: 3,
       travellers: 2,
+      wish: 'no flights',
     });
   });
 
   it('replaces values that make no sense', () => {
-    expect(
-      readPlan({ days: '99', tag: 'moon', area: ['india'], budget: '-1', from: 'x', month: '4' }),
-    ).toEqual({
-      days: 5,
-      tag: null,
-      area: null,
-      budget: 10000,
-      from: 'delhi',
-      month: 4,
-      travellers: 1,
-    });
+    const params = { days: '99', likes: 'moon', area: ['india'], budget: '-1', from: 'x' };
+    expect(readPlan({ ...params, month: '4', hotel: 'tent', company: 'cat', wish: ['a'] })).toEqual(
+      {
+        days: 5,
+        likes: [],
+        company: null,
+        hotel: 'budget',
+        area: null,
+        budget: 10000,
+        from: 'delhi',
+        month: 4,
+        travellers: 1,
+        wish: '',
+      },
+    );
+    expect(readPlan({ wish: 'x'.repeat(500) }).wish).toHaveLength(200);
   });
 
   it('survives a link', () => {
-    const plan = readPlan({ days: 3, tag: 'mountain', budget: 9000, month: 5 });
+    const plan = readPlan({
+      days: 3,
+      likes: 'mountain,food',
+      hotel: 'mid',
+      budget: 9000,
+      month: 5,
+    });
     expect(readPlan(planParams(plan))).toEqual(plan);
     expect(planParams(plan)).not.toHaveProperty('area');
-    expect(toSearch(plan)).toMatchObject({ tag: 'mountain', area: undefined });
+    expect(planParams(plan)).not.toHaveProperty('wish');
+    expect(toSearch(plan)).toMatchObject({ hotel: 'mid', area: undefined });
+  });
+
+  it('still opens links from before', () => {
+    expect(readPlan({ tag: 'mountain' }).likes).toEqual(['mountain']);
+    expect(readPlan({ tag: 'weekend' }).likes).toEqual(['close']);
   });
 });
 
 describe('texts', () => {
   it('puts the answers in a sentence', () => {
-    expect(planText({ days: 1, tag: 'beach', area: 'india' })).toBe('1 day to the beach, in India');
-    expect(planText({ days: 5, tag: null, area: null })).toBe(
-      '5 days anywhere, in India or abroad',
+    expect(planText({ days: 1, likes: ['beach'], area: 'india' })).toBe(
+      '1 day in India, for beaches',
+    );
+    expect(planText({ days: 5, likes: ['snow', 'quiet'], area: null })).toBe(
+      '5 days in India or abroad, for snow and quiet places',
     );
     expect(needsText({ overBudget: true, tooShort: true })).toBe('more money and more days');
     expect(needsText({ overBudget: false, tooShort: true })).toBe('more days');
+  });
+
+  it('gives a price range for each kind of hotel, and each costs more than the one before', () => {
+    const prices = (['budget', 'mid', 'expensive'] as const).map((hotel) => {
+      const text = nightText({ area: 'india', travellers: 2 }, hotel);
+      expect(text).toMatch(/^₹[\d,]+ to ₹[\d,]+$/);
+      return Number(text.split(' ')[0].replace(/[₹,]/g, ''));
+    });
+    expect([...prices].sort((a, b) => a - b)).toEqual(prices);
   });
 
   it('writes days', () => {

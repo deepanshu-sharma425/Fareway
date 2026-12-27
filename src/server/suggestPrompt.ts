@@ -37,8 +37,9 @@ why: one sentence for the traveller, in simple English, 10 to 20 words. Name one
 "has" that they asked for. Add the weather, the short way or what children like there, when that is
 why it is right for them. Use only facts from that trip in the list, and no other names of places.
 When the list does not say that a place has what they asked for, do not claim it. Never say that a
-place or a way is safe. Never write a price or any other number, because the app shows them. Do not
-start with the name of the place, and do not start every sentence the same way.`;
+place or a way is safe. Never write a price or any other number, and do not say what is cheaper or
+closer, because the app shows that. Do not start with the name of the place, and do not start every
+sentence the same way.`;
 
 export function getSuggestSchema(trips: readonly PlaceChoice[]) {
   return {
@@ -64,9 +65,15 @@ export function getSuggestSchema(trips: readonly PlaceChoice[]) {
 
 const WALKING = { 1: 'little', 2: 'many steps or short hikes', 3: 'a long walk uphill' };
 
+/** Everything that the place has in this month, so no snow in June. */
+const offersIn = (place: Place, month: Month) =>
+  (Object.entries(place.offers) as [Interest, readonly [number, string]][]).filter(
+    ([interest]) => interest !== 'snow' || hasSnow(place, month),
+  );
+
 /** What the person likes comes first, and at most five things, so the AI has less to read. */
-function listOffers({ offers }: Place, likes: readonly Interest[]): string[] {
-  return (Object.entries(offers) as [Interest, readonly [number, string]][])
+function listOffers(place: Place, { likes, month }: Plan): string[] {
+  return offersIn(place, month)
     .map(([interest, [level, what]]) => ({
       what,
       order: level + (likes.includes(interest) ? 3 : 0),
@@ -76,14 +83,15 @@ function listOffers({ offers }: Place, likes: readonly Interest[]): string[] {
     .map(({ what }) => what);
 }
 
-function describeTrip(choice: PlaceChoice, { month, likes }: Plan) {
+function describeTrip(choice: PlaceChoice, plan: Plan) {
+  const { month } = plan;
   const { place, score, way, hours, daysThere, cost, moneyLeft, altitudeRisk } = choice;
   const weather = weatherIn(place, month);
   return {
     place: place.id,
     in: place.state,
     fit: score,
-    has: listOffers(place, likes),
+    has: listOffers(place, plan),
     weather: weather ? weatherText(weather, hasSnow(place, month)) : undefined,
     goodMonth: isInSeason(place, month),
     way: `${way}, ${hoursText(hours)} each way`,
@@ -138,17 +146,42 @@ function hasOnlyKnownNames(text: string, place: Place): boolean {
   return names.every((name) => known.includes(name.toLowerCase().replace(/['’]s$/, '')));
 }
 
+/** What an AI likes to say about any place, and when it is true. */
+const CLAIMS: readonly [RegExp, (place: Place, month: Month) => boolean][] = [
+  [
+    /\b(less(er)?[- ]known|hidden|off[- ]?beat|secret|undiscovered|uncrowded|few(er)? (people|tourists|visitors|crowds))\b/i,
+    ({ lessKnown }) => lessKnown === true,
+  ],
+  [
+    /\b(quiet|peace|calm|seren|tranquil)/i,
+    ({ lessKnown, offers }) => lessKnown === true || offers.quiet !== undefined,
+  ],
+  [/\bsnow/i, (place, month) => offersIn(place, month).some(([, [, what]]) => /snow/i.test(what))],
+  // Snow peaks are far away. Any other snow has to lie there in this month.
+  [/\bsnow(?!y? (peak|mountain|view|top)|-?(capped|covered|clad))/i, hasSnow],
+  [/\b(warm|sunny)/i, (place, month) => (weatherIn(place, month)?.high ?? 0) >= 20],
+  [/\b(child|kids)/i, ({ children }) => children !== undefined],
+  // The app compares the prices.
+  [/\b(cheap|afford|cost|budget)/i, () => false],
+];
+
 /** Numbers come from the app, and nobody can promise safety, so such a reason is not shown. */
-function readWhy(value: unknown, place: Place): string {
+function readWhy(value: unknown, place: Place, month: Month): string {
   const text = typeof value === 'string' ? value.trim() : '';
-  const isFine = text.length >= 10 && text.length <= 170 && !/[\d₹\n<>]|https?:|\bsafe/i.test(text);
-  return isFine && hasOnlyKnownNames(text, place) ? text : '';
+  const isFine =
+    text.length >= 10 &&
+    text.length <= 170 &&
+    !/[\d₹\n<>]|https?:|\bsafe/i.test(text) &&
+    CLAIMS.every(([words, isTrue]) => !words.test(text) || isTrue(place, month)) &&
+    hasOnlyKnownNames(text, place);
+  return isFine ? text : '';
 }
 
 /** null when it does not name enough places from the list. Then another model gets a try. */
 export function readSuggestions(
   answer: unknown,
   trips: readonly PlaceChoice[],
+  month: Month,
 ): Suggestion[] | null {
   const picks = (answer as { picks?: unknown } | null)?.picks;
   if (!Array.isArray(picks)) return null;
@@ -157,7 +190,10 @@ export function readSuggestions(
   for (const pick of picks as ({ place?: unknown; why?: unknown } | null)[]) {
     const trip = trips.find(({ place }) => place.id === pick?.place);
     if (trip && !found.has(trip.place.id)) {
-      found.set(trip.place.id, { place: trip.place.id, why: readWhy(pick?.why, trip.place) });
+      found.set(trip.place.id, {
+        place: trip.place.id,
+        why: readWhy(pick?.why, trip.place, month),
+      });
     }
   }
   const wanted = Math.min(MAX_SUGGESTIONS, trips.length);

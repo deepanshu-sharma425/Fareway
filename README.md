@@ -1,14 +1,14 @@
 # Fareway
 
 Fareway plans trips from India by flight, train, bus, taxi and car. It asks where you are, how much time
-and money you have, and what kind of place you like. Then it suggests three places, with the whole cost
-and the best way to get there. It is one code base for the web, Android and iPhone.
+and money you have, who goes with you and what you like. Then it suggests three places, with the reasons,
+the whole cost and the best way to get there. It is one code base for the web, Android and iPhone.
 
 **Try it: [fareway.expo.app](https://fareway.expo.app)**
 
-|                                                                                    Say where you are                                                                                     |                                                       Answer five more questions                                                        |                                                               Get three places                                                               |
-| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/home.webp" width="250" alt="The first page, a green road sign with one question: Where are you now? Below it, a search, the location button and 20 cities" /> | <img src="docs/screenshots/question.webp" width="250" alt="Question 3 of 6: What kind of place? Six photos, from mountains to beach" /> | <img src="docs/screenshots/picks.webp" width="250" alt="The best trip picked by AI, with a photo, the price, the money left and a reason" /> |
+|                                                                                    Say where you are                                                                                     |                                                                 Answer eight short questions                                                                 |                                                               Get three places                                                               |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/home.webp" width="250" alt="The first page, a green road sign with one question: Where are you now? Below it, a search, the location button and 20 cities" /> | <img src="docs/screenshots/question.webp" width="250" alt="Question 5 of 9: What do you like? Photos to choose from, such as mountains, beaches and snow" /> | <img src="docs/screenshots/picks.webp" width="250" alt="The best trip picked by AI, with a photo, the price, the money left and a reason" /> |
 
 |                                                         See what it costs                                                         |                                                                  Compare the routes                                                                   |                                                        See every step                                                         |
 | :-------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------: |
@@ -19,12 +19,16 @@ and the best way to get there. It is one code base for the web, Android and iPho
 1. **Where are you now?** The first page asks only this. Tap one of 20 big cities, use your location, or
    type any place. The app knows 3,643 cities and towns. If it does not know yours, such as a village,
    or if you made a spelling mistake, AI finds a city close to it. The app remembers your city.
-2. **Five more questions.** How many days you have, what kind of place, India or another country, how
-   much you can spend, and when you go. You can add a wish in your own words, such as "snow, good for
-   children".
-3. **Suggestions.** The app finds every place that fits your days and budget. AI picks the best three
-   and says why.
-4. **Costs.** Travel, hotel, food, getting around and visa, for each person and for the group.
+2. **Eight short questions.** How many days you have, the month, who goes, what you like (as many as you
+   want), India or another country, the kind of hotel, and how much each person can spend. The budget
+   page shows how many places fit each amount. At the end you can add a wish in your own words, such
+   as "tigers, no flights, not Goa".
+3. **Three suggestions.** The best match, a good one that costs less, and a good one that fewer people
+   know. Your answers stand above them as one sentence. Tap a word to change it, or ask for something
+   cheaper, closer, warmer or cooler.
+4. **Costs.** Travel, hotel, food, getting around and visa, for each person and for the group. The page
+   also says why the place fits you, and what to think about first. Switch between a budget, a
+   mid-range and an expensive hotel, and every price changes with it.
 5. **Another way to get there.** Pick the train instead of the flight, and the app tells you how many
    hours longer it takes and how much time you have left there. Then you change the transport, or add
    days. Both buttons show the new price.
@@ -38,10 +42,12 @@ If you know where you want to go, tap its photo and see the ways to get there.
 - **Tells you the bad parts too.** A night on a bus, 29 hours by road, or a climb that is too fast for
   your body.
 - **Knows the seasons.** In December it says which roads are closed or risky, and why. For each place it
-  shows the best months.
-- **Shows you the place.** Photos of all 24 places, and three things to see in each.
+  knows the usual heat, cold and rain of every month, and when it is closed.
+- **Thinks of who goes.** No long climb for older parents, no high mountain for small children.
+- **Shows you the place.** Photos of all 106 places, and three things to see in each.
 - **Finds places in your budget.** Give it an amount and a number of days. It adds up travel, stay,
-  food and visa, and shows what is left.
+  food and visa, and shows what is left. When a day or a little more money would open a better place, it
+  says so.
 - **Understands a sentence.** "3 days in the hills under ₹8,000" is enough. English, Hindi and Hinglish
   all work.
 - **Leads you to the tickets.** Fareway sells nothing. It opens Google Flights, IRCTC, redBus or Google
@@ -157,7 +163,7 @@ If you [host your own copy](#put-it-online), change the address there, run `npm 
 install the new file over the old app.
 
 You can also take out `"origin"`. Then the app opens on the first question, without sign-in. Routes,
-prices, photos, closed roads, the budget search and the six questions all work, even without internet.
+prices, photos, closed roads, the budget search and all the questions work, even without internet.
 Without AI the app picks the three places itself, and it knows only the 3,643 cities and towns in its
 list.
 
@@ -221,6 +227,27 @@ For each place, the engine plans the whole trip there and back, once for every k
 
 The code is in [src/engine/budget.ts](src/engine/budget.ts).
 
+### Finding the best match
+
+Many places fit a budget, so each one gets a score from 0 to 100.
+
+| What counts      | How                                                                                            |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| What you like    | Each place has 0 to 3 points for each like. A place with both of your likes beats one with one |
+| The weather      | The usual heat, cold and rain of your month. Snow counts only in the months with snow          |
+| The way and time | How much of the holiday you travel, and if the days there are enough, or too many              |
+| Who goes         | Short walks and a short way for parents and children, for example                              |
+| The money        | A trip that takes the last rupee gets a little less                                            |
+| Your own words   | "Tigers", "not too hot", "like Goa", "no flights", or the name of a place or a state           |
+
+Heavy rain or a very long way pulls the whole score down, however nice the beach is. The first
+suggestion has the best score. The second must cost at least a fifth less, the third is less known, and
+a place that is almost the same as one above it loses points. The page **See all places that fit** has
+the rest.
+
+The code is in [src/engine/match.ts](src/engine/match.ts), [src/engine/pick.ts](src/engine/pick.ts) and
+[src/lib/wish.ts](src/lib/wish.ts), and the numbers are in [src/engine/config.ts](src/engine/config.ts).
+
 ### What the AI does
 
 The AI has three small jobs. Prices, hours and routes always come from the engine.
@@ -229,9 +256,9 @@ The AI has three small jobs. Prices, hours and routes always come from the engin
   The server believes it only when the position, the state and the nearest big city fit together. Then
   the trip starts from a city close by, and you see both names before you go on.
 - **It turns your sentence into a search.** The app checks every field and writes the reply itself.
-- **It picks three places from the list that already fits**, and gives a short reason for each. It
-  can't name a place that is not in the list. A reason with a number, a price or a promise of safety is
-  not shown, and the app's own text about the place takes its spot. If the AI does not answer in a few
+- **It picks three places from the 12 best matches**, and gives a short reason for each. It can't name a
+  place that is not in the list. A reason with a number, a price, a promise of safety, or a name that
+  the app does not know about this place is not shown, and the app's own reason takes its spot. If the AI does not answer in a few
   seconds, the app picks the places itself and says so.
 
 The server shares the requests between three models on Groq: `gpt-oss-120b`, `gpt-oss-20b` and
@@ -278,7 +305,7 @@ The screens and the server are in one project. Files that end in `+api.ts` in
 | `/api/auth/google`, then `/callback` and `/finish` | The three steps of Google sign-in               |
 | `POST /api/place`                                  | Finds a typed place with AI. Needs a session    |
 | `POST /api/ask`                                    | Turns a sentence into a search. Needs a session |
-| `POST /api/suggest`                                | AI picks three places. Needs a session          |
+| `POST /api/suggest`                                | AI picks three of 12 matches. Needs a session   |
 | `GET` or `POST /api/trips`                         | List saved trips, or save one                   |
 | `DELETE /api/trips/:id`                            | Remove a saved trip                             |
 
@@ -300,10 +327,11 @@ src/
   theme.ts      Colours, sizes and timing
 scripts/        Terminal commands for the data, the engine, the Android app and the hosting
 assets/photos/  The photos of the places
-docs/           The screenshots in this file
+docs/           The screenshots in this file, and the comparison with other apps
 ```
 
 [PROGRESS.md](PROGRESS.md) has the plan, the decisions and the reasons behind them.
+[docs/travel-app-comparison.md](docs/travel-app-comparison.md) compares Fareway with other trip apps.
 
 ## Commands
 
@@ -322,7 +350,7 @@ docs/           The screenshots in this file
 | `npm run photos`                             | Downloads the photos again, from the list in `scripts/photos.json` |
 | `npm run check:final`                        | Checks the results for real trips, and prints the numbers          |
 | `npm run route -- delhi leh 7 1`             | Best routes in the terminal: from, to, month, people               |
-| `npm run budget -- delhi 5000 3 10 mountain` | Budget search: from, budget, days, month, type of place            |
+| `npm run budget -- delhi 5000 3 10 mountain` | Best matches: from, budget, days, month, likes, hotel, who goes    |
 
 ## Put it online
 
@@ -357,19 +385,18 @@ for a small group of people. For more, Expo has paid plans.
 
 Every price and travel time is an estimate, so check before you book.
 
-Trips start in 3,643 cities and towns, and go to 24 places: 16 in India and 8 in other countries.
+Trips start in 3,643 cities and towns, and go to 106 places: 90 in India and 16 in other countries.
 
-- **From Delhi, Jaipur and Chandigarh**, the app has a list of 168 connections. For 115 of them a web
-  search found a page with the fare and the time. The other 53 are our own estimates: 36 trips with your
-  own car, worked out from the distance, and 17 where no clear fare was found.
-  [DATA_TO_CHECK.md](DATA_TO_CHECK.md) lists them.
-- **From all other cities**, the app works out the fares and the times from the distance, and from how far
-  the closest airport and railway station are. These are rougher, and the app says so on every
-  page that uses them.
+- **Checked fares.** For 122 connections a web search found a page with the fare and the time. Most of them
+  start in Delhi, Jaipur or Chandigarh, or are the last part of the way to a place in the hills.
+- **All other fares are our own estimates.** The app works them out from the distance, and from how far the
+  closest airport and railway station are. The app says so on every page that uses them.
+  [DATA_TO_CHECK.md](DATA_TO_CHECK.md) says how, and what to check first.
 
 Each fare links to its source or says "Our own estimate".
 
-The daily costs for hotel, food and getting around are our own estimates for simple travel. Visa rules
+The costs for hotels, food and getting around are our own estimates too, and so are the points for each
+like. The weather is the average of many years, so your week can be different. Visa rules
 are for people with an Indian passport, and they can change. Each one links to the page it is from.
 
 ## Known limits
@@ -386,6 +413,8 @@ are for people with an Indian passport, and they can change. Each one links to t
 - Cities: [GeoNames](https://www.geonames.org/), CC BY 4.0. Airports:
   [OurAirports](https://ourairports.com/data/), public domain. Railway stations:
   [DataMeet](https://github.com/datameet/railways).
+- Weather: [India Meteorological Department](https://mausam.imd.gov.in/) and other weather services, as
+  listed on Wikipedia, CC BY-SA 4.0. Road distances: [OpenStreetMap](https://www.openstreetmap.org/copyright).
 - Photos: Wikimedia Commons. The page **Photos and data** in the app names every photographer and licence.
 - Icons: the shapes are from [Lucide](https://lucide.dev), ISC license.
 

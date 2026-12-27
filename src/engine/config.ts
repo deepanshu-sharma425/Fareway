@@ -64,13 +64,13 @@ export const CONFIG = {
     /** In a straight line. Within the last one is a little close, within the first one very. */
     closeKm: [250, 500, 800],
     /** The best months are never bad, and a dry day in the wrong season is never the best. */
-    weather: { inSeason: 0.7, outOfSeason: 0.6 },
+    weather: { inSeason: 0.55, outOfSeason: 0.6 },
     /** This many times the days that fill a place are still fine. */
     longStay: 1.5,
     /** Weather or travel time worse than this pulls the whole score down, at most to this share. */
     weakest: { fine: 0.4, least: 0.65 },
     /** Points on top of the score, or off it. */
-    extra: { wanted: 25, partlyOpen: 8, unwanted: 25, effort: 30 },
+    extra: { wanted: 45, partlyOpen: 8, unwanted: 25, effort: 30 },
     pick: {
       /** Points off for a place that is close to one above it and of the same kind. */
       alike: 14,
@@ -79,10 +79,12 @@ export const CONFIG = {
       lessKnown: 20,
       /** Costs less means at most this share of the best match. */
       costsLess: 0.8,
-      /** A quick change like "closer" looks at places at most this many points below the best. */
+      /** Nearly as good is at most this many points below the best match, */
       range: 25,
-      /** And at places that meet at least this share of the wishes that the best match meets. */
+      /** with at least this share of the wishes that the best match meets. */
       sameWishes: 0.7,
+      /** Rupees, hours or degrees. Less than this is no real difference. */
+      leastGain: { cheaper: 200, closer: 1, warmer: 3, cooler: 3, lessKnown: 1 },
     },
   },
 

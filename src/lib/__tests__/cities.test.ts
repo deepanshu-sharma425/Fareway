@@ -1,10 +1,18 @@
-import { CITIES, findCity, getNetwork, hasCheckedFares, network } from '@/data/network';
+import { CITIES, findCity, getNetwork, network } from '@/data/network';
 import { checkData } from '@/engine/checkData';
 import { distanceKm } from '@/engine/geo';
 import { searchTrip } from '@/engine/searchTrip';
 import type { Month } from '@/engine/types';
 
-import { cityText, findByName, nearestCity, POPULAR, searchCities } from '../cities';
+import {
+  cityText,
+  findByName,
+  findDestinations,
+  nearestCity,
+  POPULAR,
+  searchCities,
+} from '../cities';
+import { DESTINATIONS } from '../trip';
 
 const found = (text: string) => searchCities(text).map(({ name }) => name);
 
@@ -16,9 +24,23 @@ describe('the list of cities', () => {
   });
 
   it('keeps our own places, so their checked fares are used', () => {
-    for (const { id, entry } of network.places) {
-      expect(findCity(id)).toBe(entry ? null : network.places.find((place) => place.id === id));
+    for (const place of network.places) {
+      // A valley like Tirthan is no city to start from, and neither is a place abroad.
+      expect([place, null]).toContain(findCity(place.id));
+      if (place.entry) expect(findCity(place.id)).toBeNull();
     }
+    for (const id of ['delhi', 'jaipur', 'chandigarh', 'varanasi', 'leh', 'kochi'])
+      expect(findCity(id)).not.toBeNull();
+  });
+
+  it('finds a place to go to by its name, its state and an old name', () => {
+    const goals = (text: string) => findDestinations(text, DESTINATIONS).map(({ name }) => name);
+    expect(goals('blair')).toEqual(['Port Blair']);
+    expect(goals('portbl')).toEqual(['Port Blair']);
+    expect(goals('Kashi')).toEqual(['Varanasi']);
+    expect(goals('kerala').length).toBeGreaterThanOrEqual(5);
+    expect(goals('thai')).toEqual(expect.arrayContaining(['Phuket', 'Bangkok']));
+    expect(goals('xyz')).toEqual([]);
   });
 
   it('finds a city by the start of its name, by an old name and by a short one', () => {
@@ -50,12 +72,20 @@ describe('the list of cities', () => {
 describe('getNetwork', () => {
   const START = ['mumbai', 'chennai', 'guwahati', 'kota', 'noida', 'varanasi', 'leh', 'port-blair'];
 
-  it('changes nothing for the cities with checked fares', () => {
-    for (const id of ['delhi', 'jaipur', 'chandigarh', 'nowhere']) {
-      expect(getNetwork(id)).toBe(network);
+  it('keeps every checked fare for the cities that have them', () => {
+    expect(getNetwork('nowhere')).toBe(network);
+    for (const id of ['delhi', 'jaipur', 'chandigarh']) {
+      const { connections } = getNetwork(id);
+      expect(connections.slice(0, network.connections.length)).toEqual(network.connections);
+      const own = connections.slice(network.connections.length);
+      const checked = network.connections.filter(({ status }) => status === 'checked');
+      const ends = new Set(checked.flatMap(({ from, to }) => [from, to]));
+      for (const { from, to, fromDistance } of own) {
+        expect(from).toBe(id);
+        expect(fromDistance).toBe(true);
+        expect(ends).not.toContain(to);
+      }
     }
-    expect(hasCheckedFares('delhi')).toBe(true);
-    expect(hasCheckedFares('mumbai')).toBe(false);
   });
 
   it.each(START)('gives %s sound data and a way to every place', (from) => {
@@ -108,16 +138,6 @@ describe('getNetwork', () => {
     expect(noida.totals.price).toBeLessThan(delhi.totals.price + 500);
     expect(noida.totals.hours).toBeGreaterThan(delhi.totals.hours);
     expect(noida.totals.hours).toBeLessThan(delhi.totals.hours + 3);
-  });
-
-  it('calls a place close when it is close to this city', () => {
-    const close = (from: string) =>
-      getNetwork(from)
-        .places.filter(({ tags }) => tags.includes('weekend'))
-        .map(({ id }) => id);
-    expect(close('mumbai')).toContain('goa');
-    expect(close('mumbai')).not.toContain('mussoorie');
-    expect(close('chennai').length).toBeGreaterThanOrEqual(3);
   });
 
   it('warns about the winter road to Kashmir', () => {

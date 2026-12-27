@@ -17,9 +17,11 @@ export function Sentence({ children }: { children: ReactNode }) {
   return <View style={styles.sentence}>{children}</View>;
 }
 
+export type SentenceSize = 'display' | 'title';
+
 interface WordsProps {
   children: string;
-  size?: 'display' | 'title';
+  size?: SentenceSize;
 }
 
 export function Words({ children, size = 'display' }: WordsProps) {
@@ -37,7 +39,7 @@ interface Props<T> {
   selected: T;
   onSelect: (value: T) => void;
   columns?: 1 | 2 | 3;
-  size?: WordsProps['size'];
+  size?: SentenceSize;
 }
 
 export function Blank<T extends string | number | null>(props: Props<T>) {
@@ -73,7 +75,7 @@ export function Blank<T extends string | number | null>(props: Props<T>) {
 export function BlankWord(props: {
   title: string;
   text: string;
-  size?: WordsProps['size'];
+  size?: SentenceSize;
   onPress: () => void;
 }) {
   const { title, text, size = 'display', onPress } = props;

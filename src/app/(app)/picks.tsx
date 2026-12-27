@@ -1,33 +1,43 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { EstimateNote } from '@/components/EstimateNote';
 import { Page } from '@/components/Page';
 import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
+import { PlanSentence } from '@/components/PlanSentence';
+import { Tabs } from '@/components/Tabs';
+import { Tap } from '@/components/Tap';
 import { TextLink } from '@/components/TextLink';
 import { TravelLine } from '@/components/TravelLine';
 import { Txt } from '@/components/Txt';
-import { getNetwork } from '@/data/network';
-import { searchBudget } from '@/engine/budget';
-import type { BudgetTrip } from '@/engine/budget';
+import type { Match } from '@/engine/match';
+import { gainText, labelPicks, listChanges, reorder } from '@/engine/pick';
+import type { Change } from '@/engine/pick';
 import { formatRupees } from '@/engine/prosCons';
+import { summaryOf } from '@/engine/reasons';
 import { ApiError } from '@/lib/api';
-import {
-  MAX_SUGGESTIONS,
-  needsText,
-  planParams,
-  planText,
-  readPlan,
-  toSearch,
-  WISH_MAX_LENGTH,
-} from '@/lib/plan';
-import type { Suggestion } from '@/lib/plan';
+import { findMatches, findOpenings } from '@/lib/matches';
+import type { Opening } from '@/lib/matches';
+import { MAX_SUGGESTIONS, needsText, planParams, readPlan } from '@/lib/plan';
+import type { Plan, Suggestion } from '@/lib/plan';
 import { hasServer } from '@/lib/server';
-import { toChoice } from '@/lib/suggest';
+import { useChangedStart } from '@/lib/start';
+import { listChoices } from '@/lib/suggest';
 import { countText, MONTH_NAMES } from '@/lib/trip';
+import { understoodText } from '@/lib/wish';
 import { useSession } from '@/session/SessionProvider';
+import { ease, looks } from '@/theme';
+
+const CHANGE_NAMES: Record<Change, string> = {
+  match: 'Best for you',
+  cheaper: 'Cheaper',
+  closer: 'Closer',
+  warmer: 'Warmer',
+  cooler: 'Cooler',
+  lessKnown: 'Less known',
+};
 
 interface Answer {
   picks: readonly Suggestion[];
@@ -37,138 +47,267 @@ interface Answer {
 
 function problemText(error: unknown): string {
   const status = error instanceof ApiError ? error.status : null;
-  if (status === 0) return 'There is no connection to the AI.';
-  if (status === 429) return 'You asked the AI many times this hour. Try it again later.';
-  return 'The AI is busy.';
+  if (status === 0) return 'There is no connection to the AI, so the app picked these itself.';
+  if (status === 429) return 'You asked the AI many times this hour, so the app picked these.';
+  return 'The AI is busy, so the app picked these itself.';
 }
 
-/** The AI picks from the places that fit. Without the AI, the best of the app's own list. */
-function usePicks(trips: readonly BudgetTrip[], body: Record<string, unknown>) {
+/**
+ * The AI chooses once for the first answers, and again when the person asks for it. Every change in
+ * between shows the app's own ranking at once, because nobody wants to wait after each tap.
+ */
+function useAiPicks(plan: Plan, ranked: readonly Match[]) {
   const { request } = useSession();
-  const [answer, setAnswer] = useState<Answer | null>(null);
-  const isAsking = hasServer && trips.length > 0;
-  const text = JSON.stringify(body);
+  const key = JSON.stringify(planParams(plan));
+  const [asked, setAsked] = useState(key);
+  const [answers, setAnswers] = useState<Record<string, Answer>>({});
+  const answer = answers[key];
+  const isAsking = hasServer && ranked.length > 0 && asked === key && !answer;
 
   useEffect(() => {
     if (!isAsking) return;
     let isCurrent = true;
-    request<Answer>('/api/suggest', { body: JSON.parse(text) }).then(
-      ({ picks }) => isCurrent && setAnswer({ picks }),
-      (error: unknown) => isCurrent && setAnswer({ picks: [], problem: problemText(error) }),
+    const keep = (value: Answer) =>
+      isCurrent && setAnswers((known) => ({ ...known, [key]: value }));
+    const trips = listChoices(ranked, plan.wish);
+    request<Answer>('/api/suggest', { body: { ...JSON.parse(key), trips } }).then(
+      ({ picks }) => keep({ picks }),
+      (error: unknown) => keep({ picks: [], problem: problemText(error) }),
     );
     return () => {
       isCurrent = false;
     };
-  }, [isAsking, request, text]);
+  }, [isAsking, request, key, ranked, plan.wish]);
 
-  if (isAsking && !answer) return null;
-
-  const named = (answer?.picks ?? []).flatMap(({ place, why }) => {
-    const trip = trips.find((item) => item.place.id === place);
-    return trip ? [{ trip, why }] : [];
-  });
-  const rest = trips
-    .filter((trip) => !named.some((pick) => pick.trip === trip))
-    .map((trip) => ({ trip, why: '' }));
   return {
-    isFromAi: named.length > 0,
-    problem: answer?.problem,
-    picks: [...named, ...rest].slice(0, MAX_SUGGESTIONS),
+    answer,
+    isAsking,
+    ask: hasServer && asked !== key && !answer ? () => setAsked(key) : null,
   };
+}
+
+interface Pick {
+  match: Match;
+  /** From the AI. */
+  why: string;
+}
+
+/** What the AI picked, or the best three of the app's own ranking. */
+function choose(ranked: readonly Match[], answer: Answer | undefined, plan: Plan): Pick[] {
+  const named = (answer?.picks ?? []).flatMap(({ place, why }) => {
+    const match = ranked.find(({ trip }) => trip.place.id === place);
+    return match ? [{ match, why }] : [];
+  });
+  if (named.length > 0) return named;
+  return reorder(ranked, 'match', plan.month).map((match) => ({ match, why: '' }));
 }
 
 export default function Picks() {
   const params = useLocalSearchParams();
-  const [plan] = useState(() => readPlan(params));
-  const wish = typeof params.wish === 'string' ? params.wish.slice(0, WISH_MAX_LENGTH) : '';
-  const { trips, closest } = useMemo(
-    () => searchBudget(getNetwork(plan.from), toSearch(plan)),
-    [plan],
-  );
-  const result = usePicks(trips, { ...planParams(plan), wish, trips: trips.map(toChoice) });
+  const [answers, setAnswers] = useState(() => readPlan(params));
+  const from = useChangedStart(answers.from);
+  const plan = useMemo(() => ({ ...answers, from }), [answers, from]);
+  const change = (part: Partial<Plan>) => setAnswers((old) => ({ ...old, ...part }));
+
+  const { ranked, closest, wishes } = useMemo(() => findMatches(plan), [plan]);
+  const ai = useAiPicks(plan, ranked);
+  const [wanted, setWanted] = useState<Change>('match');
+  const changes = useMemo(() => listChanges(ranked, plan.month), [ranked, plan.month]);
+  const tab = changes.includes(wanted) ? wanted : 'match';
+  const openings = useMemo(() => findOpenings(plan, ranked), [plan, ranked]);
+
+  const best = ranked[0];
+  const picks: Pick[] =
+    tab === 'match'
+      ? choose(ranked, ai.answer, plan)
+      : reorder(ranked, tab, plan.month)
+          .slice(0, MAX_SUGGESTIONS)
+          .map((match) => ({ match, why: '' }));
+  const first = picks[0]?.match ?? best;
+  const labels =
+    tab === 'match'
+      ? labelPicks(
+          picks.map(({ match }) => match),
+          first,
+          plan.month,
+        )
+      : picks.map(({ match }) => gainText(match, best, tab, plan.month));
   const monthName = MONTH_NAMES[plan.month - 1];
+  const understood = understoodText(plan.wish);
 
   return (
     <Page
-      title={trips.length > 0 ? titleFor(trips.length) : 'Nothing fits yet'}
-      subtitle={`${planText(plan)}, in ${monthName}, for ${formatRupees(plan.budget)} each`}
+      title={ranked.length > 0 ? titleFor(ranked.length) : 'Nothing fits yet'}
+      head={<PlanSentence size="title" plan={plan} onChange={change} />}
     >
-      {!result && (
+      {plan.wish !== '' && (
+        <Txt style={styles.from}>
+          {understood
+            ? `From your words we understood: ${understood}.`
+            : 'The app could not use your own words, but the AI reads them.'}
+        </Txt>
+      )}
+
+      {ai.isAsking && (
         <View accessibilityLiveRegion="polite" style={styles.asking}>
-          <Txt>AI is choosing from {countText(trips.length, 'place')} that you can afford</Txt>
+          <Txt>AI is choosing from {countText(ranked.length, 'place')} that you can afford</Txt>
           <TravelLine active={false} busy />
         </View>
       )}
 
-      {result && trips.length > 0 && (
-        <>
-          <Animated.View entering={FadeIn.duration(300)}>
-            <Txt style={styles.from}>{sourceText(result, trips.length)}</Txt>
-          </Animated.View>
+      {!ai.isAsking && best && (
+        <Animated.View entering={FadeIn.duration(300)}>
+          {changes.length > 1 && (
+            <Tabs
+              tabs={changes.map((value) => ({ value, name: CHANGE_NAMES[value] }))}
+              selected={tab}
+              onSelect={setWanted}
+            />
+          )}
+          <Txt accessibilityLiveRegion="polite" tone="soft" style={styles.source}>
+            {tab === 'match'
+              ? sourceText(ai.answer, ranked.length)
+              : `${CHANGE_NAMES[tab]} than ${best.trip.place.name}, and still a good fit.`}
+          </Txt>
           <PlaceGrid>
-            {result.picks.map(({ trip, why }, index) => (
+            {picks.map(({ match, why }, index) => (
               <PlaceCard
-                key={trip.place.id}
-                trip={trip}
+                key={match.trip.place.id}
+                trip={match.trip}
                 plan={plan}
                 index={index}
-                text={why || trip.place.about}
-                tag={index === 0 && result.picks.length > 1 ? 'Best match' : undefined}
+                text={why || summaryOf(match.trip, wishes, plan.month)}
+                tag={picks.length > 1 || tab !== 'match' ? labels[index] : null}
               />
             ))}
           </PlaceGrid>
-        </>
+        </Animated.View>
       )}
 
-      {trips.length === 0 &&
+      {!best &&
         (closest ? (
           <>
             <Txt style={styles.from}>
               {closest.place.name} is the closest, but it needs {needsText(closest)}.
             </Txt>
             <PlaceGrid>
-              <PlaceCard trip={closest} plan={plan} index={0} text={closest.place.about} />
+              <PlaceCard
+                trip={closest}
+                plan={plan}
+                index={0}
+                text={summaryOf(closest, wishes, plan.month)}
+              />
             </PlaceGrid>
           </>
         ) : (
-          <Txt style={styles.from}>No place of this kind is open in {monthName}.</Txt>
+          <Txt style={styles.from}>
+            No place like this is open in {monthName}. Change the month, or what you like.
+          </Txt>
         ))}
 
-      {result && (
-        <View style={styles.note}>
-          <EstimateNote from={plan.from} />
-        </View>
-      )}
-      {result && (
-        <View style={styles.links}>
-          {trips.length > MAX_SUGGESTIONS && (
-            <TextLink href={{ pathname: '/explore', params: planParams(plan) }}>
-              See all {trips.length} places that fit
-            </TextLink>
-          )}
-          <TextLink href="/">Start again</TextLink>
-        </View>
+      {!ai.isAsking && (
+        <>
+          <Openings plan={plan} openings={openings} onSelect={change} />
+          <View style={styles.links}>
+            {ranked.length > MAX_SUGGESTIONS && (
+              <TextLink href={{ pathname: '/explore', params: planParams(plan) }}>
+                See all {ranked.length} places that fit
+              </TextLink>
+            )}
+            {ai.ask && best && (
+              <Tap onPress={ai.ask} style={styles.ask}>
+                <Txt weight="semibold" tone="accent">
+                  Let the AI choose again
+                </Txt>
+              </Tap>
+            )}
+            <TextLink href="/">Start again</TextLink>
+          </View>
+          <View style={styles.note}>
+            <EstimateNote
+              legs={(best
+                ? picks.map(({ match }) => match.trip)
+                : closest
+                  ? [closest]
+                  : []
+              ).flatMap(({ there, back }) => [...there.legs, ...back.legs])}
+            />
+          </View>
+        </>
       )}
     </Page>
+  );
+}
+
+/** What one or two more days, or a little more money, would open. */
+function Openings(props: {
+  plan: Plan;
+  openings: readonly Opening[];
+  onSelect: (change: Partial<Plan>) => void;
+}) {
+  const { plan, openings, onSelect } = props;
+  if (openings.length === 0) return null;
+  return (
+    <Animated.View
+      entering={FadeInDown.duration(420).delay(240).easing(ease)}
+      style={styles.openings}
+    >
+      <Txt accessibilityRole="header" size="title" weight="bold">
+        With a little more
+      </Txt>
+      {openings.map(({ change, trip }) => {
+        const more = [
+          change.days && countText(change.days - plan.days, 'more day'),
+          change.budget && `${formatRupees(change.budget - plan.budget)} more`,
+        ]
+          .filter(Boolean)
+          .join(' and ');
+        return (
+          <Tap
+            key={more}
+            accessibilityLabel={`${more}: ${trip.place.name}, ${formatRupees(trip.cost)}. Change the plan`}
+            onPress={() => onSelect(change)}
+            style={styles.opening}
+          >
+            <Txt style={styles.more}>
+              <Txt weight="bold">{trip.place.name}</Txt> with {more}
+            </Txt>
+            <Txt style={styles.tabular}>{formatRupees(trip.cost)}</Txt>
+          </Tap>
+        );
+      })}
+    </Animated.View>
   );
 }
 
 const titleFor = (count: number) =>
   count === 1 ? 'Your best trip' : `Your ${Math.min(count, MAX_SUGGESTIONS)} best trips`;
 
-function sourceText(result: { isFromAi: boolean; problem?: string }, count: number): string {
-  if (count <= 1) return 'This is the only place that fits your days and budget.';
-  const places = countText(count, 'place');
-  if (result.isFromAi) return `AI picked these from ${places} that fit your days and budget.`;
-  const own = `So the app picked from ${places} that fit: places in season first, then the most time there.`;
-  return result.problem
-    ? `${result.problem} ${own}`
-    : `Picked from ${places} that fit your days and budget: places in season first, then the most time there.`;
+function sourceText(answer: Answer | undefined, count: number): string {
+  if (count === 1) return 'This is the only place that fits.';
+  if (answer?.problem) return answer.problem;
+  const by = answer?.picks.length ? 'Picked by AI from the best of' : 'The best of';
+  return `${by} ${countText(count, 'place')} that fit your days, your budget and what you like.`;
 }
 
 const styles = StyleSheet.create({
   asking: { gap: 20, marginTop: 8 },
   from: { marginBottom: 20 },
-  note: { marginTop: 32 },
-  links: { marginTop: 8, flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 },
+  source: { marginTop: 20, marginBottom: 20 },
+  openings: { marginTop: 40 },
+  opening: {
+    minHeight: 56,
+    paddingVertical: 12,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: looks.paper.line,
+  },
+  more: { flexShrink: 1 },
+  tabular: { fontVariant: ['tabular-nums'] },
+  links: { marginTop: 24, flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 },
+  ask: { minHeight: 48, justifyContent: 'center' },
+  note: { marginTop: 8 },
 });

@@ -13,10 +13,14 @@ interface Props {
 
 /** A photo that fills its box. Until it is there, the box has the main colour of the photo. */
 export function Picture({ photo, size = 'small', style }: Props) {
+  const large = size === 'large' && photo.large;
   return (
     <View style={[styles.box, { backgroundColor: photo.tint }, style]}>
       <Image
-        source={(size === 'large' && photo.large) || photo.small}
+        source={large || photo.small}
+        // The small one is often there already, from the card that opened the page.
+        placeholder={large ? photo.small : null}
+        placeholderContentFit="cover"
         // On the web expo-image forgets alt, but not this.
         accessibilityLabel={photo.alt}
         contentFit="cover"

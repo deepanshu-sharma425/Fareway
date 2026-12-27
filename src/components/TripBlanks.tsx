@@ -5,12 +5,14 @@ import type { Month } from '@/engine/types';
 import { MAX_TRAVELLERS, MONTH_NAMES, peopleText } from '@/lib/trip';
 
 import { Blank, BlankWord } from './Sentence';
+import type { SentenceSize } from './Sentence';
 
 /** The inputs that the trip search and the budget search share. */
 
 interface Props<T> {
   selected: T;
   onSelect: (value: T) => void;
+  size?: SentenceSize;
 }
 
 export const START_QUESTION = 'Where are you now?';
@@ -26,8 +28,9 @@ const people = Array.from({ length: MAX_TRAVELLERS }, (_, index) => ({
 }));
 
 /** There are thousands of cities, so they have a page of their own. It changes useStart. */
-export const FromBlank = ({ city }: { city: string }) => (
+export const FromBlank = ({ city, size }: { city: string; size?: SentenceSize }) => (
   <BlankWord
+    size={size}
     title={START_QUESTION}
     text={findCity(city)?.name ?? ''}
     onPress={() => router.push({ pathname: '/place', params: { change: 1 } })}

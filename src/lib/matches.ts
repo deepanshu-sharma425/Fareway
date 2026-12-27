@@ -1,11 +1,11 @@
 import { getNetwork } from '@/data/network';
-import { byCloseness, listCheapest, planPlace, searchBudget } from '@/engine/budget';
+import { byCloseness, listCheapest, missingDays, planPlace, searchBudget } from '@/engine/budget';
 import type { BudgetTrip, PlacePlan } from '@/engine/budget';
 import { matchTrip, meetsWishes, rankTrips } from '@/engine/match';
 import type { Match, Wishes } from '@/engine/match';
 import type { Mode, Place } from '@/engine/types';
 
-import { BUDGET_RANGE, BUDGETS, toSearch } from './plan';
+import { BUDGETS, MAX_DAYS, toSearch } from './plan';
 import type { Plan } from './plan';
 import { readWish } from './wish';
 
@@ -35,12 +35,22 @@ export function findMatches(plan: Plan): Found {
   const { avoid, ...wishes } = readWishes(plan);
   const { trips, others } = searchBudget(getNetwork(plan.from), { ...toSearch(plan), avoid });
   const ranked = rankTrips(trips, wishes, plan);
-  const [closest = null] =
-    ranked.length > 0
-      ? []
-      : others.filter((trip) => meetsWishes(trip, wishes, plan.month)).sort(byCloseness);
-  return { ranked, closest, wishes };
+  return { ranked, closest: ranked.length > 0 ? null : findClosest(others, wishes, plan), wishes };
 }
+
+/** Among the trips that need only a little more, the one that fits best. */
+function findClosest(others: readonly BudgetTrip[], wishes: Wishes, plan: Plan): BudgetTrip | null {
+  const [cheapest, ...rest] = others
+    .filter((trip) => meetsWishes(trip, wishes, plan.month))
+    .sort(byCloseness);
+  if (!cheapest) return null;
+  const near = rest.filter(
+    (trip) =>
+      missingDays(trip) <= missingDays(cheapest) && trip.cost <= cheapest.cost * NEARLY_AS_CHEAP,
+  );
+  return rankTrips([cheapest, ...near], wishes, plan)[0]?.trip ?? cheapest;
+}
+const NEARLY_AS_CHEAP = 1.2;
 
 /** One place for the plan, with every way to get there. null when no way is open this month. */
 export const planFor = (plan: Plan, place: Place): PlacePlan | null =>
@@ -58,33 +68,41 @@ export function countPlaces(plan: Plan, amounts: readonly number[]): number[] {
   return amounts.map((amount) => cheapest.filter(({ cost }) => cost <= amount).length);
 }
 
-/** One small change of the plan that opens a better place. */
+/** One small change of the plan that opens a new place. */
 export interface Opening {
   change: Partial<Plan>;
   trip: BudgetTrip;
 }
 
 const MAX_EXTRA_DAYS = 2;
-const MAX_EXTRA_MONEY = 1.5;
+const MAX_EXTRA_MONEY = 1.6;
+const FEW = 2;
+const AMOUNTS = [...new Set(Object.values(BUDGETS).flat())].sort((a, b) => a - b);
 
-/** "With 1 more day: Leh." Only for places that fit better than the best one now. */
+/** "With 1 more day: Leh." Only for places that would be among the first three. */
 export function findOpenings(plan: Plan, ranked: readonly Match[]): Opening[] {
   const known = new Set(ranked.map(({ trip }) => trip.place.id));
-  const best = ranked[0]?.score ?? 0;
+  const third = ranked[2]?.score ?? 0;
   const firstNew = (change: Partial<Plan>): Opening[] => {
     const [match] = findMatches({ ...plan, ...change }).ranked.filter(
       ({ trip }) => !known.has(trip.place.id),
     );
-    return match && match.score > best ? [{ change, trip: match.trip }] : [];
+    return match && match.score > third ? [{ change, trip: match.trip }] : [];
   };
 
-  const days = Array.from({ length: MAX_EXTRA_DAYS }, (_, index) => plan.days + index + 1);
-  const money = BUDGETS[plan.area ?? 'both'].filter(
+  const days = Array.from({ length: MAX_EXTRA_DAYS }, (_, index) => plan.days + index + 1).filter(
+    (day) => day <= MAX_DAYS,
+  );
+  const budgets = AMOUNTS.filter(
     (amount) => amount > plan.budget && amount <= plan.budget * MAX_EXTRA_MONEY,
   );
-  const moreDays = days.filter((day) => day <= 30).flatMap((day) => firstNew({ days: day }));
-  const moreMoney = money
-    .filter((amount) => amount <= BUDGET_RANGE.max)
-    .flatMap((budget) => firstNew({ budget }));
-  return [...moreDays.slice(0, 1), ...moreMoney.slice(0, 1)];
+  const openings = [
+    ...days.flatMap((day) => firstNew({ days: day })).slice(0, 1),
+    ...budgets.flatMap((budget) => firstNew({ budget })).slice(0, 1),
+  ];
+  if (openings.length > 0 || ranked.length > FEW) return openings;
+  // A very small plan needs a little more of both.
+  return days
+    .flatMap((day) => budgets.flatMap((budget) => firstNew({ days: day, budget })))
+    .slice(0, 1);
 }

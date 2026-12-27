@@ -92,7 +92,7 @@ describe('tags, pros and cons', () => {
     expect(conTexts(bus)).toEqual([
       'Tiring: 23 hours by road',
       'A night on the bus',
-      'Snow can close this road early or late',
+      'The season for this road can end early or start late',
     ]);
     expect(bus.pros.map((pro) => pro.text)).toContain('Slow climb to 3,500 m');
   });

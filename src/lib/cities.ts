@@ -122,6 +122,14 @@ export function searchCities(text: string, limit = 6): Place[] {
   return [...new Set([...(exact ? [exact] : []), ...found])].slice(0, limit);
 }
 
+/** "blair" finds Port Blair, "kerala" finds every place there, and "kashi" finds Varanasi. */
+export function findDestinations(text: string, places: readonly Place[]): Place[] {
+  const start = plain(text);
+  const has = (name: string) =>
+    name.split(' ').some((_, index, words) => plain(words.slice(index).join('')).startsWith(start));
+  return places.filter(({ id, name, state }) => [name, state, ...otherNamesOf(id)].some(has));
+}
+
 /** Someone further than this from every city in the list is not in India. */
 export const MAX_CITY_KM = 100;
 /** In a suburb the large city says more than the name of the suburb. */

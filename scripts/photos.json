@@ -556,5 +556,1910 @@
     "file": "Artificial Archipelagos, Dubai, United Arab Emirates ISS022-E-024940 lrg (cropped).jpg",
     "name": "Palm Jumeirah",
     "about": "Island in the shape of a palm tree"
+  },
+  {
+    "id": "pokhara",
+    "file": "Phewa lake, Pokhara.jpg",
+    "alt": "Boats on Phewa Lake in Pokhara"
+  },
+  {
+    "id": "pokhara-1",
+    "file": "Sunset flying above Himalayas.jpg",
+    "name": "Sarangkot",
+    "about": "Hill above the city, for sunrise over the Annapurna peaks"
+  },
+  {
+    "id": "pokhara-2",
+    "file": "Pokhara-Shanti-Stupa.jpg",
+    "name": "Shanti Stupa",
+    "about": "White peace stupa on a hill above the lake"
+  },
+  {
+    "id": "pokhara-3",
+    "file": "Barahi island Temple.jpg",
+    "name": "Tal Barahi Temple",
+    "about": "Temple on an island in Phewa Lake, by rowing boat"
+  },
+  {
+    "id": "bhutan",
+    "file": "Bhutan mountains.jpg",
+    "alt": "The Tiger's Nest monastery on its cliff in Bhutan"
+  },
+  {
+    "id": "bhutan-1",
+    "file": "Rinpung Dzong, Bhutan 01.jpg",
+    "name": "Rinpung Dzong",
+    "about": "White fortress and monastery above Paro"
+  },
+  {
+    "id": "bhutan-2",
+    "file": "Punakha Dzong, Bhutan 02.jpg",
+    "name": "Punakha Dzong",
+    "about": "Fortress from 1637 where two rivers meet"
+  },
+  {
+    "id": "bhutan-3",
+    "file": "Druk Wangyal Chortens, Bhutan 01.jpg",
+    "name": "Dochula Pass",
+    "about": "108 small stupas on a mountain pass"
+  },
+  {
+    "id": "maldives",
+    "file": "Bathala (Maldives) 6.jpg",
+    "alt": "A beach on a small island in the Maldives"
+  },
+  {
+    "id": "maldives-1",
+    "file": "Eriyadu Island. View from the west. Maldives.jpg",
+    "name": "Island resorts",
+    "about": "One island, one hotel, and coral all around it"
+  },
+  {
+    "id": "maldives-2",
+    "file": "Male' Hukuru Miskiy 1.jpg",
+    "name": "Old Friday Mosque",
+    "about": "Mosque of carved coral stone in Malé, from 1658"
+  },
+  {
+    "id": "maldives-3",
+    "file": "Malediven Rückflug Hulhumale 6.jpg",
+    "name": "Hulhumalé",
+    "about": "A new island made by people, with a long public beach"
+  },
+  {
+    "id": "singapore",
+    "file": "Marina Bay Singapore-3499.jpg",
+    "alt": "Marina Bay in Singapore"
+  },
+  {
+    "id": "singapore-1",
+    "file": "Supertree Grove, Gardens by the Bay, Singapore - 20120712-02.jpg",
+    "name": "Gardens by the Bay",
+    "about": "Giant steel trees and two cooled glass gardens"
+  },
+  {
+    "id": "singapore-2",
+    "file": "1 sentosa aerial 2016.jpg",
+    "name": "Sentosa",
+    "about": "Island of beaches and theme parks"
+  },
+  {
+    "id": "singapore-3",
+    "file": "Singapore Skyline 2019-10.jpg",
+    "name": "Merlion",
+    "about": "The half lion, half fish that spouts water into the bay"
+  },
+  {
+    "id": "kuala-lumpur",
+    "file": "KLCC Park in 2025 02.jpg",
+    "alt": "The skyline of Kuala Lumpur behind a park"
+  },
+  {
+    "id": "kuala-lumpur-1",
+    "file": "Batu Caves stairs 2022-05.jpg",
+    "name": "Batu Caves",
+    "about": "Hindu temple in limestone caves, up a steep staircase"
+  },
+  {
+    "id": "kuala-lumpur-2",
+    "file": "Kuala Lumpur Sultan Abdul Building.jpg",
+    "name": "Sultan Abdul Samad Building",
+    "about": "Old government building with a clock tower"
+  },
+  {
+    "id": "kuala-lumpur-3",
+    "file": "Kuala Lumpur. Jalan Petaling. 2019-12-07 15-24-49.jpg",
+    "name": "Petaling Street",
+    "about": "Chinatown market with food stalls, where you haggle"
+  },
+  {
+    "id": "da-nang",
+    "file": "Golden Bridge Vietnam.jpg",
+    "alt": "The Golden Bridge above Da Nang, held by two stone hands"
+  },
+  {
+    "id": "da-nang-1",
+    "file": "Cầu Rồng.jpg",
+    "name": "Dragon Bridge",
+    "about": "Steel bridge in the shape of a dragon"
+  },
+  {
+    "id": "da-nang-2",
+    "file": "Ngu hanh son toan canh.jpg",
+    "name": "Marble Mountains",
+    "about": "Five hills with caves, tunnels and pagodas"
+  },
+  {
+    "id": "da-nang-3",
+    "file": "Da-Nang Vietnam Coracles-01.jpg",
+    "name": "City beaches",
+    "about": "Long sand beaches with round fishing boats"
+  },
+  {
+    "id": "tbilisi",
+    "file": "View of Tbilisi from Tabori Church 2023-10-08-2.jpg",
+    "alt": "Tbilisi, the capital of Georgia"
+  },
+  {
+    "id": "tbilisi-1",
+    "file": "Tbilisi IMG 8846 1920.jpg",
+    "name": "Narikala",
+    "about": "Old fortress on a hill above the sulphur baths"
+  },
+  {
+    "id": "tbilisi-2",
+    "file": "Georgia Jvari monastery IMG 9345 2070.jpg",
+    "name": "Jvari Monastery",
+    "about": "Monastery from the sixth century near Mtskheta"
+  },
+  {
+    "id": "tbilisi-3",
+    "file": "Gergeti Trinity Church 09.23.jpg",
+    "name": "Gergeti Trinity Church",
+    "about": "Church at 2,170 m in the high Caucasus, a day trip",
+    "by": "Supanut Arunoprayote"
+  },
+  {
+    "id": "mauritius",
+    "file": "Le Morne Peninsula in Mauritius (53697779236).jpg",
+    "alt": "Le Morne mountain and the sea in Mauritius"
+  },
+  {
+    "id": "mauritius-1",
+    "file": "Black River Gorges National Park IMG 0912.jpg",
+    "name": "Black River Gorges",
+    "about": "National park with forest, gorges and waterfalls"
+  },
+  {
+    "id": "mauritius-2",
+    "file": "Seven Coloured Earths Geopark in Chamarel, Mauritius (53697998768).jpg",
+    "name": "Seven Coloured Earths",
+    "about": "Dunes in seven shades of red and brown"
+  },
+  {
+    "id": "mauritius-3",
+    "file": "Aerial view of the Trou aux Biches Beach in Mauritius, as seen from the south (53698114274).jpg",
+    "name": "Trou aux Biches",
+    "about": "Quiet beach with calm water in the north"
+  },
+  {
+    "id": "kolkata",
+    "file": "Victoria Memorial situated in Kolkata.jpg",
+    "alt": "Victoria Memorial in Kolkata"
+  },
+  {
+    "id": "kolkata-1",
+    "file": "Howrah bridge at night.jpg",
+    "name": "Howrah Bridge",
+    "about": "Steel bridge over the Hooghly, open since 1943"
+  },
+  {
+    "id": "kolkata-2",
+    "file": "Dakhineshwar Temple beside the Hoogly, West Bengal.JPG",
+    "name": "Dakshineswar Kali Temple",
+    "about": "Temple on the east bank of the Hooghly"
+  },
+  {
+    "id": "kolkata-3",
+    "file": "Indian Museum, Courtyard, Kolkata, India.jpg",
+    "name": "Indian Museum",
+    "about": "The oldest and largest museum in India"
+  },
+  {
+    "id": "darjeeling",
+    "file": "Kanchenjunga ,rises 8,586 meters (28,169 feet) into the Eastern Himalayas on 28-11-25.jpg",
+    "alt": "Kangchenjunga behind the gardens of Darjeeling"
+  },
+  {
+    "id": "darjeeling-1",
+    "file": "DarjeelingTrainFruitshop (2).jpg",
+    "name": "Toy train",
+    "about": "It runs between the shops, a World Heritage Site",
+    "by": "Arne Hückelheim"
+  },
+  {
+    "id": "darjeeling-2",
+    "file": "BATASIA LOOP IN THE MIST.jpg",
+    "name": "Batasia Loop",
+    "about": "The toy train makes a full circle here"
+  },
+  {
+    "id": "darjeeling-3",
+    "file": "Tiger Hill Darjeeling West Bengal India (3).JPG",
+    "name": "Tiger Hill",
+    "about": "Sunrise over Kangchenjunga, and Everest on a clear day"
+  },
+  {
+    "id": "digha",
+    "file": "Sunset in Tajpur Beach.jpg",
+    "alt": "The wide beach of Tajpur near Digha"
+  },
+  {
+    "id": "digha-1",
+    "file": "Jagannath Temple, Digha - জগন্নাথ মন্দির, দীঘা-৪.jpg",
+    "name": "Jagannath Temple",
+    "about": "A large new temple modelled on the one in Puri"
+  },
+  {
+    "id": "digha-2",
+    "file": "Mandarmani Sea Beach.jpg",
+    "name": "Mandarmani",
+    "about": "Long, flat beach a short drive away"
+  },
+  {
+    "id": "digha-3",
+    "file": "Sankarpur Beach - East Midnapore 2015-05-02 9183.JPG",
+    "name": "Shankarpur",
+    "about": "Fishing harbour and a quieter beach"
+  },
+  {
+    "id": "sundarbans",
+    "file": "Fisherman in Sundarbans National Park February 2026 by Paramanu Sarkar 02.jpg",
+    "alt": "A fishing boat on a river of the Sundarbans"
+  },
+  {
+    "id": "sundarbans-1",
+    "file": "Bengal tiger in Sanjay Dubri Tiger Reserve December 2024 by Tisha Mukherjee 11.jpg",
+    "name": "Bengal tiger",
+    "about": "It swims between the islands, and few visitors see it"
+  },
+  {
+    "id": "sundarbans-2",
+    "file": "Sajnekhali wildlife Sanctuary in Sundarban 02.jpg",
+    "name": "Sajnekhali",
+    "about": "Watchtower, and a centre about the mangroves"
+  },
+  {
+    "id": "sundarbans-3",
+    "file": "Fischer in den Sundarbans.JPG",
+    "name": "Mangrove forest",
+    "about": "Boat trips through the largest mangrove forest on earth"
+  },
+  {
+    "id": "bodh-gaya",
+    "file": "Mahabodhitemple.jpg",
+    "alt": "The Mahabodhi Temple in Bodh Gaya",
+    "keep": "top"
+  },
+  {
+    "id": "bodh-gaya-1",
+    "file": "Bodhgaya 3639641913 f4c5f73689 t.jpg",
+    "name": "Bodhi Tree",
+    "about": "Where the Buddha found enlightenment under a fig tree"
+  },
+  {
+    "id": "bodh-gaya-2",
+    "file": "Temple No.- 3, Nalanda Archaeological Site.jpg",
+    "name": "Nalanda",
+    "about": "Ruins of a great Buddhist university"
+  },
+  {
+    "id": "bodh-gaya-3",
+    "file": "Shanti Stupa at Rajgir (cropped).jpg",
+    "name": "Rajgir",
+    "about": "Old capital between hills, with a stupa on top"
+  },
+  {
+    "id": "gangtok",
+    "file": "Kangch-Goechala.jpg",
+    "alt": "Kangchenjunga above Gangtok"
+  },
+  {
+    "id": "gangtok-1",
+    "file": "Rumtek Monastery alias Dharma Chakra Centre near Gangtok, East Sikkim 09.jpg",
+    "name": "Rumtek Monastery",
+    "about": "Seat of the Karmapa, on the hill opposite the city"
+  },
+  {
+    "id": "gangtok-2",
+    "file": "Tsongmo Lake or Changu Lake - East Sikkim.jpg",
+    "name": "Tsomgo Lake",
+    "about": "High lake 40 km away that freezes in winter"
+  },
+  {
+    "id": "gangtok-3",
+    "file": "Enchey Monastery in Gangtok district, East Sikkim.jpg",
+    "name": "Enchey Monastery",
+    "about": "Small monastery from 1909 above the city"
+  },
+  {
+    "id": "pelling",
+    "file": "Sunrise over Kangchenjunga.jpg",
+    "alt": "Pelling on a green ridge in Sikkim"
+  },
+  {
+    "id": "pelling-1",
+    "file": "Main Shrine of Pemangytse Gompa with prayer flags.jpg",
+    "name": "Pemayangtse Monastery",
+    "about": "One of the oldest monasteries in Sikkim"
+  },
+  {
+    "id": "pelling-2",
+    "file": "Rabdantse 6.jpg",
+    "name": "Rabdentse",
+    "about": "Ruins of the second capital of Sikkim, in the forest"
+  },
+  {
+    "id": "pelling-3",
+    "file": "Foot bridge to Khecheolpalri Lake.jpg",
+    "name": "Khecheopalri Lake",
+    "about": "Holy lake in the forest"
+  },
+  {
+    "id": "shillong",
+    "file": "BEAUTIFUL UMIAM LAKE.jpg",
+    "alt": "Umiam Lake near Shillong"
+  },
+  {
+    "id": "shillong-1",
+    "file": "NohKaLikai Falls V2 Wiki.jpg",
+    "name": "Nohkalikai Falls",
+    "about": "The tallest plunge waterfall in India, at 340 m"
+  },
+  {
+    "id": "shillong-2",
+    "file": "Living root bridges, Nongriat village, Meghalaya2.jpg",
+    "name": "Living root bridges",
+    "about": "Bridges grown from the roots of fig trees"
+  },
+  {
+    "id": "shillong-3",
+    "file": "Dawki River, Meghalaya.jpg",
+    "name": "Umngot River",
+    "about": "Water so clear that boats seem to float in the air"
+  },
+  {
+    "id": "kaziranga",
+    "file": "Beauty of Kaziranga National Park.jpg",
+    "alt": "Kaziranga National Park in Assam"
+  },
+  {
+    "id": "kaziranga-1",
+    "file": "Great-Indian-one-horned-rhinoceros-at-Kaziranga-national-park-in-Assam-India.jpg",
+    "name": "One-horned rhino",
+    "about": "Most of the rhinos of this kind in the world live here"
+  },
+  {
+    "id": "kaziranga-2",
+    "file": "Hoolock hoolock 001.jpg",
+    "name": "Gibbon Sanctuary",
+    "about": "Small forest with the only apes of India"
+  },
+  {
+    "id": "kaziranga-3",
+    "file": "Indian Water Buffalo Bubalus arnee by Dr Raju Kasambe IMG 0347 (11) (cropped).jpg",
+    "name": "Wild water buffalo",
+    "about": "Big herds in the tall grass"
+  },
+  {
+    "id": "majuli",
+    "file": "Doriya River of Majuli.jpg",
+    "alt": "A boat between the wetlands of Majuli"
+  },
+  {
+    "id": "majuli-1",
+    "file": "মাজুলীৰ আউনিআটী সত্ৰৰ সিংহাসন ভাগৰ আলোকচিত্ৰ।.jpeg",
+    "name": "Auniati Satra",
+    "about": "Monastery with dances, music and a small museum"
+  },
+  {
+    "id": "majuli-2",
+    "file": "Adrian Scottow, Stilt houses on Majuli Island (Assam) IMG 7994.jpg",
+    "name": "Mising villages",
+    "about": "Bamboo houses on stilts, above the floods"
+  },
+  {
+    "id": "majuli-3",
+    "file": "Ranghar - Assam.jpg",
+    "name": "Rang Ghar",
+    "about": "Sports pavilion of the Ahom kings in Sivasagar, on the way"
+  },
+  {
+    "id": "tawang",
+    "file": "Tawang Monastery from a distance.jpg",
+    "alt": "Tawang Monastery, the largest in India"
+  },
+  {
+    "id": "tawang-1",
+    "file": "Tawang Gate.jpg",
+    "name": "Sela Pass",
+    "about": "Mountain pass at 4,170 m with a lake, often under snow"
+  },
+  {
+    "id": "tawang-2",
+    "file": "Nuranang Waterfall.jpg",
+    "name": "Nuranang Falls",
+    "about": "A 100 m high waterfall near Jang"
+  },
+  {
+    "id": "tawang-3",
+    "file": "Bum La Pass.jpg",
+    "name": "Bum La Pass",
+    "about": "Pass on the border with China. It needs a permit"
+  },
+  {
+    "id": "dalhousie",
+    "file": "Dalhouise 1.jpg",
+    "alt": "Hills around Dalhousie"
+  },
+  {
+    "id": "dalhousie-1",
+    "file": "Nature of Khajjiar.jpg",
+    "name": "Khajjiar",
+    "about": "Round meadow with a small lake and cedar forest"
+  },
+  {
+    "id": "dalhousie-2",
+    "file": "Chamba city and river Ravi, Himachal Pradesh India.jpg",
+    "name": "Chamba",
+    "about": "Old town on the Ravi with stone temples"
+  },
+  {
+    "id": "dalhousie-3",
+    "file": "Kalatop Wildlife Sanctuary.JPG",
+    "name": "Kalatop Sanctuary",
+    "about": "Walks through cedar forest, on the way to Khajjiar"
+  },
+  {
+    "id": "kasauli",
+    "file": "Kasauli hills.jpg",
+    "alt": "Forest and hills around Kasauli"
+  },
+  {
+    "id": "kasauli-1",
+    "file": "KSR Steam special at Taradevi 05-02-13 56.jpeg",
+    "name": "Kalka Shimla Railway",
+    "about": "The toy train stops at Dharampur, close by",
+    "by": "AHEMSLTD"
+  },
+  {
+    "id": "kasauli-2",
+    "file": "Solan panorama.jpg",
+    "name": "Solan",
+    "about": "Hill town known for its mushrooms"
+  },
+  {
+    "id": "kasauli-3",
+    "file": "Kumarhatti Dagshai Railway Station.jpg",
+    "name": "Dagshai",
+    "about": "Old army town with a prison museum"
+  },
+  {
+    "id": "kasol",
+    "file": "Tosh in Monsoon, July 2017.jpg",
+    "alt": "Parvati Valley near Kasol"
+  },
+  {
+    "id": "kasol-1",
+    "file": "Gurdwara at Manikarn.jpg",
+    "name": "Manikaran",
+    "about": "Hot springs, a gurdwara and temples by the river"
+  },
+  {
+    "id": "kasol-2",
+    "file": "The village of Tosh in Himachal Pradesh, India (photo by Jim Ankan Deka).jpg",
+    "name": "Tosh",
+    "about": "Village at 2,400 m with snowy peaks around it"
+  },
+  {
+    "id": "kasol-3",
+    "file": "Malana Village during sunset.jpg",
+    "name": "Malana",
+    "about": "Old village in a side valley with its own rules"
+  },
+  {
+    "id": "bir",
+    "file": "An aerial view of Bir, Kangra valley sights nature culture Himachal Pradesh India 2015.jpg",
+    "alt": "Bir, a village of fields and Tibetan monasteries"
+  },
+  {
+    "id": "bir-1",
+    "file": "Best paragliding in Bir Biling.jpg",
+    "name": "Billing",
+    "about": "One of the best places in the world for paragliding"
+  },
+  {
+    "id": "bir-2",
+    "file": "Chokling Monastery, Bir, Himachal Pradesh.jpg",
+    "name": "Chokling Monastery",
+    "about": "Colourful Tibetan monastery in the village"
+  },
+  {
+    "id": "bir-3",
+    "file": "Shiva temple baijnath HP.jpg",
+    "name": "Baijnath Temple",
+    "about": "Shiva temple of carved stone from 1204"
+  },
+  {
+    "id": "tirthan",
+    "file": "Himalayn National Park 01.jpg",
+    "alt": "Peaks in the Great Himalayan National Park"
+  },
+  {
+    "id": "tirthan-1",
+    "file": "Chehni Kothi.png",
+    "name": "Chehni Kothi",
+    "about": "Tall tower of wood and stone, over 300 years old"
+  },
+  {
+    "id": "tirthan-2",
+    "file": "Camping at Jalori pass.jpg",
+    "name": "Jalori Pass",
+    "about": "Forest pass at 3,120 m, the start of short treks"
+  },
+  {
+    "id": "tirthan-3",
+    "file": "Raghupur Fort 01.jpg",
+    "name": "Raghupur Fort",
+    "about": "Ruins and a small temple on a high meadow"
+  },
+  {
+    "id": "spiti",
+    "file": "1000 Year loop.jpg",
+    "alt": "Key Monastery on its hill in Spiti"
+  },
+  {
+    "id": "spiti-1",
+    "file": "Chandratal 1.JPG",
+    "name": "Chandratal",
+    "about": "Blue lake at 4,250 m, open only in summer"
+  },
+  {
+    "id": "spiti-2",
+    "file": "Tabo Monjastery Entrance.jpg",
+    "name": "Tabo Monastery",
+    "about": "Monastery from the year 996 with old wall paintings"
+  },
+  {
+    "id": "spiti-3",
+    "file": "Dhankar Gompa and village.jpg",
+    "name": "Dhankar",
+    "about": "Monastery on a cliff above two rivers"
+  },
+  {
+    "id": "gulmarg",
+    "file": "Gulmarg gondola.JPG",
+    "alt": "The Gulmarg Gondola over a snowy forest"
+  },
+  {
+    "id": "gulmarg-1",
+    "file": "Apharwat Peak.JPG",
+    "name": "Apharwat",
+    "about": "Peak at 4,390 m, with snow for much of the year"
+  },
+  {
+    "id": "gulmarg-2",
+    "file": "Ancient Temple, Gulmarg.jpg",
+    "name": "Maharani Temple",
+    "about": "Small Shiva temple on a hill in the middle of town"
+  },
+  {
+    "id": "gulmarg-3",
+    "file": "Baba Reshi Shrine3.jpg",
+    "name": "Baba Reshi",
+    "about": "Shrine of a Sufi saint in the forest"
+  },
+  {
+    "id": "pahalgam",
+    "file": "Betaab Valley.jpg",
+    "alt": "Betaab Valley near Pahalgam"
+  },
+  {
+    "id": "pahalgam-1",
+    "file": "Aruvillage.jpg",
+    "name": "Aru Valley",
+    "about": "Village in a green valley, the start of many treks"
+  },
+  {
+    "id": "pahalgam-2",
+    "file": "Lidder River 1.jpg",
+    "name": "Lidder River",
+    "about": "Clear mountain river with trout and rafting"
+  },
+  {
+    "id": "pahalgam-3",
+    "file": "Martand Sun Temple Central shrine (6133772365).jpg",
+    "name": "Martand Sun Temple",
+    "about": "Ruins of a great temple from the eighth century"
+  },
+  {
+    "id": "katra",
+    "file": "Vaishno Devi Bhawan.jpg",
+    "alt": "The buildings of Vaishno Devi in the clouds"
+  },
+  {
+    "id": "katra-1",
+    "file": "Mata vaishno devi.jpg",
+    "name": "Vaishno Devi",
+    "about": "Cave temple at the end of a 13 km walk"
+  },
+  {
+    "id": "katra-2",
+    "file": "Bahu fort.jpg",
+    "name": "Bahu Fort",
+    "about": "Old fort with a Kali temple above the river in Jammu"
+  },
+  {
+    "id": "katra-3",
+    "file": "Katra town1.JPG",
+    "name": "Katra",
+    "about": "Town below the Trikuta mountains, where the path begins"
+  },
+  {
+    "id": "haridwar",
+    "file": "Ganges River in Haridwar, India.jpg",
+    "alt": "Har Ki Pauri on the Ganga in Haridwar"
+  },
+  {
+    "id": "haridwar-1",
+    "file": "Ganga Ghat at evening in the Haridwar, Uttarakhand- 2013-09-25 22-23.JPG",
+    "name": "Ganga aarti",
+    "about": "Lamps and songs by the river every evening"
+  },
+  {
+    "id": "haridwar-2",
+    "file": "Daksheshwar Mahadev temple, Kankhal3.JPG",
+    "name": "Daksheswar Temple",
+    "about": "Old Shiva temple in Kankhal"
+  },
+  {
+    "id": "haridwar-3",
+    "file": "IE Rajaji.jpg",
+    "name": "Rajaji National Park",
+    "about": "Elephants and tigers in the forest next to the city"
+  },
+  {
+    "id": "corbett",
+    "file": "Bengal-Tiger Corbett Uttarakhand Dec-2013.jpg",
+    "alt": "A tiger in Jim Corbett National Park"
+  },
+  {
+    "id": "corbett-1",
+    "file": "All alone in a jungle.jpg",
+    "name": "Dhikala",
+    "about": "Wide grassland where elephants and deer meet"
+  },
+  {
+    "id": "corbett-2",
+    "file": "Away from the concrete jungle.jpg",
+    "name": "Forest safari",
+    "about": "Jeep rides through tall sal forest, to look for tigers"
+  },
+  {
+    "id": "corbett-3",
+    "file": "Bright water.jpg",
+    "name": "Mountain rivers",
+    "about": "Clear rivers with fish, crocodiles and rare birds"
+  },
+  {
+    "id": "auli",
+    "file": "Auli Himalayas.jpg",
+    "alt": "Snowy slopes of Auli"
+  },
+  {
+    "id": "auli-1",
+    "file": "Mt. Nanda Devi.jpg",
+    "name": "Nanda Devi",
+    "about": "The second highest mountain in India, in full view"
+  },
+  {
+    "id": "auli-2",
+    "file": "Gorson Bugyal.jpg",
+    "name": "Gorson Bugyal",
+    "about": "High meadow, an easy walk through oak forest"
+  },
+  {
+    "id": "auli-3",
+    "file": "Panoramic view of Joshimath town on mountain slope.jpg",
+    "name": "Joshimath",
+    "about": "Old town below Auli, the gate to Badrinath"
+  },
+  {
+    "id": "chopta",
+    "file": "AjitHota-ChandrasilaPeak.jpg",
+    "alt": "Himalayan peaks from Chandrashila above Chopta"
+  },
+  {
+    "id": "chopta-1",
+    "file": "Tungnath temple.jpg",
+    "name": "Tungnath",
+    "about": "The highest Shiva temple in the world, on a 4 km path"
+  },
+  {
+    "id": "chopta-2",
+    "file": "Recoverd jpg file(38).jpg",
+    "name": "Deoria Tal",
+    "about": "Forest lake with the Chaukhamba peaks in the water"
+  },
+  {
+    "id": "chopta-3",
+    "file": "Ukhimath.jpg",
+    "name": "Ukhimath",
+    "about": "Temple town, the winter home of the god of Kedarnath"
+  },
+  {
+    "id": "munsiyari",
+    "file": "Panchachuli from khalia tanti Trilok2.jpg",
+    "alt": "Snowy peaks from the meadows above Munsiyari"
+  },
+  {
+    "id": "munsiyari-1",
+    "file": "Panchchuli peak.jpg",
+    "name": "Panchachuli",
+    "about": "Five snowy peaks up to 6,900 m"
+  },
+  {
+    "id": "munsiyari-2",
+    "file": "Waterfall Uttrakhand.jpg",
+    "name": "Birthi Falls",
+    "about": "Tall waterfall next to the road"
+  },
+  {
+    "id": "munsiyari-3",
+    "file": "Munsiari IMG 20160617 132452119 (32987221606).jpg",
+    "name": "River valleys",
+    "about": "Green valleys with rivers that come from the glaciers"
+  },
+  {
+    "id": "kedarnath",
+    "file": "Kedarnath Temple in Rainy season.jpg",
+    "alt": "Kedarnath Temple below snowy peaks"
+  },
+  {
+    "id": "kedarnath-1",
+    "file": "Triyuginarayan Temple.jpg",
+    "name": "Triyuginarayan",
+    "about": "Temple where Shiva and Parvati are said to have married"
+  },
+  {
+    "id": "kedarnath-2",
+    "file": "Gaurikund trail.jpg",
+    "name": "Gauri Kund",
+    "about": "Hot spring where the 16 km path to the temple begins"
+  },
+  {
+    "id": "kedarnath-3",
+    "file": "Kedarnath View1.jpg",
+    "name": "Kedarnath valley",
+    "about": "Meadows and waterfalls at 3,580 m, below the glacier"
+  },
+  {
+    "id": "badrinath",
+    "file": "Badrinath Temple , Uttarakhand.jpg",
+    "alt": "The colourful Badrinath Temple"
+  },
+  {
+    "id": "badrinath-1",
+    "file": "Valley of flowers national park, Uttarakhand, India 03 (edit).jpg",
+    "name": "Valley of Flowers",
+    "about": "Alpine meadow that blooms from July to September",
+    "by": "Rohit Sharma, UnpetitproleX"
+  },
+  {
+    "id": "badrinath-2",
+    "file": "Neelkanth.jpg",
+    "name": "Neelkanth",
+    "about": "Snowy peak of 6,596 m behind the temple"
+  },
+  {
+    "id": "badrinath-3",
+    "file": "Vasudhara Falls.JPG",
+    "name": "Vasudhara Falls",
+    "about": "High waterfall, a walk from Mana, the last village"
+  },
+  {
+    "id": "delhi",
+    "file": "Delhi fort.jpg",
+    "alt": "The Red Fort in Delhi"
+  },
+  {
+    "id": "delhi-1",
+    "file": "Qutb Minar 2022.jpg",
+    "name": "Qutb Minar",
+    "about": "Tower of red stone, 73 m high, from around 1200",
+    "keep": "top"
+  },
+  {
+    "id": "delhi-2",
+    "file": "Gurudwara Sisganj Sahib Chandni Chowk 19.jpg",
+    "name": "Chandni Chowk",
+    "about": "Market street in Old Delhi, full of food stalls"
+  },
+  {
+    "id": "delhi-3",
+    "file": "LotusDelhi.jpg",
+    "name": "Lotus Temple",
+    "about": "White marble temple in the shape of a flower"
+  },
+  {
+    "id": "agra",
+    "file": "Taj Mahal (Edited).jpeg",
+    "alt": "The Taj Mahal in Agra"
+  },
+  {
+    "id": "agra-1",
+    "file": "Agra Fort 2.jpg",
+    "name": "Agra Fort",
+    "about": "Red fort where Shah Jahan was kept a prisoner"
+  },
+  {
+    "id": "agra-2",
+    "file": "Fatehput Sikiri Buland Darwaza gate 2010.jpg",
+    "name": "Fatehpur Sikri",
+    "about": "Empty Mughal capital, an hour from Agra"
+  },
+  {
+    "id": "agra-3",
+    "file": "Mehtab Bagh facing Taj Mahal.JPG",
+    "name": "Mehtab Bagh",
+    "about": "Garden across the river, with a view of the Taj Mahal"
+  },
+  {
+    "id": "mathura",
+    "file": "PremMandirSideViewFromCanteen.jpg",
+    "alt": "Prem Mandir in Vrindavan"
+  },
+  {
+    "id": "mathura-1",
+    "file": "Mathura Temple-Mathura-India0002.JPG",
+    "name": "Krishna Janmasthan",
+    "about": "Temples at the place where Krishna is said to be born"
+  },
+  {
+    "id": "mathura-2",
+    "file": "Banke Bihari Vrindavan.jpg",
+    "name": "Banke Bihari Temple",
+    "about": "The busiest Krishna temple of Vrindavan"
+  },
+  {
+    "id": "mathura-3",
+    "file": "Chhatris of Kusum Sarovar.jpg",
+    "name": "Kusum Sarovar",
+    "about": "Bathing tank with carved memorials near Govardhan"
+  },
+  {
+    "id": "ayodhya",
+    "file": "Sarayu River night view, Ayodhya 001.jpg",
+    "alt": "Lamps and steps at Ram ki Paidi in Ayodhya"
+  },
+  {
+    "id": "ayodhya-1",
+    "file": "Hanuman Garhi Temple, a major religious site in Ayodhya utter pradesh.jpg",
+    "name": "Hanuman Garhi",
+    "about": "Hanuman temple like a small fort, up 76 steps"
+  },
+  {
+    "id": "ayodhya-2",
+    "file": "Kanak Bhawan.jpg",
+    "name": "Kanak Bhawan",
+    "about": "Palace temple of Ram and Sita"
+  },
+  {
+    "id": "ayodhya-3",
+    "file": "Gulabbariat fazd.JPG",
+    "name": "Gulab Bari",
+    "about": "Tomb of a Nawab in a rose garden"
+  },
+  {
+    "id": "lucknow",
+    "file": "Rumi Darwaza - DSC2797-01.jpg",
+    "alt": "The Rumi Darwaza gate in Lucknow"
+  },
+  {
+    "id": "lucknow-1",
+    "file": "Bada imambada.jpg",
+    "name": "Bara Imambara",
+    "about": "Huge hall without pillars, and a maze above it"
+  },
+  {
+    "id": "lucknow-2",
+    "file": "Tunday Galwati Mutton Kebab-MB31.jpg",
+    "name": "Awadhi food",
+    "about": "Soft kebabs, biryani and breads"
+  },
+  {
+    "id": "lucknow-3",
+    "file": "Office - The Residency - Lucknow - India.jpg",
+    "name": "The Residency",
+    "about": "Ruins from the siege of 1857, in a park"
+  },
+  {
+    "id": "hampi",
+    "file": "Wide angle of Galigopuram of Virupaksha Temple, Hampi (04) (cropped).jpg",
+    "alt": "The gate of the Virupaksha Temple in Hampi"
+  },
+  {
+    "id": "hampi-1",
+    "file": "Hampi group of monuments-Hampi-Karnataka-DSC 8084.jpg",
+    "name": "Royal ruins",
+    "about": "Halls and temples of a lost capital, over many square km"
+  },
+  {
+    "id": "hampi-2",
+    "file": "Flat elevation of Lotus Mahal, Hampi (Closeup).jpg",
+    "name": "Lotus Mahal",
+    "about": "Pavilion of the royal women"
+  },
+  {
+    "id": "hampi-3",
+    "file": "Enroute to Matanga hills, Hampi.jpg",
+    "name": "Matanga Hill",
+    "about": "The place to see the sun rise over the ruins"
+  },
+  {
+    "id": "mysuru",
+    "file": "Mysore Palace 9.jpg",
+    "alt": "Mysore Palace"
+  },
+  {
+    "id": "mysuru-1",
+    "file": "Brindavan Gardens.JPG",
+    "name": "Brindavan Gardens",
+    "about": "Terraces and fountains, lit up in the evening"
+  },
+  {
+    "id": "mysuru-2",
+    "file": "Devaraja Market, Mysore (306989724).jpg",
+    "name": "Devaraja Market",
+    "about": "Old market with flowers, fruit and coloured powder"
+  },
+  {
+    "id": "mysuru-3",
+    "file": "India - St. Philomena's Church 02.jpg",
+    "name": "St Philomena's Cathedral",
+    "about": "Tall church in the Gothic style"
+  },
+  {
+    "id": "coorg",
+    "file": "Tadiandamol Valley, Western Ghats.jpg",
+    "alt": "Green hills in Coorg"
+  },
+  {
+    "id": "coorg-1",
+    "file": "Abbey Falls New.jpg",
+    "name": "Abbey Falls",
+    "about": "Waterfall between coffee plantations near Madikeri"
+  },
+  {
+    "id": "coorg-2",
+    "file": "Namrodoling Monastery Bylakuppe2.jpg",
+    "name": "Namdroling Monastery",
+    "about": "The Golden Temple of the Tibetans in Bylakuppe"
+  },
+  {
+    "id": "coorg-3",
+    "file": "Kaveri by Dubare Forest.jpg",
+    "name": "Dubare",
+    "about": "Camp by the Kaveri where elephants bathe"
+  },
+  {
+    "id": "chikmagalur",
+    "file": "Mullayyanagiri1.jpg",
+    "alt": "Green slopes of Mullayanagiri near Chikmagalur"
+  },
+  {
+    "id": "chikmagalur-1",
+    "file": "MULLAYYANGIRI.jpg",
+    "name": "Mullayanagiri",
+    "about": "The highest peak of Karnataka, at 1,930 m"
+  },
+  {
+    "id": "chikmagalur-2",
+    "file": "CoffeaRobustaBerries2.jpg",
+    "name": "Coffee estates",
+    "about": "Farms in the shade of the forest, many with rooms"
+  },
+  {
+    "id": "chikmagalur-3",
+    "file": "The Courtyard of Chennakesava Temple - Belur.jpg",
+    "name": "Belur",
+    "about": "Temple from the 12th century, covered in fine carvings"
+  },
+  {
+    "id": "gokarna",
+    "file": "Om beach Gokarna.JPG",
+    "alt": "Om Beach in Gokarna"
+  },
+  {
+    "id": "gokarna-1",
+    "file": "Delight india.jpg",
+    "name": "Gokarna Beach",
+    "about": "Long beach next to the temple town"
+  },
+  {
+    "id": "gokarna-2",
+    "file": "Yana Rocks.jpg",
+    "name": "Yana",
+    "about": "Two huge black rocks in the forest"
+  },
+  {
+    "id": "gokarna-3",
+    "file": "Mirjan Fort 02.JPG",
+    "name": "Mirjan Fort",
+    "about": "Green fort of red stone, near the highway"
+  },
+  {
+    "id": "kochi",
+    "file": "Kochi, Fishing nets at sunset, Kerala, India.jpg",
+    "alt": "Chinese fishing nets at sunset in Kochi"
+  },
+  {
+    "id": "kochi-1",
+    "file": "Mattancherry Palace DSC 0899.JPG",
+    "name": "Mattancherry Palace",
+    "about": "Old palace with large wall paintings"
+  },
+  {
+    "id": "kochi-2",
+    "file": "St Francis Church Fort Kochi DSC 1048.JPG",
+    "name": "St Francis Church",
+    "about": "One of the first European churches in India"
+  },
+  {
+    "id": "kochi-3",
+    "file": "The View of the Athirapally Falls during the onset of Monsoon.jpg",
+    "name": "Athirappilly Falls",
+    "about": "Wide waterfall in the forest, a day trip"
+  },
+  {
+    "id": "munnar",
+    "file": "Munnar tea estate, Kerala.jpg",
+    "alt": "Tea gardens below the hills of Munnar"
+  },
+  {
+    "id": "munnar-1",
+    "file": "Eravikulam National Park (49444006652).jpg",
+    "name": "Eravikulam National Park",
+    "about": "Home of the Nilgiri tahr, a rare mountain goat"
+  },
+  {
+    "id": "munnar-2",
+    "file": "Mattupetty Dam.jpg",
+    "name": "Mattupetty Dam",
+    "about": "Lake with boats between tea gardens"
+  },
+  {
+    "id": "munnar-3",
+    "file": "AnaimudiPeak DSC 4834.jpg",
+    "name": "Anamudi",
+    "about": "The highest peak in South India, at 2,695 m"
+  },
+  {
+    "id": "alappuzha",
+    "file": "Alappuzha Boat Beauty W.jpg",
+    "alt": "A houseboat on the backwaters of Alappuzha"
+  },
+  {
+    "id": "alappuzha-1",
+    "file": "Kerala Kuttanad1.jpg",
+    "name": "Kuttanad",
+    "about": "Rice fields that lie below the level of the sea"
+  },
+  {
+    "id": "alappuzha-2",
+    "file": "Marari Beach Sunset 01.JPG",
+    "name": "Marari Beach",
+    "about": "Quiet beach with fishing boats and palm trees"
+  },
+  {
+    "id": "alappuzha-3",
+    "file": "Alleppey beach.jpg",
+    "name": "Alappuzha Beach",
+    "about": "Beach with an old pier into the sea"
+  },
+  {
+    "id": "thekkady",
+    "file": "Thekkady.jpg",
+    "alt": "Periyar Lake in the forest of Thekkady"
+  },
+  {
+    "id": "thekkady-1",
+    "file": "Periyar backdrop.jpg",
+    "name": "Periyar National Park",
+    "about": "Boat rides past wild elephants"
+  },
+  {
+    "id": "thekkady-2",
+    "file": "Statue of Kuruvan & Kuruthi.jpg",
+    "name": "Ramakkalmedu",
+    "about": "Big statues on a windy hill, with a view into Tamil Nadu"
+  },
+  {
+    "id": "thekkady-3",
+    "file": "Vagamon meadows.JPG",
+    "name": "Vagamon",
+    "about": "Green meadows and pine forest"
+  },
+  {
+    "id": "wayanad",
+    "file": "Blue, Green & White.jpg",
+    "alt": "Green hills of Wayanad"
+  },
+  {
+    "id": "wayanad-1",
+    "file": "Edakkal Cave.jpg",
+    "name": "Edakkal Caves",
+    "about": "Rock carvings from the Stone Age"
+  },
+  {
+    "id": "wayanad-2",
+    "file": "Chembra.jpg",
+    "name": "Chembra Peak",
+    "about": "Walk to a lake in the shape of a heart"
+  },
+  {
+    "id": "wayanad-3",
+    "file": "Banasurasagar Main Dam.jpg",
+    "name": "Banasura Sagar Dam",
+    "about": "Lake with small islands and boats"
+  },
+  {
+    "id": "ooty",
+    "file": "Ooty lake.jpg",
+    "alt": "Ooty in the Nilgiri hills"
+  },
+  {
+    "id": "ooty-1",
+    "file": "NMR train at Ketti 05-02-26 75.jpeg",
+    "name": "Nilgiri Mountain Railway",
+    "about": "Toy train through the hills, open since 1908",
+    "by": "A.M. Hurrell"
+  },
+  {
+    "id": "ooty-2",
+    "file": "Botanical Gardens - Ootacamund (Ooty) - India 03.JPG",
+    "name": "Botanical Garden",
+    "about": "Lawns and old trees from 1848"
+  },
+  {
+    "id": "ooty-3",
+    "file": "Arts College Hill Ooty Nilgiris Mar21 A7C 00188.jpg",
+    "name": "Doddabetta",
+    "about": "The highest peak of the Nilgiris, at 2,637 m"
+  },
+  {
+    "id": "kodaikanal",
+    "file": "Kodaikanal coakers walk (1).jpg",
+    "alt": "The view from Coaker's Walk in Kodaikanal"
+  },
+  {
+    "id": "kodaikanal-1",
+    "file": "Pillar Rock, Kodaikanal.jpg",
+    "name": "Pillar Rocks",
+    "about": "Three rock towers, often in the clouds"
+  },
+  {
+    "id": "kodaikanal-2",
+    "file": "Pine trees, Kodaikanal.jpg",
+    "name": "Pine Forest",
+    "about": "Tall, straight trees with soft light between them"
+  },
+  {
+    "id": "kodaikanal-3",
+    "file": "Boating in Kodaikanal Lake with Mist.jpg",
+    "name": "Kodaikanal Lake",
+    "about": "Lake in the middle of the town, with rowing and pedal boats"
+  },
+  {
+    "id": "mahabalipuram",
+    "file": "Shore Temple -Mamallapuram -Tamil Nadu -N-TN-C55.jpg",
+    "alt": "The Shore Temple in Mahabalipuram"
+  },
+  {
+    "id": "mahabalipuram-1",
+    "file": "Five Rathas at Mahaballipuram,Tamil Nadu.jpg",
+    "name": "Five Rathas",
+    "about": "Temples cut from single rocks"
+  },
+  {
+    "id": "mahabalipuram-2",
+    "file": "Descent of the Ganges 01.jpg",
+    "name": "Arjuna's Penance",
+    "about": "One of the largest rock carvings in the world"
+  },
+  {
+    "id": "mahabalipuram-3",
+    "file": "Krishna Butterball Below Mahabalipuram Sep22 A7C 02490.jpg",
+    "name": "Krishna's Butter Ball",
+    "about": "Huge round rock that stands on a slope",
+    "by": "Timothy A. Gonsalves"
+  },
+  {
+    "id": "puducherry",
+    "file": "Pondicherry-Rock beach aerial view.jpg",
+    "alt": "The sea front of Puducherry"
+  },
+  {
+    "id": "puducherry-1",
+    "file": "French Quarter, Pondicherry (3) (37256081210).jpg",
+    "name": "White Town",
+    "about": "Quiet streets with old French houses",
+    "by": "Richard Mortel"
+  },
+  {
+    "id": "puducherry-2",
+    "file": "The Matrimandir in Auroville, Tamil Nadu, India.jpg",
+    "name": "Auroville",
+    "about": "Experimental town around a golden globe"
+  },
+  {
+    "id": "puducherry-3",
+    "file": "Puducherry Sacred Heart Cathedral 2.JPG",
+    "name": "Sacred Heart Basilica",
+    "about": "Red and white church with coloured windows",
+    "keep": "top"
+  },
+  {
+    "id": "madurai",
+    "file": "An aerial view of Madurai city from atop of Meenakshi Amman temple.jpg",
+    "alt": "The Meenakshi Temple in Madurai"
+  },
+  {
+    "id": "madurai-1",
+    "file": "Vandiyur Mariamman Temple 34.jpg",
+    "name": "Vandiyur Mariamman Tank",
+    "about": "Large temple tank with a small island"
+  },
+  {
+    "id": "madurai-2",
+    "file": "AzhagarKovil Madurai.JPG",
+    "name": "Alagar Kovil",
+    "about": "Vishnu temple below a green hill"
+  },
+  {
+    "id": "madurai-3",
+    "file": "Gandhi Memorial Museum.jpg",
+    "name": "Gandhi Museum",
+    "about": "The life of Gandhi, in an old palace"
+  },
+  {
+    "id": "rameswaram",
+    "file": "Pamban Bridge Train Passing.jpg",
+    "alt": "The old Pamban railway bridge to Rameswaram"
+  },
+  {
+    "id": "rameswaram-1",
+    "file": "Ramanathaswamy temple7.JPG",
+    "name": "Ramanathaswamy Temple",
+    "about": "Temple with very long halls of carved pillars",
+    "keep": "top"
+  },
+  {
+    "id": "rameswaram-2",
+    "file": "Danushkodi.jpg",
+    "name": "Dhanushkodi",
+    "about": "Ghost town on a sand strip between two seas"
+  },
+  {
+    "id": "rameswaram-3",
+    "file": "Adams Bridge aerial.jpg",
+    "name": "Adam's Bridge",
+    "about": "Line of sand banks towards Sri Lanka",
+    "by": "PlaneMad"
+  },
+  {
+    "id": "kanniyakumari",
+    "file": "RockMemorial.jpg",
+    "alt": "The Vivekananda Rock at the southern tip of India"
+  },
+  {
+    "id": "kanniyakumari-1",
+    "file": "Thiruvalluvar Statue at Kanyakumari 02.jpg",
+    "name": "Thiruvalluvar Statue",
+    "about": "Stone statue of the Tamil poet, 41 m with its base",
+    "keep": "top"
+  },
+  {
+    "id": "kanniyakumari-2",
+    "file": "Padmanabhapuram main entrance.jpg",
+    "name": "Padmanabhapuram Palace",
+    "about": "Old wooden palace of the kings of Travancore"
+  },
+  {
+    "id": "kanniyakumari-3",
+    "file": "SUCHINDAM (3).jpg",
+    "name": "Suchindram",
+    "about": "Temple with musical pillars and a tall gate"
+  },
+  {
+    "id": "thanjavur",
+    "file": "Brihadisvara Temple during Maha Shivaratri-WUS03611 (edit).jpg",
+    "alt": "The Brihadisvara Temple in Thanjavur",
+    "by": "Rainer Halama, UnpetitproleX"
+  },
+  {
+    "id": "thanjavur-1",
+    "file": "Thanjavur Maratha Palace-WUS02790.jpg",
+    "name": "Thanjavur Palace",
+    "about": "Palace of the Marathas, with bronze statues",
+    "keep": "top"
+  },
+  {
+    "id": "thanjavur-2",
+    "file": "A different view of Airavatesvara Temple.jpg",
+    "name": "Airavatesvara Temple",
+    "about": "Chola temple shaped like a chariot"
+  },
+  {
+    "id": "thanjavur-3",
+    "file": "Gangaikondacholapuram Temple 4.jpg",
+    "name": "Gangaikonda Cholapuram",
+    "about": "The other great Chola temple, from 1035"
+  },
+  {
+    "id": "tirupati",
+    "file": "Tirumala 090615.jpg",
+    "alt": "The Venkateswara Temple in Tirumala"
+  },
+  {
+    "id": "tirupati-1",
+    "file": "Padmavathi Ammavari Temple.JPG",
+    "name": "Padmavathi Temple",
+    "about": "Temple of the goddess, down in the valley",
+    "keep": "top"
+  },
+  {
+    "id": "tirupati-2",
+    "file": "Sri Kala Hasti.jpg",
+    "name": "Srikalahasti",
+    "about": "Shiva temple by a river, 36 km away"
+  },
+  {
+    "id": "tirupati-3",
+    "file": "Talakona Fall.jpg",
+    "name": "Talakona Falls",
+    "about": "Tall waterfall in a forest, a day trip"
+  },
+  {
+    "id": "hyderabad",
+    "file": "A Landscape shot of the Charminar.jpg",
+    "alt": "The Charminar in Hyderabad"
+  },
+  {
+    "id": "hyderabad-1",
+    "file": "Golconda Fort 005.jpg",
+    "name": "Golconda Fort",
+    "about": "Great fort on a hill, once famous for diamonds"
+  },
+  {
+    "id": "hyderabad-2",
+    "file": "Qutb Shahi Tomb 5.jpg",
+    "name": "Qutb Shahi Tombs",
+    "about": "Domed tombs of the old kings"
+  },
+  {
+    "id": "hyderabad-3",
+    "file": "Hyderabadi Biryani with Raita, Mirchi Ka Salan and Salad.JPG",
+    "name": "Hyderabadi biryani",
+    "about": "Rice and meat cooked slowly in one pot"
+  },
+  {
+    "id": "visakhapatnam",
+    "file": "Panorama of Rushikoda Beach.jpg",
+    "alt": "A wide beach near Visakhapatnam"
+  },
+  {
+    "id": "visakhapatnam-1",
+    "file": "Submarine Museum, Vizag - panoramio.jpg",
+    "name": "Submarine Museum",
+    "about": "A real submarine on the beach that you can walk through"
+  },
+  {
+    "id": "visakhapatnam-2",
+    "file": "Borra caves, Viskhapatnam.jpg",
+    "name": "Borra Caves",
+    "about": "Large limestone caves in the hills"
+  },
+  {
+    "id": "visakhapatnam-3",
+    "file": "Araku-valley.jpg",
+    "name": "Araku Valley",
+    "about": "Coffee, waterfalls and a famous train ride"
+  },
+  {
+    "id": "jaipur",
+    "file": "East facade Hawa Mahal Jaipur from ground level (July 2022) - img 01.jpg",
+    "alt": "The Hawa Mahal in Jaipur"
+  },
+  {
+    "id": "jaipur-1",
+    "file": "20191219 Fort Amber, Amer, Jaipur 0955 9481.jpg",
+    "name": "Amber Fort",
+    "about": "Fort and palace of yellow stone above a lake"
+  },
+  {
+    "id": "jaipur-2",
+    "file": "Chandra Mahal, City Palace, Jaipur, 20191218 0951 9043.jpg",
+    "name": "City Palace",
+    "about": "Home of the royal family, with a museum"
+  },
+  {
+    "id": "jaipur-3",
+    "file": "Calmness of Jal Mahal.jpg",
+    "name": "Jal Mahal",
+    "about": "Palace in the middle of a lake"
+  },
+  {
+    "id": "jodhpur",
+    "file": "Mehrangarh Fort sanhita.jpg",
+    "alt": "Mehrangarh Fort above Jodhpur"
+  },
+  {
+    "id": "jodhpur-1",
+    "file": "Jaswant Thada Dawn.jpg",
+    "name": "Jaswant Thada",
+    "about": "White marble memorial next to the fort"
+  },
+  {
+    "id": "jodhpur-2",
+    "file": "Toorji Ka Jhalra.jpg",
+    "name": "Toorji ka Jhalra",
+    "about": "Stepwell from the 1740s in the old city"
+  },
+  {
+    "id": "jodhpur-3",
+    "file": "Temples at Mandor (4571805346).jpg",
+    "name": "Mandore",
+    "about": "Garden with old royal memorials"
+  },
+  {
+    "id": "pushkar",
+    "file": "Evening lights by the Pushkar Lake, Pushkar.jpg",
+    "alt": "Pushkar Lake with its white bathing steps",
+    "by": "Felipe Skroski"
+  },
+  {
+    "id": "pushkar-1",
+    "file": "Brahma Temple, Pushkar.jpg",
+    "name": "Brahma Temple",
+    "about": "One of the very few temples of Brahma"
+  },
+  {
+    "id": "pushkar-2",
+    "file": "Dargah of Sufi saint Moinuddin Chishti Ajmer India (5).JPG",
+    "name": "Ajmer Sharif",
+    "about": "Shrine of a Sufi saint, 15 km away"
+  },
+  {
+    "id": "pushkar-3",
+    "file": "Pushkar.jpg",
+    "name": "Savitri Hill",
+    "about": "Ropeway to a view over the lake and the desert"
+  },
+  {
+    "id": "bundi",
+    "file": "Bundi-Garh Palace and Naval Sagar temple-20131015.jpg",
+    "alt": "The palace of Bundi above its lake"
+  },
+  {
+    "id": "bundi-1",
+    "file": "Bundi, Bundi Palace (6266639471).jpg",
+    "name": "Garh Palace",
+    "about": "Palace on the hillside with old wall paintings"
+  },
+  {
+    "id": "bundi-2",
+    "file": "Raniji Ki Baori.jpg",
+    "name": "Raniji ki Baori",
+    "about": "Stepwell from 1699 with carved elephants"
+  },
+  {
+    "id": "bundi-3",
+    "file": "Kshaar Bagh.jpg",
+    "name": "Royal memorials",
+    "about": "Domed pavilions of the kings in a garden"
+  },
+  {
+    "id": "mount-abu",
+    "file": "Mount Abu.jpg",
+    "alt": "Mount Abu between green hills"
+  },
+  {
+    "id": "mount-abu-1",
+    "file": "Nakki Lake during daytime.JPG",
+    "name": "Nakki Lake",
+    "about": "Small lake in the middle of the town, with boats"
+  },
+  {
+    "id": "mount-abu-2",
+    "file": "Arbuda Mountains.JPG",
+    "name": "Guru Shikhar",
+    "about": "The highest point of Rajasthan, at 1,722 m"
+  },
+  {
+    "id": "mount-abu-3",
+    "file": "Achalgarh.jpg",
+    "name": "Achalgarh",
+    "about": "Old fort and temples on a hill"
+  },
+  {
+    "id": "ranthambore",
+    "file": "Ranthambore lack.jpg",
+    "alt": "Ruins in a lake below the cliffs of Ranthambore"
+  },
+  {
+    "id": "ranthambore-1",
+    "file": "View of ranthambhore.jpg",
+    "name": "Jeep safari",
+    "about": "Tigers, deer and crocodiles, in the morning or afternoon"
+  },
+  {
+    "id": "ranthambore-2",
+    "file": "Fort of Ranthambore as visible from Ranthambore National Park.jpg",
+    "name": "Ranthambore Fort",
+    "about": "Fort from the tenth century, inside the park"
+  },
+  {
+    "id": "ranthambore-3",
+    "file": "Sawai Madhopur Junction Railway Station.jpg",
+    "name": "Sawai Madhopur",
+    "about": "The station and town at the gate of the park"
+  },
+  {
+    "id": "kutch",
+    "file": "Camel Herders of Kutch.jpg",
+    "alt": "A herder with camels on the salt desert of Kutch"
+  },
+  {
+    "id": "kutch-1",
+    "file": "White Rann Longview.jpg",
+    "name": "Kalo Dungar",
+    "about": "The highest hill of Kutch, with a view over the white salt"
+  },
+  {
+    "id": "kutch-2",
+    "file": "DHOLAVIRA SITE (24).jpg",
+    "name": "Dholavira",
+    "about": "Ruins of a city that is over 4,000 years old"
+  },
+  {
+    "id": "kutch-3",
+    "file": "Vijay Vilas - 2009.JPG",
+    "name": "Vijaya Vilas Palace",
+    "about": "Summer palace by the sea in Mandvi"
+  },
+  {
+    "id": "dwarka",
+    "file": "Dwarakadheesh Temple, 2014.jpg",
+    "alt": "The Dwarkadhish Temple in Dwarka"
+  },
+  {
+    "id": "dwarka-1",
+    "file": "Nageshwar.JPG",
+    "name": "Nageshwar Temple",
+    "about": "One of the twelve great Shiva shrines"
+  },
+  {
+    "id": "dwarka-2",
+    "file": "Rukmini temple.JPG",
+    "name": "Rukmini Temple",
+    "about": "Old temple with fine carvings outside the town"
+  },
+  {
+    "id": "dwarka-3",
+    "file": "Bet Dwarka during Dwaraka DWARASPDB 2015 (13).jpg",
+    "name": "Bet Dwarka",
+    "about": "Island with temples, by boat or over the new bridge"
+  },
+  {
+    "id": "gir",
+    "file": "Lioness Gir 10 Jan 2014 AJT Johnsingh DSCN0010.jpg",
+    "alt": "A lioness in Gir National Park"
+  },
+  {
+    "id": "gir-1",
+    "file": "Somanath mandir (cropped).jpg",
+    "name": "Somnath Temple",
+    "about": "Great Shiva temple by the sea"
+  },
+  {
+    "id": "gir-2",
+    "file": "Tomb of Mahabat Khan.jpg",
+    "name": "Mahabat Maqbara",
+    "about": "Tomb with spiral stairs around its towers"
+  },
+  {
+    "id": "gir-3",
+    "file": "Gate of Uperkot Fort 02.jpg",
+    "name": "Uparkot Fort",
+    "about": "Fort with stepwells and old caves in Junagadh"
+  },
+  {
+    "id": "diu",
+    "file": "Nagoa Beach - panoramio.jpg",
+    "alt": "Nagoa Beach in Diu"
+  },
+  {
+    "id": "diu-1",
+    "file": "Diu fort, India.JPG",
+    "name": "Diu Fort",
+    "about": "Portuguese fort with the sea on three sides"
+  },
+  {
+    "id": "diu-2",
+    "file": "Naida Caves2.jpg",
+    "name": "Naida Caves",
+    "about": "Old quarries where the light falls in from above"
+  },
+  {
+    "id": "diu-3",
+    "file": "Eglise St Paul.jpg",
+    "name": "St Paul's Church",
+    "about": "White Portuguese church from around 1600"
+  },
+  {
+    "id": "mumbai",
+    "file": "Chhatrapati shivaji terminus, esterno 01.jpg",
+    "alt": "The Chhatrapati Shivaji station in Mumbai"
+  },
+  {
+    "id": "mumbai-1",
+    "file": "Gate way of India, Mumbai structure.jpg",
+    "name": "Gateway of India",
+    "about": "Arch by the harbour, where the ferries leave"
+  },
+  {
+    "id": "mumbai-2",
+    "file": "Elephanta Caves Trimurti.jpg",
+    "name": "Elephanta Caves",
+    "about": "Island caves with huge statues of Shiva"
+  },
+  {
+    "id": "mumbai-3",
+    "file": "Marine drive ,mumbai - panoramio.jpg",
+    "name": "Marine Drive",
+    "about": "Walk along the bay, best at sunset"
+  },
+  {
+    "id": "lonavala",
+    "file": "Mountain waterfalls.jpg",
+    "alt": "Waterfalls in the green hills near Lonavala"
+  },
+  {
+    "id": "lonavala-1",
+    "file": "Panoramic view of the bastions of Lohagad Fort 2.jpg",
+    "name": "Lohagad Fort",
+    "about": "Easy climb to a fort in the clouds"
+  },
+  {
+    "id": "lonavala-2",
+    "file": "Karla caves Chaitya.jpg",
+    "name": "Karla Caves",
+    "about": "Buddhist hall cut into the rock 2,000 years ago",
+    "by": "Kevin Standage"
+  },
+  {
+    "id": "lonavala-3",
+    "file": "Rajmachi fort - Pune -Maharashtra -DSC001.jpg",
+    "name": "Rajmachi",
+    "about": "Two forts and a village, a day walk"
+  },
+  {
+    "id": "mahabaleshwar",
+    "file": "MAHABALESWAR LANDSCAPE.jpg",
+    "alt": "The wide valleys around Mahabaleshwar"
+  },
+  {
+    "id": "mahabaleshwar-1",
+    "file": "Pratapgad The Fort of Valour.jpg",
+    "name": "Pratapgad",
+    "about": "Fort of Shivaji on a mountain"
+  },
+  {
+    "id": "mahabaleshwar-2",
+    "file": "Boats On Venna Lake.jpg",
+    "name": "Venna Lake",
+    "about": "Boats, horses and corn stalls"
+  },
+  {
+    "id": "mahabaleshwar-3",
+    "file": "Impatiens Lawii Kaas Plateau (107933135).jpeg",
+    "name": "Kaas Plateau",
+    "about": "Carpet of wild flowers in September"
+  },
+  {
+    "id": "aurangabad",
+    "file": "DSC05800 Ellora Caves Aurangabad, India.jpg",
+    "alt": "The Kailasa Temple in Ellora, cut from one rock"
+  },
+  {
+    "id": "aurangabad-1",
+    "file": "Ajanta (63).jpg",
+    "name": "Ajanta Caves",
+    "about": "30 Buddhist caves with old paintings",
+    "by": "Soman"
+  },
+  {
+    "id": "aurangabad-2",
+    "file": "Bibi ka Maqbara, Aurangabad, Maharashtra 03.jpg",
+    "name": "Bibi ka Maqbara",
+    "about": "A smaller tomb that looks like the Taj Mahal"
+  },
+  {
+    "id": "aurangabad-3",
+    "file": "Daulatabad Fort a view.JPG",
+    "name": "Daulatabad Fort",
+    "about": "Fort on a steep hill, with a dark tunnel"
+  },
+  {
+    "id": "shirdi",
+    "file": "Trimbakeshwar Temple-Nashik-Maharashtra-1.jpg",
+    "alt": "The Trimbakeshwar Temple near Nashik"
+  },
+  {
+    "id": "shirdi-1",
+    "file": "Shiridi 2.jpg",
+    "name": "Sai Baba Temple",
+    "about": "Millions of people come here to pray each year"
+  },
+  {
+    "id": "shirdi-2",
+    "file": "Nasik cave 17.jpg",
+    "name": "Pandavleni Caves",
+    "about": "Buddhist caves on a hill in Nashik"
+  },
+  {
+    "id": "shirdi-3",
+    "file": "Sula Grape Vineyard.jpg",
+    "name": "Vineyards of Nashik",
+    "about": "Wine tasting between the vines"
+  },
+  {
+    "id": "tarkarli",
+    "file": "Tarkarli Beach - Konkan India.JPG",
+    "alt": "Fishing boats on Tarkarli beach"
+  },
+  {
+    "id": "tarkarli-1",
+    "file": "Apparently hidden front gate of the Sindhudurg Fort.jpg",
+    "name": "Sindhudurg Fort",
+    "about": "Sea fort that Shivaji built in 1664"
+  },
+  {
+    "id": "tarkarli-2",
+    "file": "Tarkarli Photo by Sandeep Wairkar.jpg",
+    "name": "Karli River",
+    "about": "Boat rides where the river meets the sea"
+  },
+  {
+    "id": "tarkarli-3",
+    "file": "Malvan Fish delicacy..JPG",
+    "name": "Malvani food",
+    "about": "Fried fish, rice and red curry"
+  },
+  {
+    "id": "khajuraho",
+    "file": "Khajuraho.KandariyaMahadeva.jpg",
+    "alt": "The largest temple of Khajuraho"
+  },
+  {
+    "id": "khajuraho-1",
+    "file": "Khajuraho-Lakshmana temple.JPG",
+    "name": "Lakshmana Temple",
+    "about": "Temple from the tenth century, full of figures"
+  },
+  {
+    "id": "khajuraho-2",
+    "file": "Raneh Falls.jpg",
+    "name": "Raneh Falls",
+    "about": "Canyon of pink and grey rock"
+  },
+  {
+    "id": "khajuraho-3",
+    "file": "Peaceful time away from the wild hustle. 01.jpg",
+    "name": "Panna National Park",
+    "about": "Tigers, and crocodiles in the river"
+  },
+  {
+    "id": "orchha",
+    "file": "Chaturbhuj Temple, Orchha.jpg",
+    "alt": "The Chaturbhuj Temple above the trees of Orchha"
+  },
+  {
+    "id": "orchha-1",
+    "file": "Le Jehangir Mahal (Orchha) (8451914174).jpg",
+    "name": "Jahangir Mahal",
+    "about": "Palace built for one visit of an emperor"
+  },
+  {
+    "id": "orchha-2",
+    "file": "Ram Raja Temple.jpg",
+    "name": "Ram Raja Temple",
+    "about": "Here people honour Ram as their king"
+  },
+  {
+    "id": "orchha-3",
+    "file": "Orchha River.jpg",
+    "name": "Betwa River",
+    "about": "Clear river with big rocks and an old bridge"
+  },
+  {
+    "id": "ujjain",
+    "file": "Mahakaleshwar Temple, Ujjain.jpg",
+    "alt": "The Mahakaleshwar Temple in Ujjain"
+  },
+  {
+    "id": "ujjain-1",
+    "file": "Shri Ram Ghat 01.jpg",
+    "name": "Ram Ghat",
+    "about": "Bathing steps on the Shipra, with evening prayers"
+  },
+  {
+    "id": "ujjain-2",
+    "file": "Omkareswar Jyotirlinga.jpg",
+    "name": "Omkareshwar",
+    "about": "Island temple in the Narmada, 140 km away"
+  },
+  {
+    "id": "ujjain-3",
+    "file": "Kal Bhairav temple Ujjain.jpg",
+    "name": "Kal Bhairav Temple",
+    "about": "Temple where people give the god alcohol"
+  },
+  {
+    "id": "pachmarhi",
+    "file": "Pachmarhi valley Madhya Pradesh INDIA.jpg",
+    "alt": "The forest and red cliffs of Pachmarhi"
+  },
+  {
+    "id": "pachmarhi-1",
+    "file": "Bee Fall @Pachmarhi.jpg",
+    "name": "Bee Falls",
+    "about": "The best known waterfall, with pools at the top"
+  },
+  {
+    "id": "pachmarhi-2",
+    "file": "Dhupgarh, the highest mountain peak of Madhya Pradesh gives a spectacular view of the sunset.jpg",
+    "name": "Dhupgarh",
+    "about": "The highest point of Madhya Pradesh, for the sunset"
+  },
+  {
+    "id": "pachmarhi-3",
+    "file": "Amazing Landscape @Satpura Tiger Reserve.jpg",
+    "name": "Satpura Tiger Reserve",
+    "about": "Safaris by jeep and boat, and on foot"
+  },
+  {
+    "id": "kanha",
+    "file": "Tiger Kanha National Park.jpg",
+    "alt": "A tiger in Kanha"
+  },
+  {
+    "id": "kanha-1",
+    "file": "The Swamp deer (Indian Barahshinga).gif",
+    "name": "Barasingha",
+    "about": "Rare swamp deer that was saved here"
+  },
+  {
+    "id": "kanha-2",
+    "file": "Marble Rocks - Jabalpur.jpg",
+    "name": "Marble Rocks",
+    "about": "Boat ride between white cliffs near Jabalpur"
+  },
+  {
+    "id": "kanha-3",
+    "file": "Dhuandhar Waterfalls in Bhedaghat, India.jpg",
+    "name": "Dhuandhar Falls",
+    "about": "Loud waterfall of the Narmada, like smoke"
   }
 ]

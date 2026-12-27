@@ -1,7 +1,9 @@
+import { hotelPerNight } from '@/engine/budget';
 import type { BudgetQuery } from '@/engine/budget';
+import { formatRupees } from '@/engine/prosCons';
 import type { Area, Company, HotelKind, Interest, Month } from '@/engine/types';
 
-import { countText, listText, readChoice, readNumber, readTrip } from './trip';
+import { countText, DESTINATIONS, listText, readChoice, readNumber, readTrip } from './trip';
 import type { Params } from './trip';
 
 /** What the questions ask for. null means that anything is fine. */
@@ -29,6 +31,7 @@ export interface Suggestion {
 
 export const MAX_SUGGESTIONS = 3;
 export const WISH_MAX_LENGTH = 200;
+export const MAX_DAYS = 30;
 export const BUDGET_RANGE = { min: 500, max: 500_000 };
 
 export const LIKES: readonly { value: Interest; name: string; inSentence: string }[] = [
@@ -82,6 +85,17 @@ export const likesText = (likes: readonly Interest[]) =>
   listText(likes.map((like) => nameInSentence(LIKES, like)));
 export const hotelText = (hotel: HotelKind) => nameInSentence(HOTELS, hotel);
 
+/** "₹700 to ₹1,200" for one person and one night, in most places */
+export function nightText(plan: Pick<Plan, 'area' | 'travellers'>, hotel: HotelKind): string {
+  const prices = DESTINATIONS.filter(
+    ({ entry }) => plan.area === null || (plan.area === 'abroad') === Boolean(entry),
+  )
+    .map((place) => hotelPerNight(place, hotel, plan.travellers))
+    .sort((a, b) => a - b);
+  const at = (part: number) => Math.round(prices[Math.floor(prices.length * part)] / 50) * 50;
+  return `${formatRupees(at(0.25))} to ${formatRupees(at(0.75))}`;
+}
+
 /** "5 days in India, for beaches and good food" */
 export const planText = ({ days, likes, area }: Pick<Plan, 'days' | 'likes' | 'area'>) =>
   [
@@ -115,7 +129,7 @@ export function readPlan(params: Params): Plan {
     from,
     month,
     travellers,
-    days: readNumber(params.days, 1, 30, 5),
+    days: readNumber(params.days, 1, MAX_DAYS, 5),
     budget: readNumber(params.budget, BUDGET_RANGE.min, BUDGET_RANGE.max, 10_000),
     likes: readLikes(params),
     company: orNull(

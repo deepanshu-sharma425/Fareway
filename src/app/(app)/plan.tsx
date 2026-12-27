@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -12,17 +12,25 @@ import { PhotoTiles } from '@/components/PhotoTiles';
 import { Sentence, Words } from '@/components/Sentence';
 import { Steps } from '@/components/Steps';
 import { TextLink } from '@/components/TextLink';
-import { MonthBlank, PeopleBlank } from '@/components/TripBlanks';
+import { PeopleBlank } from '@/components/TripBlanks';
 import { Txt } from '@/components/Txt';
 import { findCity } from '@/data/network';
-import { PLACE_PHOTOS } from '@/data/photos';
+import { PLACE_PHOTOS, SIGHTS } from '@/data/photos';
+import type { Photo } from '@/data/photos';
 import { formatRupees } from '@/engine/prosCons';
+import type { Interest, Month } from '@/engine/types';
+import type { AskSearch } from '@/lib/ask';
+import { countPlaces } from '@/lib/matches';
 import {
   AREAS,
   BUDGET_RANGE,
   BUDGETS,
+  COMPANIES,
   DAYS,
-  KINDS,
+  HOTELS,
+  hotelText,
+  LIKES,
+  nightText,
   planParams,
   planText,
   readPlan,
@@ -30,13 +38,12 @@ import {
 } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
 import { hasServer } from '@/lib/server';
-import type { AskSearch } from '@/lib/ask';
 import { setStart } from '@/lib/start';
-import { readNumber } from '@/lib/trip';
+import { countText, MONTH_NAMES, readNumber, thisMonth } from '@/lib/trip';
 import { ease } from '@/theme';
 
 /** The first page of the app asks the first question: where are you now? */
-const STEPS = 6;
+const STEPS = 9;
 const FIRST = 2;
 
 /**
@@ -47,9 +54,10 @@ export default function PlanQuestions() {
   const params = useLocalSearchParams();
   const navigation = useNavigation();
   const plan = readPlan(params);
+  const step = readNumber(params.step, FIRST, STEPS, FIRST);
+  const [likes, setLikes] = useState(plan.likes);
   // The plan would start in Delhi, and nobody said that.
   if (params.from !== plan.from) return <Redirect href="/" />;
-  const step = readNumber(params.step, FIRST, STEPS, FIRST);
 
   function next(answer: Partial<Plan>) {
     // The second tap of a double tap comes when the next question is already open.
@@ -62,11 +70,15 @@ export default function PlanQuestions() {
 
   const questions = [
     <DaysQuestion key="days" plan={plan} onAnswer={(days) => next({ days })} />,
-    <KindQuestion key="kind" onAnswer={(tag) => next({ tag })} />,
+    <MonthQuestion key="month" onAnswer={(month) => next({ month })} />,
+    <CompanyQuestion key="company" onAnswer={next} />,
+    <LikesQuestion key="likes" selected={likes} onChange={setLikes} />,
     <AreaQuestion key="area" onAnswer={(area) => next({ area })} />,
-    <BudgetQuestion key="budget" area={plan.area} onAnswer={(budget) => next({ budget })} />,
+    <HotelQuestion key="hotel" plan={plan} onAnswer={(hotel) => next({ hotel })} />,
+    <BudgetQuestion key="budget" plan={plan} onAnswer={(budget) => next({ budget })} />,
     <LastQuestion key="last" plan={plan} />,
   ];
+  const question = questions[step - FIRST];
 
   return (
     <SignPage
@@ -78,9 +90,17 @@ export default function PlanQuestions() {
           </Txt>
         </>
       }
+      foot={
+        question.key === 'likes' && (
+          <Button
+            label={likes.length > 0 ? `Next, ${likes.length} chosen` : 'Anything is fine'}
+            onPress={() => next({ likes })}
+          />
+        )
+      }
     >
       <Steps step={step} count={STEPS} />
-      {questions[step - FIRST]}
+      {question}
     </SignPage>
   );
 }
@@ -97,20 +117,6 @@ function useAnswer<T>(onAnswer: (value: T) => void) {
   };
 }
 
-/** A place that shows what each kind looks like. */
-const KIND_PLACES = {
-  mountain: 'manali',
-  beach: 'goa',
-  heritage: 'jaisalmer',
-  spiritual: 'varanasi',
-  weekend: 'nainital',
-  any: 'bali',
-};
-const kinds = KINDS.map(({ value, name }) => ({
-  value,
-  name,
-  photo: PLACE_PHOTOS[KIND_PLACES[value ?? 'any']],
-}));
 const days = DAYS.map((value) => ({ value, name: String(value) }));
 
 function DaysQuestion({ plan, onAnswer }: { plan: Plan; onAnswer: (days: number) => void }) {
@@ -124,7 +130,7 @@ function DaysQuestion({ plan, onAnswer }: { plan: Plan; onAnswer: (days: number)
         entering={FadeInDown.duration(420).delay(320).easing(ease)}
         style={styles.other}
       >
-        {hasServer && <AskBar onUnderstood={(answer) => openAnswer(answer, plan)} />}
+        {hasServer && <AskBar onUnderstood={(answer, text) => openAnswer(answer, text, plan)} />}
         <TextLink href="/compare">I know where I want to go</TextLink>
       </Animated.View>
     </>
@@ -132,7 +138,7 @@ function DaysQuestion({ plan, onAnswer }: { plan: Plan; onAnswer: (days: number)
 }
 
 /** Opens what the AI understood. It only fills in the search, and the engine does the rest. */
-function openAnswer(answer: AskSearch, plan: Plan) {
+function openAnswer(answer: AskSearch, text: string, plan: Plan) {
   const from = answer.from ?? plan.from;
   setStart(from);
   const shared = {
@@ -145,25 +151,96 @@ function openAnswer(answer: AskSearch, plan: Plan) {
     router.push({ pathname: '/routes', params: { ...shared, to, filter: filter ?? 'mix' } });
     return;
   }
-  const { budget, days, tag, area } = answer;
+  const { budget, days: length, likes, company, hotel, area } = answer;
   router.push({
-    pathname: '/explore',
-    params: {
+    pathname: '/picks',
+    params: planParams({
+      ...plan,
       ...shared,
-      ...(budget !== null && { budget }),
-      ...(days !== null && { days }),
-      ...(tag !== null && { tag }),
-      ...(area !== null && { area }),
-    },
+      budget: budget ?? plan.budget,
+      days: length ?? plan.days,
+      hotel: hotel ?? plan.hotel,
+      likes,
+      company,
+      area,
+      // "Tigers" or "not Goa" is in no field, but it counts.
+      wish: text.slice(0, WISH_MAX_LENGTH),
+    }),
   });
 }
 
-function KindQuestion({ onAnswer }: { onAnswer: (tag: Plan['tag']) => void }) {
-  const title = 'What kind of place?';
+function MonthQuestion({ onAnswer }: { onAnswer: (month: Month) => void }) {
+  const title = 'When do you go?';
+  // From this month on, because most people plan the next few months.
+  const first = thisMonth();
+  const months = MONTH_NAMES.map((_, index) => (((first - 1 + index) % 12) + 1) as Month);
+  return (
+    <>
+      <Question title={title} note="The weather decides a lot, so pick the month first." />
+      <Options
+        label={title}
+        options={months.map((value) => ({ value, name: MONTH_NAMES[value - 1] }))}
+        columns={2}
+        large
+        {...useAnswer(onAnswer)}
+      />
+    </>
+  );
+}
+
+function CompanyQuestion({ onAnswer }: { onAnswer: (answer: Partial<Plan>) => void }) {
+  const title = 'Who is going?';
+  const answer = useAnswer((company: Plan['company']) =>
+    onAnswer({
+      company,
+      travellers: COMPANIES.find(({ value }) => value === company)?.people ?? 1,
+    }),
+  );
   return (
     <>
       <Question title={title} />
-      <PhotoTiles label={title} options={kinds} {...useAnswer(onAnswer)} />
+      <Options label={title} options={COMPANIES} large {...answer} />
+    </>
+  );
+}
+
+/** A photo that shows what each of them looks like. */
+const LIKE_PHOTOS: Record<Interest, Photo> = {
+  mountain: PLACE_PHOTOS.manali,
+  beach: PLACE_PHOTOS.goa,
+  snow: PLACE_PHOTOS.gulmarg,
+  nature: PLACE_PHOTOS.corbett,
+  heritage: PLACE_PHOTOS.jaisalmer,
+  spiritual: PLACE_PHOTOS.varanasi,
+  adventure: SIGHTS.bir[0].photo,
+  food: SIGHTS.hyderabad[2].photo,
+  lively: PLACE_PHOTOS.bangkok,
+  quiet: PLACE_PHOTOS.alappuzha,
+  close: PLACE_PHOTOS.nainital,
+};
+const likeOptions = LIKES.map(({ value, name }) => ({ value, name, photo: LIKE_PHOTOS[value] }));
+
+function LikesQuestion(props: {
+  selected: readonly Interest[];
+  onChange: (likes: readonly Interest[]) => void;
+}) {
+  const { selected, onChange } = props;
+  const title = 'What do you like?';
+  return (
+    <>
+      <Question title={title} note="Pick as many as you want." />
+      <PhotoTiles
+        label={title}
+        options={likeOptions}
+        selected={selected}
+        onSelect={(like) =>
+          onChange(
+            selected.includes(like)
+              ? selected.filter((item) => item !== like)
+              : [...selected, like],
+          )
+        }
+      />
     </>
   );
 }
@@ -178,11 +255,29 @@ function AreaQuestion({ onAnswer }: { onAnswer: (area: Plan['area']) => void }) 
   );
 }
 
-function BudgetQuestion(props: { area: Plan['area']; onAnswer: (budget: number) => void }) {
-  const { area, onAnswer } = props;
+function HotelQuestion(props: { plan: Plan; onAnswer: (hotel: Plan['hotel']) => void }) {
+  const { plan, onAnswer } = props;
+  const title = 'What kind of hotel?';
+  return (
+    <>
+      <Question title={title} note="For one person and one night, in most places. Our own estimate." />
+      <Options
+        label={title}
+        options={HOTELS.map(({ value, name }) => ({ value, name, detail: nightText(plan, value) }))}
+        large
+        {...useAnswer(onAnswer)}
+      />
+    </>
+  );
+}
+
+function BudgetQuestion({ plan, onAnswer }: { plan: Plan; onAnswer: (budget: number) => void }) {
   const [text, setText] = useState('');
   const [error, setError] = useState('');
   const title = 'How much can each person spend?';
+  const amounts = BUDGETS[plan.area ?? 'both'];
+  const key = JSON.stringify(planParams(plan));
+  const counts = useMemo(() => countPlaces(readPlan(JSON.parse(key)), amounts), [key, amounts]);
 
   function submit() {
     // The message is below the field, where the keyboard would hide it.
@@ -195,10 +290,17 @@ function BudgetQuestion(props: { area: Plan['area']; onAnswer: (budget: number) 
 
   return (
     <>
-      <Question title={title} note="For the whole trip: travel, hotel, food and visa." />
+      <Question
+        title={title}
+        note={`For the whole trip: travel, ${hotelText(plan.hotel)}, food and visa.`}
+      />
       <Options
         label={title}
-        options={BUDGETS[area ?? 'both'].map((value) => ({ value, name: formatRupees(value) }))}
+        options={amounts.map((value, index) => ({
+          value,
+          name: formatRupees(value),
+          detail: counts[index] > 0 ? countText(counts[index], 'place') : 'too little',
+        }))}
         columns={2}
         large
         {...useAnswer(onAnswer)}
@@ -223,47 +325,33 @@ function BudgetQuestion(props: { area: Plan['area']; onAnswer: (budget: number) 
 }
 
 function LastQuestion({ plan }: { plan: Plan }) {
-  const [last, setLast] = useState({
-    month: plan.month,
-    travellers: plan.travellers,
-  });
+  const [travellers, setTravellers] = useState(plan.travellers);
   const [wish, setWish] = useState('');
-  const change = (part: Partial<typeof last>) => setLast((old) => ({ ...old, ...part }));
 
   return (
     <>
       <Question
-        title="When do you go?"
-        note={`${planText(plan)}, for ${formatRupees(plan.budget)} each.`}
+        title="Anything else?"
+        note={`${planText(plan)}, in ${MONTH_NAMES[plan.month - 1]}, for ${formatRupees(plan.budget)} each.`}
       />
       <Animated.View entering={FadeInDown.duration(420).delay(80).easing(ease)} style={styles.last}>
         <Sentence>
-          <Words>In</Words>
-          <MonthBlank selected={last.month} onSelect={(month) => change({ month })} />
-          <Words>for</Words>
-          <PeopleBlank
-            selected={last.travellers}
-            onSelect={(travellers) => change({ travellers })}
-          />
+          <Words>For</Words>
+          <PeopleBlank selected={travellers} onSelect={setTravellers} />
         </Sentence>
-        {hasServer && (
-          <Field
-            label="Anything else? You can skip this"
-            value={wish}
-            onChangeText={setWish}
-            placeholder="Snow, quiet, good for children"
-            maxLength={WISH_MAX_LENGTH}
-          />
-        )}
+        <Field
+          label="Tell us more, or skip this"
+          value={wish}
+          onChangeText={setWish}
+          placeholder="Tigers, no flights, not Goa"
+          maxLength={WISH_MAX_LENGTH}
+        />
         <Button
           label="Find my trip"
           onPress={() =>
             router.navigate({
               pathname: '/picks',
-              params: {
-                ...planParams({ ...plan, ...last }),
-                ...(wish.trim() && { wish: wish.trim() }),
-              },
+              params: planParams({ ...plan, travellers, wish: wish.trim() }),
             })
           }
         />

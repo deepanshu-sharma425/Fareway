@@ -37,9 +37,10 @@ const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
 async function get(url: string): Promise<Response> {
   for (let tries = 0; tries < 6; tries += 1) {
-    const response = await fetch(url, { headers: HEADERS });
-    if (response.ok) return response;
-    if (response.status !== 429 && response.status < 500) break;
+    // No answer at all, like a lost connection, is worth another try too.
+    const response = await fetch(url, { headers: HEADERS }).catch(() => null);
+    if (response?.ok) return response;
+    if (response && response.status !== 429 && response.status < 500) break;
     await wait(3000 * (tries + 1));
   }
   throw new Error(`No answer from ${url}`);
@@ -93,7 +94,7 @@ async function save(image: Buffer, name: string, width: number, height: number, 
   await sharp(image)
     .rotate()
     .resize(width, height, { fit: 'cover', position: keep })
-    .webp({ quality: 58, effort: 6 })
+    .webp({ quality: 50, effort: 6 })
     .toFile(join(FOLDER, `${name}.webp`));
 }
 
@@ -134,10 +135,10 @@ async function main() {
       const { id, file, keep } = item;
       const image = await download(file, infos.get(file)!.thumburl);
       if (isSight(item)) {
-        await save(image, id, 600, 450, keep);
+        await save(image, id, 520, 390, keep);
       } else {
-        await save(image, id, 720, 480, keep);
-        await save(image, `${id}-large`, 1440, 810, keep);
+        await save(image, id, 640, 427, keep);
+        await save(image, `${id}-large`, 1280, 720, keep);
         made.add(`${id}-large.webp`);
       }
       made.add(`${id}.webp`);
