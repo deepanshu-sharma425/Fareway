@@ -31,5 +31,7 @@ export type AskResult = AskSearch | AskProblem;
 /** The AI never writes to people itself, because it once offered a place that we do not have. */
 export function problemText(problem: AskProblem): string {
   if (problem.kind === 'unclear') return 'Say where you want to go, or how much you can spend.';
-  return `We do not have trips ${problem.end} ${problem.place} yet. Pick another place above.`;
+  return problem.end === 'from'
+    ? `We could not find ${problem.place}. Name the nearest city instead.`
+    : `We do not have trips to ${problem.place} yet. Try another place.`;
 }

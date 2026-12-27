@@ -37,7 +37,7 @@ const SRINAGAR_LEH_ROAD: Season = {
   highestPointM: 4108,
 };
 
-const JAMMU_SRINAGAR_ROAD: Season = {
+export const JAMMU_SRINAGAR_ROAD: Season = {
   openMonths: ALL_YEAR,
   riskyMonths: [12, 1, 2],
   closedReason: 'Snow and landslides often block the Jammu-Srinagar highway in winter',

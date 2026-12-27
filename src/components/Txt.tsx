@@ -1,42 +1,50 @@
 import { Platform, Text } from 'react-native';
 import type { TextProps, TextStyle } from 'react-native';
 
-import { color } from '@/theme';
+import type { Look } from '@/theme';
+
+import { useLook } from './Look';
 
 const SIZES = {
-  display: { fontSize: 34, lineHeight: 42, letterSpacing: -1 },
-  title: { fontSize: 24, lineHeight: 30, letterSpacing: -0.5 },
-  body: { fontSize: 16, lineHeight: 24 },
-  small: { fontSize: 14, lineHeight: 20 },
+  /** The one question on a page. */
+  hero: { fontSize: 44, lineHeight: 48, letterSpacing: -1.2 },
+  display: { fontSize: 32, lineHeight: 39, letterSpacing: -0.7 },
+  title: { fontSize: 23, lineHeight: 30, letterSpacing: -0.3 },
+  body: { fontSize: 17, lineHeight: 25 },
+  small: { fontSize: 15, lineHeight: 21 },
 } satisfies Record<string, TextStyle>;
 
-type Weight = 'regular' | 'medium' | 'semibold';
+type Weight = 'regular' | 'semibold' | 'bold';
 
 const WEIGHTS: Record<Weight, TextStyle> =
   Platform.OS === 'android'
     ? {
         regular: { fontFamily: 'Inter_400Regular' },
-        medium: { fontFamily: 'Inter_500Medium' },
         semibold: { fontFamily: 'Inter_600SemiBold' },
+        bold: { fontFamily: 'Inter_700Bold' },
       }
     : {
         regular: { fontWeight: '400' },
-        medium: { fontWeight: '500' },
         semibold: { fontWeight: '600' },
+        bold: { fontWeight: '700' },
       };
 
 export interface TextLook {
   size?: keyof typeof SIZES;
   weight?: Weight;
-  tone?: 'ink' | 'soft' | 'green' | 'red' | 'paper';
+  tone?: 'ink' | 'soft' | 'accent' | 'red' | 'onButton';
 }
 
-export const textStyle = ({ size = 'body', weight = 'regular', tone = 'ink' }: TextLook) => ({
+export const textStyle = (
+  look: Look,
+  { size = 'body', weight = 'regular', tone = 'ink' }: TextLook = {},
+) => ({
   ...SIZES[size],
   ...WEIGHTS[weight],
-  color: color[tone],
+  color: look[tone],
 });
 
 export function Txt({ size, weight, tone, style, ...props }: TextProps & TextLook) {
-  return <Text style={[textStyle({ size, weight, tone }), style]} {...props} />;
+  const look = useLook();
+  return <Text style={[textStyle(look, { size, weight, tone }), style]} {...props} />;
 }

@@ -9,15 +9,25 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { color, ease } from '@/theme';
+import { ease } from '@/theme';
+
+import { useLook } from './Look';
 
 const DOT = 8;
 
+interface Props {
+  active: boolean;
+  busy?: boolean;
+  /** One colour for all of it, for a line on a button. */
+  tint?: string;
+}
+
 /**
- * The line under inputs and buttons. It fills with green when active. While something loads,
- * a yellow dot travels along it, so the app needs no spinner.
+ * The line under inputs and buttons. It fills with colour when active. While something loads, a dot
+ * travels along it, so the app needs no spinner.
  */
-export function TravelLine({ active, busy = false }: { active: boolean; busy?: boolean }) {
+export function TravelLine({ active, busy = false, tint }: Props) {
+  const look = useLook();
   const [width, setWidth] = useState(0);
   const fill = useSharedValue(0);
   const trip = useSharedValue(0);
@@ -41,22 +51,26 @@ export function TravelLine({ active, busy = false }: { active: boolean; busy?: b
   }));
 
   return (
-    <View style={styles.line} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-      <Animated.View style={[styles.fill, fillStyle]} />
-      {busy && <Animated.View style={[styles.dot, dotStyle]} />}
+    <View
+      style={[styles.line, { backgroundColor: look.line }]}
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+    >
+      <Animated.View style={[styles.fill, { backgroundColor: tint ?? look.accent }, fillStyle]} />
+      {busy && (
+        <Animated.View style={[styles.dot, { backgroundColor: tint ?? look.dot }, dotStyle]} />
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  line: { height: 1, backgroundColor: color.line },
+  line: { height: 1 },
   fill: {
     position: 'absolute',
     left: 0,
     right: 0,
     top: -0.5,
     height: 2,
-    backgroundColor: color.green,
     transformOrigin: 'left',
   },
   dot: {
@@ -65,6 +79,5 @@ const styles = StyleSheet.create({
     width: DOT,
     height: DOT,
     borderRadius: DOT / 2,
-    backgroundColor: color.yellow,
   },
 });

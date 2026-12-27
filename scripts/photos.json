@@ -1,0 +1,560 @@
+[
+  {
+    "id": "manali",
+    "file": "Manali City.jpg",
+    "alt": "Manali below snowy mountains"
+  },
+  {
+    "id": "manali-1",
+    "file": "Hidimba Devi Temple - North-east View - Manali 2014-05-11 2648-2649.TIF",
+    "name": "Hidimba Devi Temple",
+    "about": "Wooden temple from 1553 in a cedar forest"
+  },
+  {
+    "id": "manali-2",
+    "file": "Solang Valley ,Manali, Himachal Pardes, India.JPG",
+    "name": "Solang Valley",
+    "about": "Snow in winter, paragliding in summer"
+  },
+  {
+    "id": "manali-3",
+    "file": "NaggarCastleRainyDay.jpg",
+    "name": "Naggar Castle",
+    "about": "Old castle of stone and wood"
+  },
+  {
+    "id": "leh",
+    "file": "Tsemo Gompa - 2.jpg",
+    "alt": "Namgyal Tsemo monastery on the rocks above Leh"
+  },
+  {
+    "id": "leh-1",
+    "file": "Leh Palace 2011.jpg",
+    "name": "Leh Palace",
+    "about": "Royal palace from around 1600, high above the town"
+  },
+  {
+    "id": "leh-2",
+    "file": "Leh, Shanti Stupa, Ladakh, India.jpg",
+    "name": "Shanti Stupa",
+    "about": "White stupa on a hilltop, with a view of Leh"
+  },
+  {
+    "id": "leh-3",
+    "file": "Thikse Monastery .jpg",
+    "name": "Thiksey Monastery",
+    "about": "Large monastery on a hill near Leh"
+  },
+  {
+    "id": "shimla",
+    "file": "View of Jhakoo Hanuman from the Ridge.JPG",
+    "alt": "Shimla with its yellow church"
+  },
+  {
+    "id": "shimla-1",
+    "file": "Christ Church, Shimla.jpg",
+    "name": "Christ Church",
+    "about": "The second oldest church in North India"
+  },
+  {
+    "id": "shimla-2",
+    "file": "Jakhoo temple.jpg",
+    "name": "Jakhu Temple",
+    "about": "Hanuman temple on the highest hill of Shimla"
+  },
+  {
+    "id": "shimla-3",
+    "file": "KSR Steam special at Taradevi 05-02-13 56.jpeg",
+    "name": "Kalka Shimla Railway",
+    "about": "Narrow train line through the hills, a World Heritage Site",
+    "by": "AHEMSLTD"
+  },
+  {
+    "id": "srinagar",
+    "file": "Dal Lake Hazratbal Srinagar.jpg",
+    "alt": "Boats on Dal Lake below snowy mountains"
+  },
+  {
+    "id": "srinagar-1",
+    "file": "Dal Lake, Srinagar, Jammu and Kashmir.jpg",
+    "name": "Dal Lake",
+    "about": "Rides in a shikara, and houseboats to sleep in"
+  },
+  {
+    "id": "srinagar-2",
+    "file": "Shalimar Bagh 1.jpg",
+    "name": "Shalimar Bagh",
+    "about": "Garden of a Mughal emperor, next to the lake"
+  },
+  {
+    "id": "srinagar-3",
+    "file": "HAZRATBAL SHRINE 01.JPG",
+    "name": "Hazratbal Shrine",
+    "about": "White marble shrine on the shore of Dal Lake"
+  },
+  {
+    "id": "dharamshala",
+    "file": "Dharamshala Cricket Stadium Landscape.jpg",
+    "alt": "The cricket stadium of Dharamshala below the Dhauladhar mountains"
+  },
+  {
+    "id": "dharamshala-1",
+    "file": "Dharamsala View.JPG",
+    "name": "McLeod Ganj",
+    "about": "Home of the Dalai Lama and many Tibetans",
+    "by": "Jpatokal"
+  },
+  {
+    "id": "dharamshala-2",
+    "file": "Triund (22356802630).jpg",
+    "name": "Triund",
+    "about": "Mountain meadow, a day walk from McLeod Ganj"
+  },
+  {
+    "id": "dharamshala-3",
+    "file": "Kangra Fort ,Himachal Pradesh 06.jpg",
+    "name": "Kangra Fort",
+    "about": "Old hill fort in the valley below"
+  },
+  {
+    "id": "rishikesh",
+    "file": "The Ganges at Rishikesh - 1.jpg",
+    "alt": "The Ganga between the hills of Rishikesh"
+  },
+  {
+    "id": "rishikesh-1",
+    "file": "Ramjhula - bridge over the Ganga.jpg",
+    "name": "Ram Jhula",
+    "about": "Long footbridge over the Ganga"
+  },
+  {
+    "id": "rishikesh-2",
+    "file": "Evening praying time at Parmarth Niketan ghat, by the Ganges, Rishikesh.jpg",
+    "name": "Parmarth Niketan",
+    "about": "Ashram with evening prayers by the river"
+  },
+  {
+    "id": "rishikesh-3",
+    "file": "Trayambakeshwar Temple VK.jpg",
+    "name": "Trayambakeshwar Temple",
+    "about": "Tall temple with many floors by the river"
+  },
+  {
+    "id": "mussoorie",
+    "file": "Woodstock campus shot.jpg",
+    "alt": "Red roofs in the green hills of Mussoorie"
+  },
+  {
+    "id": "mussoorie-1",
+    "file": "Kempty Waterfalls.jpg",
+    "name": "Kempty Falls",
+    "about": "Waterfall 13 km from town"
+  },
+  {
+    "id": "mussoorie-2",
+    "file": "Bandarpunch from Landour (5283927315).jpg",
+    "name": "Landour",
+    "about": "Quiet old town above Mussoorie, with snow views"
+  },
+  {
+    "id": "mussoorie-3",
+    "file": "Dhanaulti 2.jpg",
+    "name": "Dhanaulti",
+    "about": "Small hill village among tall cedars"
+  },
+  {
+    "id": "nainital",
+    "file": "Nainital Lake 02.jpg",
+    "alt": "Boats on Naini Lake"
+  },
+  {
+    "id": "nainital-1",
+    "file": "The Boat and The Lake.jpg",
+    "name": "Naini Lake",
+    "about": "Boat rides in the middle of the town"
+  },
+  {
+    "id": "nainital-2",
+    "file": "Early morning Glimpse of Kainchi Dham Nainital 2023.jpg",
+    "name": "Kainchi Dham",
+    "about": "Ashram of Neem Karoli Baba in a green valley"
+  },
+  {
+    "id": "nainital-3",
+    "file": "Lake Bhimtal.jpg",
+    "name": "Bhimtal Lake",
+    "about": "A larger and quieter lake close by"
+  },
+  {
+    "id": "jaisalmer",
+    "file": "Jaisalmer Fort, India.jpg",
+    "alt": "The yellow walls of Jaisalmer Fort"
+  },
+  {
+    "id": "jaisalmer-1",
+    "file": "Jaisalmer forteresse.jpg",
+    "name": "Jaisalmer Fort",
+    "about": "People still live inside this sandstone fort"
+  },
+  {
+    "id": "jaisalmer-2",
+    "file": "Main entrance of Gadisar Lake.jpg",
+    "name": "Gadisar Lake",
+    "about": "Old lake with a stone gate and small shrines"
+  },
+  {
+    "id": "jaisalmer-3",
+    "file": "Desert National Park (50861830528).jpg",
+    "name": "Desert National Park",
+    "about": "Dry plains and dunes with rare birds"
+  },
+  {
+    "id": "udaipur",
+    "file": "20191207 City Palace, Udaipur 1701 7325.jpg",
+    "alt": "The City Palace of Udaipur from Lake Pichola"
+  },
+  {
+    "id": "udaipur-1",
+    "file": "Udaipur City Palace.jpg",
+    "name": "City Palace",
+    "about": "Palace built over nearly 400 years"
+  },
+  {
+    "id": "udaipur-2",
+    "file": "Udaipur Lake India.JPG",
+    "name": "Lake Pichola",
+    "about": "Boat rides past the Lake Palace"
+  },
+  {
+    "id": "udaipur-3",
+    "file": "Monsoon Palace.jpg",
+    "name": "Monsoon Palace",
+    "about": "Hilltop palace with a wide view"
+  },
+  {
+    "id": "amritsar",
+    "file": "The Golden Temple of Amrithsar 7.jpg",
+    "alt": "The Golden Temple in Amritsar"
+  },
+  {
+    "id": "amritsar-1",
+    "file": "Golden Temple, Amritsar 03.jpg",
+    "name": "Golden Temple",
+    "about": "The holiest place of the Sikhs, with free meals for all"
+  },
+  {
+    "id": "amritsar-2",
+    "file": "Jallianwala Bagh, Amritsar 01.jpg",
+    "name": "Jallianwala Bagh",
+    "about": "Garden and memorial of the shooting in 1919",
+    "keep": "right"
+  },
+  {
+    "id": "amritsar-3",
+    "file": "Amritsar 9125.jpg",
+    "name": "Partition Museum",
+    "about": "Stories of 1947, in the old Town Hall"
+  },
+  {
+    "id": "varanasi",
+    "file": "Varanasi Munshi Ghat3.jpg",
+    "alt": "Boats below the ghats of Varanasi"
+  },
+  {
+    "id": "varanasi-1",
+    "file": "Dasaswamedh ghat-varanasi india-andres larin.jpg",
+    "name": "Dashashwamedh Ghat",
+    "about": "The main steps to the river, with prayers every evening"
+  },
+  {
+    "id": "varanasi-2",
+    "file": "Kashi Vishwanath.jpg",
+    "name": "Kashi Vishwanath Temple",
+    "about": "Famous Shiva temple with golden towers"
+  },
+  {
+    "id": "varanasi-3",
+    "file": "Ancient Buddhist monasteries near Dhamekh Stupa Monument Site, Sarnath.jpg",
+    "name": "Sarnath",
+    "about": "Where the Buddha taught for the first time"
+  },
+  {
+    "id": "goa",
+    "file": "Aguada Fort Top View, North Goa.jpg",
+    "alt": "Sinquerim beach and Fort Aguada from above"
+  },
+  {
+    "id": "goa-1",
+    "file": "Palolem Beach, South Goa.jpg",
+    "name": "Palolem Beach",
+    "about": "Calm, curved beach in the south"
+  },
+  {
+    "id": "goa-2",
+    "file": "Front Elevation of Basilica of Bom Jesus.jpg",
+    "name": "Basilica of Bom Jesus",
+    "about": "Old church with the tomb of Francis Xavier"
+  },
+  {
+    "id": "goa-3",
+    "file": "Fort aguada.jpg",
+    "name": "Fort Aguada",
+    "about": "Portuguese fort from 1612 by the sea"
+  },
+  {
+    "id": "puri",
+    "file": "At Puri beach 05.jpg",
+    "alt": "Fishing boats on the beach of Puri"
+  },
+  {
+    "id": "puri-1",
+    "file": "Shri Jagannath temple.jpg",
+    "name": "Jagannath Temple",
+    "about": "Home of the Rath Yatra. Only Hindus can go in"
+  },
+  {
+    "id": "puri-2",
+    "file": "Konarka Temple.jpg",
+    "name": "Konark Sun Temple",
+    "about": "Temple from the 13th century, 35 km away"
+  },
+  {
+    "id": "puri-3",
+    "file": "Birds eyeview of Chilika Lake.jpg",
+    "name": "Chilika Lake",
+    "about": "Large lagoon with birds and dolphins"
+  },
+  {
+    "id": "varkala",
+    "file": "Varkala beach from above.jpg",
+    "alt": "Varkala beach from the cliff"
+  },
+  {
+    "id": "varkala-1",
+    "file": "Varkala South Cliff - panoramio.jpg",
+    "name": "Varkala Cliff",
+    "about": "Red cliff with cafes right above the beach"
+  },
+  {
+    "id": "varkala-2",
+    "file": "Janardhana swamy temple.jpg",
+    "name": "Janardanaswamy Temple",
+    "about": "Old Vishnu temple close to the beach"
+  },
+  {
+    "id": "varkala-3",
+    "file": "Anchutheng fort.jpg",
+    "name": "Anchuthengu Fort",
+    "about": "Fort of the East India Company by the sea"
+  },
+  {
+    "id": "port-blair",
+    "file": "Havelock Island, Mangrove tree on the beach, Andaman Islands.jpg",
+    "alt": "A tree in the water at Havelock Island"
+  },
+  {
+    "id": "port-blair-1",
+    "file": "Front View of Cellular Jail, Port Blair.JPG",
+    "name": "Cellular Jail",
+    "about": "Prison of the freedom fighters, now a memorial"
+  },
+  {
+    "id": "port-blair-2",
+    "file": "Ross Island (Netaji Subhas Bose Island).jpg",
+    "name": "Ross Island",
+    "about": "Ruins and palms, a short boat ride away"
+  },
+  {
+    "id": "port-blair-3",
+    "file": "Radhanagar LateAfternoon.JPG",
+    "name": "Radhanagar Beach",
+    "about": "Long beach on Havelock Island, by ferry"
+  },
+  {
+    "id": "kathmandu",
+    "file": "Swayambhunath 2018.jpg",
+    "alt": "The white stupa of Swayambhunath"
+  },
+  {
+    "id": "kathmandu-1",
+    "file": "Boudhanath Stupa – A Sacred Buddhist Monument of Kathmandu, Nepal.jpg",
+    "name": "Boudhanath",
+    "about": "One of the largest stupas in the world"
+  },
+  {
+    "id": "kathmandu-2",
+    "file": "Pashupatinath Temple-2020.jpg",
+    "name": "Pashupatinath Temple",
+    "about": "Shiva temple on the Bagmati river"
+  },
+  {
+    "id": "kathmandu-3",
+    "file": "Durbar Square, Kathmandu.jpg",
+    "name": "Durbar Square",
+    "about": "Old palace square with wooden temples"
+  },
+  {
+    "id": "almaty",
+    "file": "Big Almaty Lake in the Trans-Ili Alatau Mountains, Kazakhstan.jpg",
+    "alt": "Big Almaty Lake below snowy mountains"
+  },
+  {
+    "id": "almaty-1",
+    "file": "03 Гондольная дорога на гору Кок Тюбе.jpg",
+    "name": "Kok Tobe",
+    "about": "Hill with a cable car and a view of the city"
+  },
+  {
+    "id": "almaty-2",
+    "file": "Медеу, Алматы, 2023 жылғы қаңтар (1).jpg",
+    "name": "Medeu",
+    "about": "Ice rink high in the mountains"
+  },
+  {
+    "id": "almaty-3",
+    "file": "Алматы, Вознесенский собор (1).jpg",
+    "name": "Ascension Cathedral",
+    "about": "Colourful cathedral made of wood"
+  },
+  {
+    "id": "phuket",
+    "file": "Surin Beach.JPG",
+    "alt": "Surin Beach in Phuket"
+  },
+  {
+    "id": "phuket-1",
+    "file": "Soi Rommanee, Phuket Town.jpg",
+    "name": "Phuket Old Town",
+    "about": "Colourful old houses and cafes"
+  },
+  {
+    "id": "phuket-2",
+    "file": "Wat chalong pagoda.jpg",
+    "name": "Wat Chalong",
+    "about": "The most important temple of Phuket"
+  },
+  {
+    "id": "phuket-3",
+    "file": "Maya Bay, Thailand by Mike Clegg Photography.jpg",
+    "name": "Ko Phi Phi Le",
+    "about": "Island with Maya Bay, by boat",
+    "by": "Mike Clegg"
+  },
+  {
+    "id": "bangkok",
+    "file": "The sculptures of two mythical giant demons, Thotsakan and Sahatsadecha, guarding the eastern gate of the main chapel of Wat Arun, Bangkok.jpg",
+    "alt": "Wat Arun in Bangkok in the evening"
+  },
+  {
+    "id": "bangkok-1",
+    "file": "0005574 - Wat Phra Kaew 006.jpg",
+    "name": "Grand Palace",
+    "about": "Old palace of the kings, with the Emerald Buddha"
+  },
+  {
+    "id": "bangkok-2",
+    "file": "พระพุทธไสยาสวัดพระเชตุพน.jpg",
+    "name": "Wat Pho",
+    "about": "Temple with a very long lying Buddha"
+  },
+  {
+    "id": "bangkok-3",
+    "file": "Bangkok - Jatujak Market 02.JPG",
+    "name": "Chatuchak Market",
+    "about": "Huge market on Saturday and Sunday"
+  },
+  {
+    "id": "bali",
+    "file": "Brantan Bali Pura-Ulun-Danu-Bratan-01.jpg",
+    "alt": "Ulun Danu temple on a lake in Bali"
+  },
+  {
+    "id": "bali-1",
+    "file": "TanahLot 2014.JPG",
+    "name": "Tanah Lot",
+    "about": "Temple on a rock in the waves"
+  },
+  {
+    "id": "bali-2",
+    "file": "Pura Luhur Uluwatu 2017-08-17 (34).jpg",
+    "name": "Uluwatu Temple",
+    "about": "Temple on a cliff above the sea"
+  },
+  {
+    "id": "bali-3",
+    "file": "Monkey Forest.jpg",
+    "name": "Ubud Monkey Forest",
+    "about": "Old forest with over 1,000 monkeys"
+  },
+  {
+    "id": "colombo",
+    "file": "Evening Shot.jpg",
+    "alt": "Seema Malaka temple and the towers of Colombo"
+  },
+  {
+    "id": "colombo-1",
+    "file": "Colombo - Galle Face.jpg",
+    "name": "Galle Face Green",
+    "about": "Park by the sea in the middle of the city"
+  },
+  {
+    "id": "colombo-2",
+    "file": "Independence Commemoration Hall.jpg",
+    "name": "Independence Memorial Hall",
+    "about": "Open stone hall in a quiet park"
+  },
+  {
+    "id": "colombo-3",
+    "file": "Seema Malaka temple.JPG",
+    "name": "Seema Malaka",
+    "about": "Quiet temple on the water"
+  },
+  {
+    "id": "hanoi",
+    "file": "Hoan Kiem Lake1.jpg",
+    "alt": "Turtle Tower in Hoan Kiem Lake at night"
+  },
+  {
+    "id": "hanoi-1",
+    "file": "Thap Rua.jpg",
+    "name": "Hoan Kiem Lake",
+    "about": "The old heart of the city",
+    "by": "Cyril Doussin"
+  },
+  {
+    "id": "hanoi-2",
+    "file": "Hanoi Temple of Literature (cropped).jpg",
+    "name": "Temple of Literature",
+    "about": "Quiet courtyards for Confucius and his students",
+    "by": "Chuoibk"
+  },
+  {
+    "id": "hanoi-3",
+    "file": "Ha Long Bay in 2019.jpg",
+    "name": "Ha Long Bay",
+    "about": "Boat trips between green islands, outside Hanoi"
+  },
+  {
+    "id": "dubai",
+    "file": "The view of Dubai Creek.jpg",
+    "alt": "Wooden boats on Dubai Creek"
+  },
+  {
+    "id": "dubai-1",
+    "file": "Burj Khalifa (worlds tallest building) and the Dubai skyline (25781049892).jpg",
+    "name": "Burj Khalifa",
+    "about": "The tallest building in the world"
+  },
+  {
+    "id": "dubai-2",
+    "file": "Bastakia (4128585095).jpg",
+    "name": "Al Fahidi",
+    "about": "Old quarter with narrow lanes and wind towers"
+  },
+  {
+    "id": "dubai-3",
+    "file": "Artificial Archipelagos, Dubai, United Arab Emirates ISS022-E-024940 lrg (cropped).jpg",
+    "name": "Palm Jumeirah",
+    "about": "Island in the shape of a palm tree"
+  }
+]

@@ -1,7 +1,8 @@
 import Svg, { Path } from 'react-native-svg';
 
 import type { PlaceTag } from '@/engine/types';
-import { color } from '@/theme';
+
+import { useLook } from './Look';
 
 const SHAPES: Record<PlaceTag | 'any', string> = {
   mountain: 'M2 24 11 8l5 8.5L19 12l7 12ZM8.3 13l2.7 2 2.6-2',
@@ -16,12 +17,13 @@ const SHAPES: Record<PlaceTag | 'any', string> = {
 
 /** A small line drawing for each kind of place. */
 export function KindIcon({ kind }: { kind: PlaceTag | null }) {
+  const { accent } = useLook();
   return (
-    <Svg width={28} height={28} viewBox="0 0 28 28" fill="none" aria-hidden>
+    <Svg width={30} height={30} viewBox="0 0 28 28" fill="none" aria-hidden>
       <Path
         d={SHAPES[kind ?? 'any']}
-        stroke={color.green}
-        strokeWidth={1.75}
+        stroke={accent}
+        strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />

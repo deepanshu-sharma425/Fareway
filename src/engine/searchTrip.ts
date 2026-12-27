@@ -1,5 +1,5 @@
 import { CONFIG } from './config';
-import { buildGraph, dropDetours, listRoutes, statusInMonth } from './listRoutes';
+import { buildGraph, listSensibleRoutes, statusInMonth } from './listRoutes';
 import { getCons, getPros } from './prosCons';
 import type { Winners } from './prosCons';
 import { dropClearlyWorse, dropLookalikes, rankRoutes } from './rank';
@@ -27,8 +27,8 @@ export function findPlace(network: Network, id: string): Place {
 function findRoutes(network: Network, query: TripQuery): Candidate[] {
   const start = findPlace(network, query.from);
   const end = findPlace(network, query.to);
-  const routes = listRoutes(buildGraph(network.places, network.connections), start.id, end.id);
-  return dropDetours(routes, start, end).map((legs) => ({
+  const graph = buildGraph(network.places, network.connections);
+  return listSensibleRoutes(graph, start, end, network.maxLegs).map((legs) => ({
     legs,
     totals: getTotals(legs, query.travellers),
   }));

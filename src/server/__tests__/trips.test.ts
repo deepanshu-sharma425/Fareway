@@ -1,5 +1,5 @@
 /** @jest-environment node */
-import { network } from '@/data/network';
+import { getNetwork, network } from '@/data/network';
 import { searchTrip } from '@/engine/searchTrip';
 import { legsOf, routeId } from '@/lib/trip';
 
@@ -56,11 +56,13 @@ describe('saved trips', () => {
 
 describe('readTripBody', () => {
   it('accepts a real trip and drops extra fields', () => {
-    expect(readTripBody(network, { ...TRIP, user_id: 'x' })).toEqual(TRIP);
+    expect(readTripBody({ ...TRIP, user_id: 'x' })).toEqual(TRIP);
   });
 
   it.each([
-    ['an unknown place', { from: 'pune' }],
+    ['an unknown place', { from: 'atlantis' }],
+    ['a route that starts in another city', { from: 'pune' }],
+    ['a route that ends in another place', { to: 'manali' }],
     ['the same place twice', { to: 'delhi' }],
     ['month 13', { month: 13 }],
     ['half a person', { travellers: 1.5 }],
@@ -68,8 +70,18 @@ describe('readTripBody', () => {
     ['no route', { route: '' }],
     ['a route that is not a text', { route: 7 }],
   ])('refuses %s', (_, part) => {
-    expect(readTripBody(network, { ...TRIP, ...part })).toBeNull();
+    expect(readTripBody({ ...TRIP, ...part })).toBeNull();
   });
+});
+
+it('accepts a trip from a city without checked fares', () => {
+  const trip = { from: 'pune', to: 'goa', month: 12 as const, travellers: 1 };
+  const { legs } = searchTrip(getNetwork('pune'), trip).top.price[0];
+  expect(readTripBody({ ...trip, route: routeId(legs) })).toEqual({
+    ...trip,
+    route: routeId(legs),
+  });
+  expect(legsOf(routeId(legs), 'pune')).toEqual(legs);
 });
 
 describe('legsOf', () => {

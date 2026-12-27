@@ -18,6 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.USE_BIOMETRIC",
@@ -42,6 +43,15 @@
       "expo-status-bar",
       "expo-secure-store",
       "expo-font",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Fareway uses it once, when you tap Use my location, to find the city nearest to you.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "motionUsagePermission": false
+        }
+      ],
       "expo-web-browser",
       "expo-system-ui",
       [
@@ -51,7 +61,8 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 160
         }
-      ]
+      ],
+      "expo-image"
     ],
     "scheme": "fareway",
     "experiments": {

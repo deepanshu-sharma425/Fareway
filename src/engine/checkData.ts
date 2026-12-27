@@ -50,7 +50,7 @@ function findDuplicates(items: readonly string[]): string[] {
 }
 
 export function checkData(network: Network, today: Date): DataReport {
-  const { places, connections } = network;
+  const { places, connections, maxLegs } = network;
   const placeById = new Map(places.map((place) => [place.id, place]));
   const reports = connections.map((connection) => checkConnection(connection, today));
   const errors = reports.flatMap((report) => report.errors);
@@ -87,7 +87,7 @@ export function checkData(network: Network, today: Date): DataReport {
   const graph = buildGraph(places, connections);
   for (const start of places.filter((place) => place.roles.includes('start'))) {
     for (const end of places.filter((place) => place.roles.includes('destination'))) {
-      if (start.id !== end.id && listRoutes(graph, start.id, end.id).length === 0) {
+      if (start.id !== end.id && listRoutes(graph, start.id, end.id, { maxLegs }).length === 0) {
         errors.push(`${end.id}: can never be reached from ${start.id}`);
       }
     }

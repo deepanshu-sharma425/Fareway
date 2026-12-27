@@ -11,7 +11,7 @@ export default function AuthLayout() {
       screenOptions={{
         headerShown: false,
         animation: 'fade',
-        contentStyle: { backgroundColor: color.paper },
+        contentStyle: { backgroundColor: color.green },
       }}
     >
       <Stack.Screen name="sign-in" options={{ title: 'Sign in | Fareway' }} />

@@ -1,7 +1,10 @@
-import type { Month } from '@/engine/types';
-import { MAX_TRAVELLERS, MONTH_NAMES, peopleText, STARTS } from '@/lib/trip';
+import { router } from 'expo-router';
 
-import { Blank } from './Sentence';
+import { findCity } from '@/data/network';
+import type { Month } from '@/engine/types';
+import { MAX_TRAVELLERS, MONTH_NAMES, peopleText } from '@/lib/trip';
+
+import { Blank, BlankWord } from './Sentence';
 
 /** The inputs that the trip search and the budget search share. */
 
@@ -10,8 +13,7 @@ interface Props<T> {
   onSelect: (value: T) => void;
 }
 
-export const START_QUESTION = 'Where do you start?';
-export const starts = STARTS.map(({ id, name }) => ({ value: id, name }));
+export const START_QUESTION = 'Where are you now?';
 const months = MONTH_NAMES.map((name, index) => ({
   value: (index + 1) as Month,
   name: name.slice(0, 3),
@@ -23,10 +25,14 @@ const people = Array.from({ length: MAX_TRAVELLERS }, (_, index) => ({
   inSentence: peopleText(index + 1),
 }));
 
-export const FromBlank = (props: {
-  selected: string | null;
-  onSelect: (value: string) => void;
-}) => <Blank title={START_QUESTION} options={starts} placeholder="your city" {...props} />;
+/** There are thousands of cities, so they have a page of their own. It changes useStart. */
+export const FromBlank = ({ city }: { city: string }) => (
+  <BlankWord
+    title={START_QUESTION}
+    text={findCity(city)?.name ?? ''}
+    onPress={() => router.push({ pathname: '/place', params: { change: 1 } })}
+  />
+);
 
 export const MonthBlank = (props: Props<Month>) => (
   <Blank title="Which month?" options={months} columns={3} {...props} />

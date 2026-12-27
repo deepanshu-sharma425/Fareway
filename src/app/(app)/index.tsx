@@ -1,196 +1,110 @@
-import { Link, router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { router, useNavigation } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AccountSheet } from '@/components/AccountSheet';
-import { AskBar } from '@/components/AskBar';
-import { Button } from '@/components/Button';
-import { Options } from '@/components/Options';
-import { Road } from '@/components/Road';
-import { MAP_RATIO, RouteMap } from '@/components/RouteMap';
-import { Blank, Sentence, Words } from '@/components/Sentence';
-import { Sheet } from '@/components/Sheet';
-import { SplitLayout } from '@/components/SplitLayout';
+import { CityNames } from '@/components/CityNames';
+import { Icon } from '@/components/Icon';
+import { useLook } from '@/components/Look';
+import { NearCity } from '@/components/NearCity';
+import { Question, SignPage } from '@/components/Page';
 import { Tap } from '@/components/Tap';
-import {
-  FromBlank,
-  MonthBlank,
-  PeopleBlank,
-  START_QUESTION,
-  starts,
-} from '@/components/TripBlanks';
-import { textStyle, Txt } from '@/components/Txt';
-import { network } from '@/data/network';
-import { formatRupees } from '@/engine/prosCons';
-import { searchTrip } from '@/engine/searchTrip';
-import type { Filter, TripQuery } from '@/engine/types';
-import type { AskSearch } from '@/lib/ask';
+import { TravelLine } from '@/components/TravelLine';
+import { START_QUESTION } from '@/components/TripBlanks';
+import { Txt } from '@/components/Txt';
+import { findCity } from '@/data/network';
+import type { Place } from '@/engine/types';
+import { MAX_CITY_KM, nearestCity, POPULAR } from '@/lib/cities';
+import { locate } from '@/lib/locate';
 import { hasServer } from '@/lib/server';
 import { setStart, useStart } from '@/lib/start';
-import { countText, DESTINATIONS, MONTH_NAMES, stopsOf, thisMonth } from '@/lib/trip';
 import { useSession } from '@/session/SessionProvider';
-import { GUTTER } from '@/theme';
+import { ease } from '@/theme';
 
-const destinations = DESTINATIONS.map(({ id, name, state, entry }) => ({
-  value: id,
-  name: entry && state !== name ? `${name}, ${state}` : name,
-  inSentence: name,
-}));
-
-/** The map needs a route, so until there is a starting city the board shows an empty road. */
-const ROAD_HEIGHT = 116;
-
-/** The first search is a place that is at its best this month. */
-function firstTrip(): Omit<TripQuery, 'from'> {
-  const month = thisMonth();
-  const inSeason = DESTINATIONS.find(({ bestMonths }) => bestMonths.includes(month));
-  return { to: (inSeason ?? DESTINATIONS[0]).id, month, travellers: 1 };
-}
-
+/** The first page asks one question and shows nothing else. */
 export default function Home() {
-  const from = useStart();
-  const [trip, setTrip] = useState(firstTrip);
-  const change = (part: Partial<typeof trip>) => setTrip((old) => ({ ...old, ...part }));
-  /** Waits for the starting city, and then goes on. */
-  const [waiting, setWaiting] = useState<((from: string) => void) | null>(null);
-  const { width, height } = useWindowDimensions();
+  const start = useStart();
+  const navigation = useNavigation();
 
-  const withStart = (next: (from: string) => void) => (from ? next(from) : setWaiting(() => next));
+  // The city from the last visit is always there, also when it is not a large one.
+  const known = findCity(start);
+  const cities = known && !POPULAR.includes(known) ? [known, ...POPULAR] : POPULAR;
 
-  const result = useMemo(
-    () => (from ? searchTrip(network, { from, ...trip }) : null),
-    [from, trip],
-  );
-  const best = result?.top.mix[0];
-  // The first route has the lowest average, but another one can start at a lower price.
-  const lowestPrice = Math.min(...(result?.top.price ?? []).map(({ totals }) => totals.priceMin));
-  const stops = useMemo(() => stopsOf(best?.legs ?? []), [best]);
-
-  const openTrip = (query: TripQuery, filter: Filter = 'mix') =>
-    router.push({ pathname: '/routes', params: { ...query, filter } });
-
-  function openAnswer(answer: AskSearch) {
-    if (answer.from) setStart(answer.from);
-    const shared = {
-      month: answer.month ?? trip.month,
-      travellers: answer.travellers ?? trip.travellers,
-    };
-    change({ ...shared, ...(answer.kind === 'trip' && { to: answer.to }) });
-
-    const open = (start: string) => {
-      if (answer.kind === 'trip') {
-        openTrip({ ...shared, from: start, to: answer.to }, answer.filter ?? 'mix');
-        return;
-      }
-      const { budget, days, tag, area } = answer;
-      router.push({
-        pathname: '/explore',
-        params: {
-          ...shared,
-          from: start,
-          ...(budget !== null && { budget }),
-          ...(days !== null && { days }),
-          ...(tag !== null && { tag }),
-          ...(area !== null && { area }),
-        },
-      });
-    };
-    if (answer.from) open(answer.from);
-    else withStart(open);
+  function choose(city: Place) {
+    // The second tap of a double tap comes when the next page is already open.
+    if (!navigation.isFocused()) return;
+    setStart(city.id);
+    router.push({ pathname: '/plan', params: { from: city.id } });
   }
 
   return (
-    <SplitLayout
-      header={<Header />}
-      board={
-        from ? (
-          <View style={styles.map}>
-            <RouteMap stops={stops} />
-          </View>
-        ) : (
-          <View style={styles.road}>
-            <Road />
-          </View>
-        )
-      }
-      // On a short phone the main button would be below the edge of the screen.
-      boardHeight={
-        from ? Math.min(height * (height < 700 ? 0.28 : 0.35), width / MAP_RATIO) : ROAD_HEIGHT
+    <SignPage
+      bar={
+        <>
+          <Txt weight="bold" style={styles.brand}>
+            Fareway
+          </Txt>
+          {hasServer && <Account />}
+        </>
       }
     >
-      <View style={styles.form}>
-        <Sentence>
-          <Words>From</Words>
-          <FromBlank selected={from} onSelect={setStart} />
-          <Words>to</Words>
-          <Blank
-            title="Where do you want to go?"
-            options={destinations}
-            selected={trip.to}
-            onSelect={(to) => change({ to })}
-          />
-          <Words>in</Words>
-          <MonthBlank selected={trip.month} onSelect={(month) => change({ month })} />
-          <Words>for</Words>
-          <PeopleBlank selected={trip.travellers} onSelect={(n) => change({ travellers: n })} />
-        </Sentence>
-
-        <Txt tone="soft">
-          {!from
-            ? 'Pick your city to see routes and prices'
-            : best
-              ? `${countText(result.routeCount, 'route')}, from ${formatRupees(lowestPrice)} per person`
-              : `No route is open in ${MONTH_NAMES[trip.month - 1]}`}
-        </Txt>
-        <View style={styles.buttons}>
-          <Button
-            label="Compare routes"
-            onPress={() => withStart((start) => openTrip({ ...trip, from: start }))}
-          />
-          <Button
-            quiet
-            label="Help me choose a place"
-            onPress={() =>
-              router.navigate({
-                pathname: '/plan',
-                params: { month: trip.month, travellers: trip.travellers },
-              })
-            }
-          />
-        </View>
-
-        {hasServer && (
-          <View style={styles.more}>
-            <AskBar onUnderstood={openAnswer} />
-            <Link href="/saved" style={linkStyle}>
-              Saved trips
-            </Link>
-          </View>
-        )}
-      </View>
-      <Sheet open={waiting !== null} title={START_QUESTION} onClose={() => setWaiting(null)}>
-        <Options
-          label={START_QUESTION}
-          options={starts}
-          selected={undefined}
-          onSelect={(start) => {
-            setStart(start);
-            setWaiting(null);
-            waiting?.(start);
-          }}
-        />
-      </Sheet>
-    </SplitLayout>
+      <Question title={START_QUESTION} />
+      <Animated.View entering={FadeInDown.duration(420).delay(90).easing(ease)}>
+        <OtherWays onSelect={choose} />
+      </Animated.View>
+      <CityNames label={START_QUESTION} cities={cities} selected={start} onSelect={choose} />
+    </SignPage>
   );
 }
 
-function Header() {
+/** For a place that is not one of the names below: type it, or let the phone find it. */
+function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
+  const look = useLook();
+  const [busy, setBusy] = useState(false);
+  const [near, setNear] = useState<Place | null>(null);
+  const [problem, setProblem] = useState('');
+
+  async function findMe() {
+    setBusy(true);
+    setNear(null);
+    setProblem('');
+    const spot = await locate();
+    setBusy(false);
+    if (spot === 'denied') setProblem('Location is not allowed. Pick a city, or type your place.');
+    else if (spot === 'failed') setProblem('No location found. Pick a city, or type your place.');
+    else {
+      const { city, km } = nearestCity(spot);
+      if (km <= MAX_CITY_KM) setNear(city);
+      else setProblem('Fareway plans trips that start in India. Pick a city.');
+    }
+  }
+
   return (
-    <View style={styles.header}>
-      <Txt weight="semibold" tone="paper" style={styles.brand}>
-        Fareway
-      </Txt>
-      {hasServer && <Account />}
+    <View style={styles.other}>
+      <Tap
+        accessibilityRole="link"
+        onPress={() => router.push('/place')}
+        style={[styles.search, { borderBottomColor: look.soft }]}
+      >
+        <Icon name="search" tint={look.accent} />
+        <Txt tone="soft" style={styles.searchText}>
+          Type any city or village
+        </Txt>
+      </Tap>
+      <Tap onPress={findMe} disabled={busy} aria-busy={busy} style={styles.locate}>
+        <Icon name="locate" tint={look.accent} />
+        <View>
+          <Txt weight="bold" tone="accent">
+            {busy ? 'Finding you' : 'Use my location'}
+          </Txt>
+          {busy && <TravelLine active={false} busy />}
+        </View>
+      </Tap>
+      <View accessibilityLiveRegion="polite">
+        {near && <NearCity text="You are near" city={near} onStart={onSelect} />}
+        {problem !== '' && <Txt>{problem}</Txt>}
+      </View>
     </View>
   );
 }
@@ -201,9 +115,7 @@ function Account() {
   return (
     <>
       <Tap onPress={() => setOpen(true)} accessibilityLabel="Your account" style={styles.account}>
-        <Txt tone="paper" numberOfLines={1}>
-          {user?.name}
-        </Txt>
+        <Txt numberOfLines={1}>{user?.name}</Txt>
       </Tap>
       <AccountSheet open={open} onClose={() => setOpen(false)} />
     </>
@@ -211,17 +123,16 @@ function Account() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 24 },
-  brand: { fontSize: 20, lineHeight: 48 },
+  brand: { fontSize: 22, lineHeight: 30, letterSpacing: -0.4 },
   account: { height: 48, flexShrink: 1, justifyContent: 'center' },
-  map: { flex: 1, paddingHorizontal: GUTTER, paddingBottom: 12 },
-  road: { flex: 1, justifyContent: 'flex-end', paddingBottom: 20 },
-  form: { gap: 20 },
-  buttons: { gap: 12 },
-  more: { marginTop: 12, gap: 8 },
+  other: { marginBottom: 16 },
+  search: {
+    height: 58,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    borderBottomWidth: 2,
+  },
+  searchText: { fontSize: 20 },
+  locate: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 14 },
 });
-
-const linkStyle = [
-  textStyle({ weight: 'medium', tone: 'green' }),
-  { alignSelf: 'flex-start' as const, paddingVertical: 12 },
-];

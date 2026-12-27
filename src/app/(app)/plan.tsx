@@ -1,18 +1,21 @@
-import { router, useLocalSearchParams, useNavigation } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useState } from 'react';
-import type { ReactNode } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { AskBar } from '@/components/AskBar';
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
-import { KindIcon } from '@/components/KindIcon';
 import { Options } from '@/components/Options';
-import { Page } from '@/components/Page';
+import { BackButton, Question, SignPage } from '@/components/Page';
+import { PhotoTiles } from '@/components/PhotoTiles';
 import { Sentence, Words } from '@/components/Sentence';
 import { Steps } from '@/components/Steps';
-import { MonthBlank, PeopleBlank, START_QUESTION, starts } from '@/components/TripBlanks';
+import { TextLink } from '@/components/TextLink';
+import { MonthBlank, PeopleBlank } from '@/components/TripBlanks';
 import { Txt } from '@/components/Txt';
+import { findCity } from '@/data/network';
+import { PLACE_PHOTOS } from '@/data/photos';
 import { formatRupees } from '@/engine/prosCons';
 import {
   AREAS,
@@ -27,22 +30,26 @@ import {
 } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
 import { hasServer } from '@/lib/server';
-import { setStart, useStart } from '@/lib/start';
+import type { AskSearch } from '@/lib/ask';
+import { setStart } from '@/lib/start';
 import { readNumber } from '@/lib/trip';
 import { ease } from '@/theme';
 
+/** The first page of the app asks the first question: where are you now? */
 const STEPS = 6;
+const FIRST = 2;
 
 /**
- * One question on each screen. An answer opens the next question as a new screen, so the back
- * button and the back swipe go to the question before.
+ * One question on each page. An answer opens the next question as a new page, so the back button
+ * and the back swipe go to the question before.
  */
 export default function PlanQuestions() {
   const params = useLocalSearchParams();
   const navigation = useNavigation();
   const plan = readPlan(params);
-  // Only the first question fills in the city, so a link without one starts there.
-  const step = params.from === plan.from ? readNumber(params.step, 1, STEPS, 1) : 1;
+  // The plan would start in Delhi, and nobody said that.
+  if (params.from !== plan.from) return <Redirect href="/" />;
+  const step = readNumber(params.step, FIRST, STEPS, FIRST);
 
   function next(answer: Partial<Plan>) {
     // The second tap of a double tap comes when the next question is already open.
@@ -54,8 +61,7 @@ export default function PlanQuestions() {
   }
 
   const questions = [
-    <StartQuestion key="start" onAnswer={(from) => next({ from })} />,
-    <DaysQuestion key="days" onAnswer={(days) => next({ days })} />,
+    <DaysQuestion key="days" plan={plan} onAnswer={(days) => next({ days })} />,
     <KindQuestion key="kind" onAnswer={(tag) => next({ tag })} />,
     <AreaQuestion key="area" onAnswer={(area) => next({ area })} />,
     <BudgetQuestion key="budget" area={plan.area} onAnswer={(budget) => next({ budget })} />,
@@ -63,41 +69,27 @@ export default function PlanQuestions() {
   ];
 
   return (
-    <Page
-      action={
-        <Txt tone="soft" aria-hidden>
-          {step} of {STEPS}
-        </Txt>
+    <SignPage
+      bar={
+        <>
+          <BackButton />
+          <Txt tone="soft" aria-hidden>
+            {step} of {STEPS}
+          </Txt>
+        </>
       }
     >
-      <View style={styles.steps}>
-        <Steps step={step} count={STEPS} />
-      </View>
-      {questions[step - 1]}
-    </Page>
-  );
-}
-
-function Question(props: { title: string; note?: string; children: ReactNode }) {
-  const { title, note, children } = props;
-  return (
-    <>
-      <Animated.View entering={FadeInDown.duration(420).easing(ease)} style={styles.titles}>
-        <Txt accessibilityRole="header" size="display" weight="medium">
-          {title}
-        </Txt>
-        {note && <Txt tone="soft">{note}</Txt>}
-      </Animated.View>
-      {children}
-    </>
+      <Steps step={step} count={STEPS} />
+      {questions[step - FIRST]}
+    </SignPage>
   );
 }
 
 /** Remembers the answer, so it is still marked when the person comes back. */
-function useAnswer<T>(onAnswer: (value: T) => void, before?: T) {
-  const [answer, setAnswer] = useState<T>();
+function useAnswer<T>(onAnswer: (value: T) => void) {
+  const [selected, setAnswer] = useState<T>();
   return {
-    selected: answer ?? before,
+    selected,
     onSelect: (value: T) => {
       setAnswer(value);
       onAnswer(value);
@@ -105,52 +97,84 @@ function useAnswer<T>(onAnswer: (value: T) => void, before?: T) {
   };
 }
 
-function StartQuestion({ onAnswer }: { onAnswer: (from: string) => void }) {
-  const start = useStart();
-  const { selected, onSelect } = useAnswer(onAnswer, start ?? undefined);
+/** A place that shows what each kind looks like. */
+const KIND_PLACES = {
+  mountain: 'manali',
+  beach: 'goa',
+  heritage: 'jaisalmer',
+  spiritual: 'varanasi',
+  weekend: 'nainital',
+  any: 'bali',
+};
+const kinds = KINDS.map(({ value, name }) => ({
+  value,
+  name,
+  photo: PLACE_PHOTOS[KIND_PLACES[value ?? 'any']],
+}));
+const days = DAYS.map((value) => ({ value, name: String(value) }));
+
+function DaysQuestion({ plan, onAnswer }: { plan: Plan; onAnswer: (days: number) => void }) {
+  const title = 'How many days do you have?';
+  const from = findCity(plan.from)?.name;
   return (
-    <Question title={START_QUESTION} note="Pick the city closest to you.">
-      <Options
-        label={START_QUESTION}
-        options={starts}
-        large
-        selected={selected}
-        onSelect={(from) => {
-          setStart(from);
-          onSelect(from);
-        }}
-      />
-    </Question>
+    <>
+      <Question title={title} note={`From ${from}. Count the days on the way too.`} />
+      <Options label={title} options={days} columns={4} large {...useAnswer(onAnswer)} />
+      <Animated.View
+        entering={FadeInDown.duration(420).delay(320).easing(ease)}
+        style={styles.other}
+      >
+        {hasServer && <AskBar onUnderstood={(answer) => openAnswer(answer, plan)} />}
+        <TextLink href="/compare">I know where I want to go</TextLink>
+      </Animated.View>
+    </>
   );
 }
 
-const kinds = KINDS.map((kind) => ({ ...kind, icon: <KindIcon kind={kind.value} /> }));
-const days = DAYS.map((value) => ({ value, name: String(value) }));
-
-function DaysQuestion({ onAnswer }: { onAnswer: (days: number) => void }) {
-  const title = 'How many days do you have?';
-  return (
-    <Question title={title} note="Count the days on the way too.">
-      <Options label={title} options={days} columns={3} large {...useAnswer(onAnswer)} />
-    </Question>
-  );
+/** Opens what the AI understood. It only fills in the search, and the engine does the rest. */
+function openAnswer(answer: AskSearch, plan: Plan) {
+  const from = answer.from ?? plan.from;
+  setStart(from);
+  const shared = {
+    from,
+    month: answer.month ?? plan.month,
+    travellers: answer.travellers ?? plan.travellers,
+  };
+  if (answer.kind === 'trip') {
+    const { to, filter } = answer;
+    router.push({ pathname: '/routes', params: { ...shared, to, filter: filter ?? 'mix' } });
+    return;
+  }
+  const { budget, days, tag, area } = answer;
+  router.push({
+    pathname: '/explore',
+    params: {
+      ...shared,
+      ...(budget !== null && { budget }),
+      ...(days !== null && { days }),
+      ...(tag !== null && { tag }),
+      ...(area !== null && { area }),
+    },
+  });
 }
 
 function KindQuestion({ onAnswer }: { onAnswer: (tag: Plan['tag']) => void }) {
   const title = 'What kind of place?';
   return (
-    <Question title={title}>
-      <Options label={title} options={kinds} large {...useAnswer(onAnswer)} />
-    </Question>
+    <>
+      <Question title={title} />
+      <PhotoTiles label={title} options={kinds} {...useAnswer(onAnswer)} />
+    </>
   );
 }
 
 function AreaQuestion({ onAnswer }: { onAnswer: (area: Plan['area']) => void }) {
   const title = 'India or another country?';
   return (
-    <Question title={title}>
+    <>
+      <Question title={title} />
       <Options label={title} options={AREAS} large {...useAnswer(onAnswer)} />
-    </Question>
+    </>
   );
 }
 
@@ -170,7 +194,8 @@ function BudgetQuestion(props: { area: Plan['area']; onAnswer: (budget: number) 
   }
 
   return (
-    <Question title={title} note="For the whole trip: travel, hotel, food and visa.">
+    <>
+      <Question title={title} note="For the whole trip: travel, hotel, food and visa." />
       <Options
         label={title}
         options={BUDGETS[area ?? 'both'].map((value) => ({ value, name: formatRupees(value) }))}
@@ -178,7 +203,7 @@ function BudgetQuestion(props: { area: Plan['area']; onAnswer: (budget: number) 
         large
         {...useAnswer(onAnswer)}
       />
-      <View style={styles.own}>
+      <View style={styles.other}>
         <Field
           label="Another amount in rupees"
           value={text}
@@ -193,7 +218,7 @@ function BudgetQuestion(props: { area: Plan['area']; onAnswer: (budget: number) 
           onSend={submit}
         />
       </View>
-    </Question>
+    </>
   );
 }
 
@@ -206,10 +231,11 @@ function LastQuestion({ plan }: { plan: Plan }) {
   const change = (part: Partial<typeof last>) => setLast((old) => ({ ...old, ...part }));
 
   return (
-    <Question
-      title="When do you go?"
-      note={`${planText(plan)}, for ${formatRupees(plan.budget)} each.`}
-    >
+    <>
+      <Question
+        title="When do you go?"
+        note={`${planText(plan)}, for ${formatRupees(plan.budget)} each.`}
+      />
       <Animated.View entering={FadeInDown.duration(420).delay(80).easing(ease)} style={styles.last}>
         <Sentence>
           <Words>In</Words>
@@ -242,13 +268,11 @@ function LastQuestion({ plan }: { plan: Plan }) {
           }
         />
       </Animated.View>
-    </Question>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  steps: { marginTop: 8, marginBottom: 20 },
-  titles: { marginBottom: 16, gap: 4 },
-  own: { marginTop: 28 },
-  last: { marginTop: 12, gap: 32 },
+  other: { marginTop: 32, gap: 12 },
+  last: { marginTop: 8, gap: 32 },
 });

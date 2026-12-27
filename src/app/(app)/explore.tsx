@@ -2,30 +2,61 @@ import { useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { EstimateNote } from '@/components/EstimateNote';
 import { Page } from '@/components/Page';
-import { PlaceRow } from '@/components/PlaceRow';
+import { KindIcon } from '@/components/KindIcon';
+import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
 import { Blank, Sentence, Words } from '@/components/Sentence';
+import { Tabs } from '@/components/Tabs';
 import { FromBlank, MonthBlank, PeopleBlank } from '@/components/TripBlanks';
 import { Txt } from '@/components/Txt';
-import { network } from '@/data/network';
+import { getNetwork } from '@/data/network';
 import { searchBudget } from '@/engine/budget';
+import type { BudgetTrip } from '@/engine/budget';
 import { formatRupees } from '@/engine/prosCons';
 import type { Month } from '@/engine/types';
 import { AREAS, BUDGETS, DAYS, KINDS, needsText, readPlan, toSearch, withValue } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
+import { useChangedStart } from '@/lib/start';
 import { countText } from '@/lib/trip';
-import { color } from '@/theme';
+
+type Order = 'season' | 'price' | 'time';
+const ORDERS = [
+  { value: 'season', name: 'Best season first' },
+  { value: 'price', name: 'Lowest price first' },
+  { value: 'time', name: 'Shortest way first' },
+] as const;
+
+/** The engine already sorts by season. */
+const COMPARE: Record<Order, (a: BudgetTrip, b: BudgetTrip) => number> = {
+  season: () => 0,
+  price: (a, b) => a.cost - b.cost,
+  time: (a, b) => a.travelHours - b.travelHours,
+};
+
+const kinds = [...KINDS.slice(-1), ...KINDS.slice(0, -1)].map(({ value, name }) => ({
+  value,
+  name,
+  icon: <KindIcon kind={value} />,
+}));
 
 export default function Explore() {
   const params = useLocalSearchParams();
-  const [plan, setPlan] = useState(() => readPlan(params));
-  const change = (part: Partial<Plan>) => setPlan((old) => ({ ...old, ...part }));
+  const [answers, setAnswers] = useState(() => readPlan(params));
+  const from = useChangedStart(answers.from);
+  const plan = useMemo(() => ({ ...answers, from }), [answers, from]);
+  const change = (part: Partial<Plan>) => setAnswers((old) => ({ ...old, ...part }));
 
-  const { trips, closest } = useMemo(() => searchBudget(network, toSearch(plan)), [plan]);
+  const { trips, closest } = useMemo(
+    () => searchBudget(getNetwork(plan.from), toSearch(plan)),
+    [plan],
+  );
+  const [order, setOrder] = useState<Order>('season');
+  const sorted = useMemo(() => [...trips].sort(COMPARE[order]), [trips, order]);
 
   return (
-    <Page>
-      <View style={styles.sentence}>
+    <Page
+      head={
         <Sentence>
           <Words>With</Words>
           <Blank
@@ -38,7 +69,7 @@ export default function Explore() {
             selected={plan.budget}
             onSelect={(budget) => change({ budget })}
           />
-          <Words>{plan.travellers > 1 ? 'each and' : 'and'}</Words>
+          <Words>{plan.travellers > 1 ? 'each for' : 'for'}</Words>
           <Blank
             title="How many days?"
             columns={3}
@@ -50,13 +81,6 @@ export default function Explore() {
             selected={plan.days}
             onSelect={(days) => change({ days })}
           />
-          <Words>go</Words>
-          <Blank
-            title="What kind of place?"
-            options={KINDS}
-            selected={plan.tag}
-            onSelect={(tag) => change({ tag })}
-          />
           <Blank
             title="India or another country?"
             options={AREAS}
@@ -64,7 +88,7 @@ export default function Explore() {
             onSelect={(area) => change({ area })}
           />
           <Words>from</Words>
-          <FromBlank selected={plan.from} onSelect={(from) => change({ from })} />
+          <FromBlank city={plan.from} />
           <Words>in</Words>
           <MonthBlank selected={plan.month} onSelect={(month: Month) => change({ month })} />
           <Words>for</Words>
@@ -73,29 +97,50 @@ export default function Explore() {
             onSelect={(travellers) => change({ travellers })}
           />
         </Sentence>
+      }
+    >
+      <Tabs tabs={kinds} selected={plan.tag} onSelect={(tag) => change({ tag })} />
+      <View style={styles.count}>
+        {trips.length > 1 ? (
+          <Sentence>
+            <Words size="title">{`${countText(trips.length, 'place')} in your budget,`}</Words>
+            <Blank
+              size="title"
+              title="Which places first?"
+              options={ORDERS.map((item) => ({ ...item, inSentence: item.name.toLowerCase() }))}
+              selected={order}
+              onSelect={setOrder}
+            />
+          </Sentence>
+        ) : (
+          <Txt size="title">{countOf(trips.length, closest)}</Txt>
+        )}
       </View>
-
-      <Txt tone="soft" style={styles.count}>
-        {trips.length > 0
-          ? `${countText(trips.length, 'place')} in your budget, with travel, stay and food`
-          : closest
-            ? `Nothing fits. ${closest.place.name} is the closest, but it needs ${needsText(closest)}.`
-            : 'No place is open this month. Try another month.'}
-      </Txt>
-      {(closest ? [closest] : trips).map((trip, index) => (
-        <PlaceRow
-          key={trip.place.id}
-          trip={trip}
-          plan={plan}
-          index={index}
-          text={trip.place.about}
-        />
-      ))}
+      <PlaceGrid>
+        {(closest ? [closest] : sorted).map((trip, index) => (
+          <PlaceCard
+            key={trip.place.id}
+            trip={trip}
+            plan={plan}
+            index={index}
+            text={trip.place.about}
+          />
+        ))}
+      </PlaceGrid>
+      <View style={styles.note}>
+        <EstimateNote from={plan.from} />
+      </View>
     </Page>
   );
 }
 
+function countOf(count: number, closest: BudgetTrip | null): string {
+  if (count > 0) return `${countText(count, 'place')} in your budget`;
+  if (!closest) return 'No place is open this month. Try another month.';
+  return `Nothing fits. ${closest.place.name} is the closest, but it needs ${needsText(closest)}.`;
+}
+
 const styles = StyleSheet.create({
-  sentence: { marginTop: 8, marginBottom: 20 },
-  count: { paddingBottom: 16, borderBottomWidth: 1, borderBottomColor: color.line },
+  note: { marginTop: 32 },
+  count: { marginVertical: 24 },
 });

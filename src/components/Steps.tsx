@@ -9,11 +9,14 @@ import Animated, {
 
 import { color, ease } from '@/theme';
 
-const STOP = 9;
-const DOT = 13;
+import { useLook } from './Look';
+
+const STOP = 11;
+const DOT = 19;
 
 /** The questions as stops on a line. The yellow dot travels from the last one to this one. */
 export function Steps({ step, count }: { step: number; count: number }) {
+  const look = useLook();
   const [width, setWidth] = useState(0);
   const at = useSharedValue(Math.max(0, step - 2) / (count - 1));
 
@@ -38,12 +41,23 @@ export function Steps({ step, count }: { step: number; count: number }) {
       style={styles.line}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
     >
-      <View style={styles.track} />
-      <Animated.View style={[styles.track, styles.done, doneStyle]} />
+      <View style={[styles.track, { backgroundColor: look.line }]} />
+      <Animated.View
+        style={[styles.track, styles.done, { backgroundColor: look.ink }, doneStyle]}
+      />
       {Array.from({ length: count }, (_, index) => (
-        <View key={index} style={[styles.stop, index < step && styles.stopDone]} />
+        <View
+          key={index}
+          style={[
+            styles.stop,
+            {
+              backgroundColor: look.ground,
+              borderColor: index < step ? look.ink : look.line,
+            },
+          ]}
+        />
       ))}
-      <Animated.View style={[styles.dot, dotStyle]} />
+      <Animated.View style={[styles.dot, { borderColor: look.ground }, dotStyle]} />
     </View>
   );
 }
@@ -59,28 +73,23 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: 11,
-    height: 2,
-    backgroundColor: color.line,
+    top: 10.5,
+    height: 3,
   },
-  done: { backgroundColor: color.green, transformOrigin: 'left' },
+  done: { transformOrigin: 'left' },
   stop: {
     width: STOP,
     height: STOP,
     borderRadius: STOP / 2,
-    borderWidth: 1.75,
-    borderColor: color.line,
-    backgroundColor: color.paper,
+    borderWidth: 2.5,
   },
-  stopDone: { borderColor: color.green },
   dot: {
     position: 'absolute',
     left: (STOP - DOT) / 2,
     width: DOT,
     height: DOT,
     borderRadius: DOT / 2,
-    borderWidth: 1.5,
-    borderColor: color.ink,
+    borderWidth: 3,
     backgroundColor: color.yellow,
   },
 });

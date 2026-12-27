@@ -4,9 +4,8 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import type { TextInputInstance, TextInputProps } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { color } from '@/theme';
-
 import { Arrow } from './Arrow';
+import { useLook } from './Look';
 import { Tap } from './Tap';
 import { TravelLine } from './TravelLine';
 import { textStyle, Txt } from './Txt';
@@ -22,12 +21,13 @@ interface Props extends TextInputProps {
 }
 
 export function Field({ label, error, secret = false, onSend, ref, ...input }: Props) {
+  const look = useLook();
   const [isFocused, setIsFocused] = useState(false);
   const [isShown, setIsShown] = useState(false);
 
   return (
     <View>
-      <Txt size="small" tone={isFocused ? 'green' : 'soft'}>
+      <Txt size="small" tone={isFocused ? 'accent' : 'soft'}>
         {label}
       </Txt>
       <View style={styles.row}>
@@ -35,14 +35,14 @@ export function Field({ label, error, secret = false, onSend, ref, ...input }: P
           ref={ref}
           accessibilityLabel={label}
           accessibilityHint={error}
-          selectionColor={color.green}
-          placeholderTextColor={color.soft}
+          selectionColor={look.accent}
+          placeholderTextColor={look.soft}
           secureTextEntry={secret && !isShown}
           onSubmitEditing={onSend}
           {...input}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
-          style={styles.input}
+          style={[textStyle(look), styles.input]}
         />
         {secret && (
           <Tap
@@ -50,7 +50,7 @@ export function Field({ label, error, secret = false, onSend, ref, ...input }: P
             accessibilityLabel={isShown ? 'Hide password' : 'Show password'}
             style={styles.show}
           >
-            <Txt size="small" weight="medium" tone="soft">
+            <Txt size="small" weight="semibold" tone="soft">
               {isShown ? 'Hide' : 'Show'}
             </Txt>
           </Tap>
@@ -62,7 +62,7 @@ export function Field({ label, error, secret = false, onSend, ref, ...input }: P
             accessibilityLabel="Next"
             style={styles.send}
           >
-            <Arrow to="right" tint={input.value ? color.green : color.soft} />
+            <Arrow to="right" tint={input.value ? look.accent : look.soft} />
           </Tap>
         )}
       </View>
@@ -82,14 +82,13 @@ export function Field({ label, error, secret = false, onSend, ref, ...input }: P
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   input: {
-    ...textStyle({}),
     // A set line height moves the text off centre inside inputs on iOS.
     lineHeight: undefined,
-    fontSize: 18,
+    fontSize: 20,
     flex: 1,
-    height: 48,
+    height: 50,
     padding: 0,
-    // Web only: the green line already shows the focus. Browsers draw the "auto" style at any width.
+    // Web only: the line below already shows the focus. Browsers draw the "auto" style at any width.
     outlineStyle: 'solid',
     outlineWidth: 0,
   },

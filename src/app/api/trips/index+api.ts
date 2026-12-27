@@ -1,4 +1,3 @@
-import { network } from '@/data/network';
 import { fail, getSignedInUser, getTrips, readBody } from '@/server/http';
 import { readTripBody } from '@/server/trips';
 
@@ -12,7 +11,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const user = await getSignedInUser(request);
   if (!user) return fail(401, 'Sign in again');
-  const trip = readTripBody(network, await readBody(request));
+  const trip = readTripBody(await readBody(request));
   if (!trip) return fail(400, 'This trip can not be saved');
   const saved = await getTrips().save(user.id, trip);
   return saved

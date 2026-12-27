@@ -1,5 +1,5 @@
 /** npm run route -- delhi leh 7 [travellers] */
-import { network } from '../src/data/network';
+import { getNetwork } from '../src/data/network';
 import { findPlace, searchTrip } from '../src/engine/searchTrip';
 import type { Filter } from '../src/engine/types';
 import { MONTHS, printRoute, readMonth } from './print';
@@ -12,6 +12,7 @@ function main([from, to, monthText, travellersText = '1']: string[]) {
   }
   const month = readMonth(monthText);
   const travellers = Number(travellersText);
+  const network = getNetwork(from);
   const result = searchTrip(network, { from, to, month, travellers });
 
   const [start, end] = [findPlace(network, from), findPlace(network, to)];

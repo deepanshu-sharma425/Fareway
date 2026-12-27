@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { OnPaper } from './Look';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
 
@@ -26,21 +27,23 @@ export function GoogleButton({ onPress, busy }: { onPress: () => void; busy: boo
           d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"
         />
       </Svg>
-      <Txt weight="medium">{busy ? 'Opening Google' : 'Continue with Google'}</Txt>
+      <OnPaper>
+        <Txt weight="semibold">{busy ? 'Opening Google' : 'Continue with Google'}</Txt>
+      </OnPaper>
     </Tap>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    height: 56,
+    height: 58,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
     borderWidth: 1,
     borderColor: '#747775',
-    borderRadius: 6,
+    borderRadius: 8,
     backgroundColor: '#FFFFFF',
   },
 });

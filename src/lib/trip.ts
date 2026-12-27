@@ -1,5 +1,5 @@
-import { network } from '@/data/network';
-import type { Leg, Mode, Month, Place, PlaceRole, TripQuery } from '@/engine/types';
+import { findCity, getNetwork, network } from '@/data/network';
+import type { Leg, Mode, Month, TripQuery } from '@/engine/types';
 
 export const MONTH_NAMES = [
   'January',
@@ -31,10 +31,9 @@ export function monthsText(months: readonly Month[]): string {
     .join(', ');
 }
 
-const withRole = (role: PlaceRole) => network.places.filter(({ roles }) => roles.includes(role));
-
-export const STARTS = withRole('start');
-export const DESTINATIONS = withRole('destination');
+export const DESTINATIONS = network.places.filter(({ roles }) => roles.includes('destination'));
+/** Only for a link without a starting city. The app itself always asks for it. */
+const DEFAULT_START = 'delhi';
 export const MAX_TRAVELLERS = 6;
 
 export const countText = (count: number, one: string, many = `${one}s`) =>
@@ -53,11 +52,12 @@ export const routeId = (legs: readonly Leg[]) =>
 
 /** The opposite of routeId. null when the route is not in the data any more. */
 export function legsOf(route: string, from: string): Leg[] | null {
-  const placeOf = (id: string) => network.places.find((place) => place.id === id);
+  const { places, connections } = getNetwork(from);
+  const placeOf = (id: string) => places.find((place) => place.id === id);
   const legs: Leg[] = [];
   let here = from;
   for (const id of route.split('~')) {
-    const connection = network.connections.find((item) => item.id === id);
+    const connection = connections.find((item) => item.id === id);
     if (!connection || ![connection.from, connection.to].includes(here)) return null;
     const next = connection.from === here ? connection.to : connection.from;
     const [start, end] = [placeOf(here), placeOf(next)];
@@ -67,9 +67,6 @@ export function legsOf(route: string, from: string): Leg[] | null {
   }
   return legs;
 }
-
-export const stopsOf = (legs: readonly Leg[]): Place[] =>
-  legs.length > 0 ? [legs[0].from, ...legs.map(({ to }) => to)] : [];
 
 export const MODE_NAMES: Record<Mode, string> = {
   flight: 'flight',
@@ -111,10 +108,12 @@ export const thisMonth = () => (new Date().getMonth() + 1) as Month;
 
 /** On the web anyone can edit the address, so every value from it is checked. */
 export function readTrip(params: Params): TripQuery {
-  const ids = (places: readonly Place[]) => places.map(({ id }) => id);
+  const from = findCity(params.from)?.id ?? DEFAULT_START;
+  // Varanasi can be the start or the end of a trip, but not both.
+  const ends = DESTINATIONS.map(({ id }) => id).filter((id) => id !== from);
   return {
-    from: readChoice(params.from, ids(STARTS), STARTS[0].id),
-    to: readChoice(params.to, ids(DESTINATIONS), DESTINATIONS[0].id),
+    from,
+    to: readChoice(params.to, ends, ends[0]),
     month: readNumber(params.month, 1, 12, thisMonth()) as Month,
     travellers: readNumber(params.travellers, 1, MAX_TRAVELLERS, 1),
   };

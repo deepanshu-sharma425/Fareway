@@ -1,4 +1,4 @@
-import { Link, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
@@ -8,14 +8,15 @@ import { checkSignIn, checkSignUp } from '@/lib/account';
 import type { AccountForm, FormErrors, GoogleProblem } from '@/lib/account';
 import { api, ApiError } from '@/lib/api';
 import { useSession } from '@/session/SessionProvider';
-import { ease, GUTTER, WIDE } from '@/theme';
+import { COLUMN, ease, GUTTER, WIDE } from '@/theme';
 
 import { Button } from './Button';
 import { Field } from './Field';
 import { GoogleButton } from './GoogleButton';
+import { SignPage } from './Page';
 import { Road } from './Road';
-import { SplitLayout } from './SplitLayout';
-import { textStyle, Txt } from './Txt';
+import { TextLink } from './TextLink';
+import { Txt } from './Txt';
 
 const TEXTS = {
   'sign-in': {
@@ -120,9 +121,13 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   }
 
   return (
-    <SplitLayout header={null} board={<Welcome />} boardHeight={isSignUp ? 196 : 236}>
-      <Animated.View entering={FadeInDown.duration(500).easing(ease)} style={styles.form}>
-        <Txt accessibilityRole="header" size="display" weight="medium">
+    <SignPage>
+      <Welcome />
+      <Animated.View
+        entering={FadeInDown.duration(500).delay(120).easing(ease)}
+        style={styles.form}
+      >
+        <Txt accessibilityRole="header" size="display" weight="bold">
           {texts.title}
         </Txt>
         <View style={styles.fields}>
@@ -180,46 +185,46 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
         </View>
         <View style={styles.other}>
           <Txt tone="soft">{texts.question}</Txt>
-          <Link
-            replace
-            href={texts.otherPath}
-            style={[textStyle({ weight: 'medium', tone: 'green' }), styles.link]}
-          >
+          <TextLink replace href={texts.otherPath}>
             {texts.other}
-          </Link>
+          </TextLink>
         </View>
       </Animated.View>
-    </SplitLayout>
+    </SignPage>
   );
 }
 
+/** The name of the app and a road across the whole window. */
 function Welcome() {
-  const isWide = useWindowDimensions().width >= WIDE;
+  const { width } = useWindowDimensions();
+  const isWide = width >= WIDE;
   return (
-    <View style={styles.welcome}>
+    <>
       <Animated.View
         entering={FadeInDown.duration(600).easing(ease)}
-        style={{ paddingHorizontal: isWide ? 40 : GUTTER }}
+        style={isWide ? styles.nameWide : styles.name}
       >
-        <Txt weight="semibold" tone="paper" style={isWide ? styles.brandWide : styles.brand}>
+        <Txt weight="bold" style={isWide ? styles.brandWide : styles.brand}>
           Fareway
         </Txt>
-        <Txt size={isWide ? 'title' : 'body'} tone="paper">
+        <Txt size={isWide ? 'title' : 'body'} tone="soft">
           Know the way, and what it costs.
         </Txt>
       </Animated.View>
-      <Road />
-    </View>
+      <View style={{ width, marginLeft: (Math.min(width, COLUMN) - width) / 2 - GUTTER }}>
+        <Road />
+      </View>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
-  welcome: { flex: 1, justifyContent: 'flex-end', gap: 20, paddingBottom: 20 },
-  brand: { fontSize: 44, lineHeight: 50, letterSpacing: -1.5 },
-  brandWide: { fontSize: 104, lineHeight: 112, letterSpacing: -4 },
-  form: { gap: 24 },
+  name: { marginTop: 24, marginBottom: 20 },
+  nameWide: { marginTop: 48, marginBottom: 28 },
+  brand: { fontSize: 56, lineHeight: 62, letterSpacing: -2 },
+  brandWide: { fontSize: 128, lineHeight: 132, letterSpacing: -5 },
+  form: { width: '100%', maxWidth: 440, marginTop: 32, gap: 24 },
   fields: { gap: 20 },
   buttons: { gap: 12 },
   other: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  link: { paddingVertical: 12 },
 });

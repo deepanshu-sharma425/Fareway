@@ -1,13 +1,15 @@
-import { Link, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { EstimateNote } from '@/components/EstimateNote';
 import { Page } from '@/components/Page';
-import { PlaceRow } from '@/components/PlaceRow';
+import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
+import { TextLink } from '@/components/TextLink';
 import { TravelLine } from '@/components/TravelLine';
-import { textStyle, Txt } from '@/components/Txt';
-import { network } from '@/data/network';
+import { Txt } from '@/components/Txt';
+import { getNetwork } from '@/data/network';
 import { searchBudget } from '@/engine/budget';
 import type { BudgetTrip } from '@/engine/budget';
 import { formatRupees } from '@/engine/prosCons';
@@ -79,7 +81,10 @@ export default function Picks() {
   const params = useLocalSearchParams();
   const [plan] = useState(() => readPlan(params));
   const wish = typeof params.wish === 'string' ? params.wish.slice(0, WISH_MAX_LENGTH) : '';
-  const { trips, closest } = useMemo(() => searchBudget(network, toSearch(plan)), [plan]);
+  const { trips, closest } = useMemo(
+    () => searchBudget(getNetwork(plan.from), toSearch(plan)),
+    [plan],
+  );
   const result = usePicks(trips, { ...planParams(plan), wish, trips: trips.map(toChoice) });
   const monthName = MONTH_NAMES[plan.month - 1];
 
@@ -100,16 +105,18 @@ export default function Picks() {
           <Animated.View entering={FadeIn.duration(300)}>
             <Txt style={styles.from}>{sourceText(result, trips.length)}</Txt>
           </Animated.View>
-          {result.picks.map(({ trip, why }, index) => (
-            <PlaceRow
-              key={trip.place.id}
-              trip={trip}
-              plan={plan}
-              index={index}
-              text={why || trip.place.about}
-              tag={index === 0 && result.picks.length > 1 ? 'Best match' : undefined}
-            />
-          ))}
+          <PlaceGrid>
+            {result.picks.map(({ trip, why }, index) => (
+              <PlaceCard
+                key={trip.place.id}
+                trip={trip}
+                plan={plan}
+                index={index}
+                text={why || trip.place.about}
+                tag={index === 0 && result.picks.length > 1 ? 'Best match' : undefined}
+              />
+            ))}
+          </PlaceGrid>
         </>
       )}
 
@@ -119,22 +126,27 @@ export default function Picks() {
             <Txt style={styles.from}>
               {closest.place.name} is the closest, but it needs {needsText(closest)}.
             </Txt>
-            <PlaceRow trip={closest} plan={plan} index={0} text={closest.place.about} />
+            <PlaceGrid>
+              <PlaceCard trip={closest} plan={plan} index={0} text={closest.place.about} />
+            </PlaceGrid>
           </>
         ) : (
           <Txt style={styles.from}>No place of this kind is open in {monthName}.</Txt>
         ))}
 
       {result && (
+        <View style={styles.note}>
+          <EstimateNote from={plan.from} />
+        </View>
+      )}
+      {result && (
         <View style={styles.links}>
           {trips.length > MAX_SUGGESTIONS && (
-            <Link href={{ pathname: '/explore', params: planParams(plan) }} style={linkStyle}>
+            <TextLink href={{ pathname: '/explore', params: planParams(plan) }}>
               See all {trips.length} places that fit
-            </Link>
+            </TextLink>
           )}
-          <Link href="/plan" style={linkStyle}>
-            Start again
-          </Link>
+          <TextLink href="/">Start again</TextLink>
         </View>
       )}
     </Page>
@@ -156,8 +168,7 @@ function sourceText(result: { isFromAi: boolean; problem?: string }, count: numb
 
 const styles = StyleSheet.create({
   asking: { gap: 20, marginTop: 8 },
-  from: { marginBottom: 4 },
-  links: { marginTop: 16, flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 },
+  from: { marginBottom: 20 },
+  note: { marginTop: 32 },
+  links: { marginTop: 8, flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 },
 });
-
-const linkStyle = [textStyle({ weight: 'medium', tone: 'green' }), { paddingVertical: 12 }];

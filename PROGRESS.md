@@ -12,6 +12,7 @@ app, the settings, the commands and where things are.
 | 4     | AI search with a small backend                     | Done on 25 December 2026                               |
 | Extra | Accounts with an email or Google (the user's wish) | Done. Google waits for the user's client ID and secret |
 | Extra | Questions, AI suggestions and costs (user's wish)  | Done on 25 December 2026                               |
+| Extra | Every Indian city, new look, photos (user's wish)  | Done on 27 December 2026                               |
 | 5     | APK, README, GitHub Actions, demo script           | README and APK done. The rest is next                  |
 
 ## Decisions about the engine
@@ -43,20 +44,43 @@ app, the settings, the commands and where things are.
   first choice in mind, so a person can go back to it.
 - **Altitude.** The AI once suggested Leh for a family with children. Now it knows which places have an
   altitude risk, and the costs page shows the warning.
-- **Other countries are reached from Delhi,** by flight, and Kathmandu also by bus. The entry
-  rule is for Indian passports.
+- **The entry rules for other countries** are for Indian passports.
+
+## Decisions about the starting city
+
+- **The first page asks one thing: where are you now?** The user wants nothing else on it. There are 20
+  big cities to tap, the location button, and a search in 3,643 cities and towns. Only a name that is
+  not in the list goes to the AI, so most people never wait for it.
+- **The app never guesses the starting city.** It asks once and remembers the answer on the phone or in
+  the browser.
+- **The AI has to prove a place.** Models are often wrong about the position of a village. So the
+  position, the state and the nearest big city must fit together, and otherwise the next model tries.
+  The person sees the city before the trip starts from it.
+- **Fares from the other cities are estimates.** `src/data/estimates.ts` works them out from the distance,
+  with formulas fitted to the checked fares from Delhi, Jaipur and Chandigarh. The app marks them on
+  every page. Checked fares for all cities would need a paid service.
+- **Phones ask only for the rough location.** That is enough to find a city.
 
 ## Decisions about the app
 
-- **Look.** The user wants it minimal, with animations, and not like something an AI made. So: white
-  paper, one ink, the green and yellow of an Indian road sign. No cards, pills, shadows or gradients.
-  The map, the sentence you fill in and the travelling yellow dot carry the design. Texts are short and
-  in simple English.
+- **Look.** The user wants it minimal, with animations, and not like something an AI made. So every
+  question is a green Indian highway sign, and every result has the photo of the place above a sign. No
+  pills, shadows or gradients. The dashed yellow line, the sentence you fill in and the travelling dot
+  carry the design. Texts are short and in simple English.
+- **Ideas from travel sites** (27 December 2026, looked at Holidify, Headout, Thrillophilia, Lonely
+  Planet, Airbnb and Google Travel): large real photos, a price on every result, price and hours on the
+  sort tabs, tabs with icons for the kind of place, things to see, the best months, and links to the
+  sites that sell the tickets.
+- **Photos are from Wikimedia Commons.** `scripts/photos.json` is the list. `npm run photos` checks each
+  licence, and makes small files. Each of the 96 photos was looked at, because file names there can
+  be wrong. The page `/credits` names the photographers, which the licences ask for.
+- **No map.** It was a line on an empty green area and told nobody anything. A real map needs a map
+  service.
+- **Ticket links.** Google Flights and Google Hotels open with a search. The searches of IRCTC and redBus
+  need a date and their own station codes, so their start page opens.
 - **Fonts.** The user asked for Apple fonts everywhere, in place of Khand and Mukta. Apple licenses San
   Francisco only for its own platforms, so Android gets Inter, a free font with a similar look. iPhone
   and the web use the system font.
-- **"From ₹1,703" on the home screen** is the lowest price in the Price tab. The first route there has
-  the lowest average, but it does not always start at the lowest price.
 
 ## Decisions about the Android app
 
@@ -100,14 +124,16 @@ app, the settings, the commands and where things are.
   per network.
 - **`npm run deploy` picks the settings it sends.** Expo's own command sends all of `.env.local`, also
   the password of the Android key.
-- **The app never guesses the starting city.** It asks once and remembers the answer on the phone or in
-  the browser.
+- **`npm run google` does everything about Google except the clicks.** Only the owner of a Google account
+  can make the client. The command checks the file from Google, saves it and deploys.
 
 ## Known limits
 
 - Tested in Chrome, and on Android 15 and 17 in an emulator, with and without a server. Not on a real
   phone yet. The iPhone version has never been opened.
 - Google sign-in was tested with a stand-in for Google, not with a real client ID.
+- Browsers that run without a person are refused by IRCTC and redBus, and Google Flights asked for a check
+  after a few tries. So nobody has tested those three links from the app to the end.
 - No password reset and no email check. Both need a service that sends emails.
 - The free hosting blocks everyone for a short while after about 100 requests in a few seconds.
 - No running days: a train that runs 3 days a week looks daily.

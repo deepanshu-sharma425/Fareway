@@ -1,30 +1,35 @@
 # Fareway
 
-Fareway plans trips from India by flight, train, bus, taxi and car. You say where you want to go, and it
-compares the ways to get there by price, comfort and time. If you do not know where to go, it asks you
-six questions and suggests three places. It is one code base for the web, Android and iPhone.
+Fareway plans trips from India by flight, train, bus, taxi and car. It asks where you are, how much time
+and money you have, and what kind of place you like. Then it suggests three places, with the whole cost
+and the best way to get there. It is one code base for the web, Android and iPhone.
 
 **Try it: [fareway.expo.app](https://fareway.expo.app)**
 
-|                                                                           Pick a trip                                                                           |                                                      Compare the routes                                                      |                                                        See every step                                                        |
-| :-------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/home.png" width="250" alt="Home screen with a line map on a green board and the sentence: From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/routes.png" width="250" alt="Three routes from Delhi to Leh with price, hours and the changes" /> | <img src="docs/screenshots/route.png" width="250" alt="One route in detail: each bus, its fare, and what to keep in mind" /> |
+|                                                                                    Say where you are                                                                                     |                                                       Answer five more questions                                                        |                                                               Get three places                                                               |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/home.webp" width="250" alt="The first page, a green road sign with one question: Where are you now? Below it, a search, the location button and 20 cities" /> | <img src="docs/screenshots/question.webp" width="250" alt="Question 3 of 6: What kind of place? Six photos, from mountains to beach" /> | <img src="docs/screenshots/picks.webp" width="250" alt="The best trip picked by AI, with a photo, the price, the money left and a reason" /> |
 
-## Not sure where to go?
+|                                                         See what it costs                                                         |                                                                  Compare the routes                                                                   |                                                        See every step                                                         |
+| :-------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/costs.webp" width="250" alt="Goa by train instead of by flight, and how many hours longer it takes" /> | <img src="docs/screenshots/routes.webp" width="250" alt="Delhi to Leh in July: a photo, the search as a sentence, and routes with price and hours" /> | <img src="docs/screenshots/route.webp" width="250" alt="One route in detail: each bus, its fare, and what to keep in mind" /> |
 
-|                                                              Answer six questions                                                               |                                                            Get three places                                                            |                                                        See what it costs                                                         |
-| :---------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/question.png" width="250" alt="Question 3 of 6: What kind of place? Mountains, beach, cities and forts, and more" /> | <img src="docs/screenshots/picks.png" width="250" alt="Three places picked by AI, each with its price, the money left and a reason" /> | <img src="docs/screenshots/costs.png" width="250" alt="Goa by train: this takes 42 hours longer. Go by flight, or add 2 days" /> |
+## How a trip starts
 
-1. **Questions.** Where you start, how many days you have, what kind of place, India or another
-   country, how much you can spend, and when you go. The app remembers your city. You can add a wish in your own words, such as "snow, good for
+1. **Where are you now?** The first page asks only this. Tap one of 20 big cities, use your location, or
+   type any place. The app knows 3,643 cities and towns. If it does not know yours, such as a village,
+   or if you made a spelling mistake, AI finds a city close to it. The app remembers your city.
+2. **Five more questions.** How many days you have, what kind of place, India or another country, how
+   much you can spend, and when you go. You can add a wish in your own words, such as "snow, good for
    children".
-2. **Suggestions.** The app finds every place that fits your days and budget. AI picks the best three
+3. **Suggestions.** The app finds every place that fits your days and budget. AI picks the best three
    and says why.
-3. **Costs.** Travel, hotel, food, getting around and visa, for each person and for the group.
-4. **Another way to get there.** Pick the train instead of the flight, and the app tells you how many
+4. **Costs.** Travel, hotel, food, getting around and visa, for each person and for the group.
+5. **Another way to get there.** Pick the train instead of the flight, and the app tells you how many
    hours longer it takes and how much time you have left there. Then you change the transport, or add
    days. Both buttons show the new price.
+
+If you know where you want to go, tap its photo and see the ways to get there.
 
 ## What it does
 
@@ -32,29 +37,30 @@ six questions and suggests three places. It is one code base for the web, Androi
   shows the best three by price, by comfort, and by a mix of both.
 - **Tells you the bad parts too.** A night on a bus, 29 hours by road, or a climb that is too fast for
   your body.
-- **Knows the seasons.** In December it says which roads are closed or risky, and why.
-- **Suggests a place.** Mountains, beaches, old cities or spiritual places, in India and in seven
-  other countries.
+- **Knows the seasons.** In December it says which roads are closed or risky, and why. For each place it
+  shows the best months.
+- **Shows you the place.** Photos of all 24 places, and three things to see in each.
 - **Finds places in your budget.** Give it an amount and a number of days. It adds up travel, stay,
   food and visa, and shows what is left.
 - **Understands a sentence.** "3 days in the hills under ₹8,000" is enough. English, Hindi and Hinglish
   all work.
+- **Leads you to the tickets.** Fareway sells nothing. It opens Google Flights, IRCTC, redBus or Google
+  Hotels, where you check the price and book.
 - **Keeps your trips.** Sign up with an email or with Google, save routes, and delete your account
   whenever you want.
 
 ## More screens
 
-|                                                       Closed roads in winter                                                        |                                                  Places in your budget                                                   |                                                 Saved trips                                                 |
-| :---------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/winter.png" width="250" alt="A list of closed and risky roads to Leh in December, each with a reason" /> | <img src="docs/screenshots/budget.png" width="250" alt="Mountain places that fit a budget of 8,000 rupees and 3 days" /> | <img src="docs/screenshots/saved.png" width="250" alt="Three saved trips, each with its route as a line" /> |
+|                                                       Pick a place by its photo                                                       |                                                   Places in your budget                                                   |                                                        Closed roads in winter                                                        |
+| :-----------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/places.webp" width="250" alt="Where are you going? Photos of places that are at their best in December" /> | <img src="docs/screenshots/budget.webp" width="250" alt="Mountain places that fit a budget of 8,000 rupees and 3 days" /> | <img src="docs/screenshots/winter.webp" width="250" alt="A list of closed and risky roads to Leh in December, each with a reason" /> |
 
-|                                              Sign in                                              |                                                          On a wide screen                                                          |
-| :-----------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/sign-in.png" width="200" alt="Sign in with an email or with Google" /> | <img src="docs/screenshots/wide.png" width="560" alt="The home screen on a computer, with the map on a green board on the left" /> |
+|                                                 Saved trips                                                  |                                              Sign in                                               |                                                             On a wide screen                                                              |
+| :----------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/saved.webp" width="200" alt="Three saved trips, each with its route as a line" /> | <img src="docs/screenshots/sign-in.webp" width="200" alt="Sign in with an email or with Google" /> | <img src="docs/screenshots/wide.webp" width="460" alt="A trip to Udaipur on a computer: a wide photo with a green sign in front of it" /> |
 
-The map is not a picture. The app draws it from its own list of places, and your route draws itself on
-top. The road on the sign-in page drives for a few seconds and then
-stops. If a phone or computer is set to reduce motion, everything appears at once.
+The look comes from the green signs over Indian highways. If a phone or computer is set to reduce motion,
+everything appears at once.
 
 ## Start it
 
@@ -87,37 +93,25 @@ Accounts and saved trips are in a Postgres database at [Neon](https://neon.com).
 
 ### Turn on Google sign-in
 
-This part happens in your own Google account. It takes a few minutes and costs nothing.
+Only the owner of a Google account can create the key for this. It takes a few minutes and costs nothing.
 
-1. Open [Google Auth Platform](https://console.cloud.google.com/auth/overview), pick or create a
-   project, and click **Get started**.
-2. Enter the app name and your email. For the audience, choose **External**. Do not choose Personal:
-   then only your own account can sign in, and Google does not let you change it later.
-3. Open **Clients**, click **Create client**, and choose **Web application**. Use this type for the
-   phone app too, because the server talks to Google, not the phone.
-4. Under **Authorized redirect URIs**, add this address:
+```bash
+npm run google
+```
 
-   ```text
-   http://localhost:8081/api/auth/google/callback
-   ```
+This opens the right page at Google and shows you what to choose there. When you have downloaded the file
+that Google gives you, the command checks it, saves the two values in `.env.local`, and puts the app
+online again. After that, the sign-in page shows **Continue with Google**.
 
-   It must match exactly. If you start the app on another port, add that address as well.
+If Google shows `redirect_uri_mismatch`, an address in the Google console is different from the one in
+your browser. The console needs both of these, exactly as they are here:
 
-5. Click **Create** and copy the client ID and the client secret at once. Google shows the secret only
-   one time.
-6. Put both values in `.env.local`:
+```text
+https://fareway.expo.app/api/auth/google/callback
+http://localhost:8081/api/auth/google/callback
+```
 
-   ```text
-   GOOGLE_CLIENT_ID=...
-   GOOGLE_CLIENT_SECRET=...
-   ```
-
-7. Stop the server and start it again.
-
-Fareway asks Google only for the name and the email, so you do not need a list of test users.
-
-If Google shows `redirect_uri_mismatch`, the address in step 4 is different from the one in your
-browser. Check the port, and check `http` against `https`.
+Fareway asks Google only for the name and the email.
 
 ### Open it on a phone while you work on it
 
@@ -146,9 +140,9 @@ To install it, copy the file to an Android phone and open it there. Android asks
 open it with, such as Files or Chrome, may install other apps. Google Play Protect may also offer to
 scan it first, because it is not from the Play Store. Fareway runs on Android 7 and newer.
 
-|                                                                  The app opens here                                                                   |                                                                  One route                                                                  |                                                            Places in your budget                                                             |
-| :---------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/android-home.png" width="220" alt="Fareway on Android: the map and the sentence From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/android-route.png" width="220" alt="Fareway on Android: a bus to Manali and a shared taxi to Leh, with fares" /> | <img src="docs/screenshots/android-budget.png" width="220" alt="Fareway on Android: places that fit a budget of 10,000 rupees and 5 days" /> |
+|                                                                   The app opens here                                                                   |                                                                  One route                                                                   |                                                             Places in your budget                                                             |
+| :----------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the map and the sentence From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/android-route.webp" width="220" alt="Fareway on Android: a bus to Manali and a shared taxi to Leh, with fares" /> | <img src="docs/screenshots/android-budget.webp" width="220" alt="Fareway on Android: places that fit a budget of 10,000 rupees and 5 days" /> |
 
 ### The address of the server
 
@@ -228,8 +222,11 @@ The code is in [src/engine/budget.ts](src/engine/budget.ts).
 
 ### What the AI does
 
-The AI has two small jobs. Prices, hours and routes always come from the engine.
+The AI has three small jobs. Prices, hours and routes always come from the engine.
 
+- **It finds the place you typed**, when the app does not know the name. The AI says where the place is.
+  The server believes it only when the position, the state and the nearest big city fit together. Then
+  the trip starts from a city close by, and you see both names before you go on.
 - **It turns your sentence into a search.** The app checks every field and writes the reply itself.
 - **It picks three places from the list that already fits**, and gives a short reason for each. It
   can't name a place that is not in the list. A reason with a number, a price or a promise of safety is
@@ -249,6 +246,7 @@ one limit, so the three models give you the extra room, and extra keys are only 
 plan each model had 100 requests a day in December 2026, which makes about 300 AI answers a day.
 
 The code is in [src/server/balancer.ts](src/server/balancer.ts),
+[src/server/placePrompt.ts](src/server/placePrompt.ts),
 [src/server/askPrompt.ts](src/server/askPrompt.ts) and
 [src/server/suggestPrompt.ts](src/server/suggestPrompt.ts).
 
@@ -277,6 +275,7 @@ The screens and the server are in one project. Files that end in `+api.ts` in
 | `POST /api/auth/sign-up`, `sign-in`, `sign-out`    | Start and end a session                         |
 | `GET` or `DELETE /api/auth/me`                     | Who is signed in, or delete the account         |
 | `/api/auth/google`, then `/callback` and `/finish` | The three steps of Google sign-in               |
+| `POST /api/place`                                  | Finds a typed place with AI. Needs a session    |
 | `POST /api/ask`                                    | Turns a sentence into a search. Needs a session |
 | `POST /api/suggest`                                | AI picks three places. Needs a session          |
 | `GET` or `POST /api/trips`                         | List saved trips, or save one                   |
@@ -288,17 +287,18 @@ The screens and the server are in one project. Files that end in `+api.ts` in
 src/
   app/          Screens and API routes. Every file is an address.
     (auth)/     Sign in, sign up, and the return from Google
-    (app)/      Home, questions, suggestions, costs, routes, saved trips
+    (app)/      The first question and the others, suggestions, costs, routes, saved trips
     api/        The server
-  components/   The map, the sentence, buttons, sheets
+  components/   Photos, icons, the sentence, buttons, sheets
   engine/       Route engine, with tests
-  data/         Places and connections, each with a source
+  data/         Cities, places, connections and photos, each with a source
   server/       Accounts, Google, AI, database, with tests
   session/      Who is signed in, on the phone and in the browser
   saved/        The list of saved trips
   lib/          Small helpers that screens and server share
   theme.ts      Colours, sizes and timing
-scripts/        Terminal commands for the engine and the Android app
+scripts/        Terminal commands for the data, the engine, the Android app and the hosting
+assets/photos/  The photos of the places
 docs/           The screenshots in this file
 ```
 
@@ -306,19 +306,22 @@ docs/           The screenshots in this file
 
 ## Commands
 
-| Command                                      | What it does                                              |
-| -------------------------------------------- | --------------------------------------------------------- |
-| `npm run web`                                | Starts the app in the browser                             |
-| `npm start`                                  | Starts the server and shows the QR code for a phone       |
-| `npm run apk`                                | Builds the Android app into `apk/`                        |
-| `npm run deploy`                             | Puts the website and the server online                    |
-| `npm test`                                   | Tests for the engine and the server                       |
-| `npm run typecheck`, `npm run lint`          | Checks types and code style                               |
-| `npm run format`                             | Formats every file                                        |
-| `npm run check:data`                         | Checks every place and connection                         |
-| `npm run check:final`                        | Checks the results for real trips, and prints the numbers |
-| `npm run route -- delhi leh 7 1`             | Best routes in the terminal: from, to, month, people      |
-| `npm run budget -- delhi 5000 3 10 mountain` | Budget search: from, budget, days, month, type of place   |
+| Command                                      | What it does                                                       |
+| -------------------------------------------- | ------------------------------------------------------------------ |
+| `npm run web`                                | Starts the app in the browser                                      |
+| `npm start`                                  | Starts the server and shows the QR code for a phone                |
+| `npm run apk`                                | Builds the Android app into `apk/`                                 |
+| `npm run deploy`                             | Puts the website and the server online                             |
+| `npm run google`                             | Switches on Google sign-in                                         |
+| `npm test`                                   | Tests for the engine and the server                                |
+| `npm run typecheck`, `npm run lint`          | Checks types and code style                                        |
+| `npm run format`                             | Formats every file                                                 |
+| `npm run check:data`                         | Checks every place and connection                                  |
+| `npm run check:data -- all`                  | Also plans trips from all 3,643 cities                             |
+| `npm run photos`                             | Downloads the photos again, from the list in `scripts/photos.json` |
+| `npm run check:final`                        | Checks the results for real trips, and prints the numbers          |
+| `npm run route -- delhi leh 7 1`             | Best routes in the terminal: from, to, month, people               |
+| `npm run budget -- delhi 5000 3 10 mountain` | Budget search: from, budget, days, month, type of place            |
 
 ## Put it online
 
@@ -342,7 +345,7 @@ To host your own copy:
 3. Run `npx eas-cli@latest init`.
 4. The first time, run `npm run deploy -- --dev-domain your-name`. If the address says that nothing was
    found, wait a minute.
-5. For Google sign-in, add `https://your-name.expo.app/api/auth/google/callback` in the Google console.
+5. For Google sign-in, run `npm run google`. It uses the address from `app.json`.
 
 The free plan has two limits. A request gets only 10 milliseconds of computing time, so the pages are
 made in advance, the database hashes the passwords, and the phone or browser does the route search. And
@@ -353,12 +356,17 @@ for a small group of people. For more, Expo has paid plans.
 
 Every price and travel time is an estimate, so check before you book.
 
-The app covers 3 starting points, 24 destinations and 168 connections. 16 destinations are in India and
-8 are in other countries. For 115 connections a web search found a page with the fare and the time. The
-other 53 are our own estimates: 36 trips with your own car, worked out from the distance, and 17 where
-no clear fare was found.
-[DATA_TO_CHECK.md](DATA_TO_CHECK.md) lists them. In the app, each fare links to its source or says "Our
-own estimate".
+Trips start in 3,643 cities and towns, and go to 24 places: 16 in India and 8 in other countries.
+
+- **From Delhi, Jaipur and Chandigarh**, the app has a list of 168 connections. For 115 of them a web
+  search found a page with the fare and the time. The other 53 are our own estimates: 36 trips with your
+  own car, worked out from the distance, and 17 where no clear fare was found.
+  [DATA_TO_CHECK.md](DATA_TO_CHECK.md) lists them.
+- **From all other cities**, the app works out the fares and the times from the distance, and from how far
+  the closest airport and railway station are. These are rougher, and the app says so on every
+  page that uses them.
+
+Each fare links to its source or says "Our own estimate".
 
 The daily costs for hotel, food and getting around are our own estimates for simple travel. Visa rules
 are for people with an Indian passport, and they can change. Each one links to the page it is from.
@@ -368,11 +376,16 @@ are for people with an Indian passport, and they can change. Each one links to t
 - Tested in Chrome, and on Android 15 and 17 in an emulator. Nobody has tried it on a real phone yet,
   and the iPhone version has never been opened.
 - Google sign-in was tested with a stand-in for Google, not with a real client ID.
+- The links for tickets open the start page of IRCTC and redBus. You type the cities there again.
 - No "forgot password" and no check that an email is real. Both need a service that sends emails.
-- Trips start in Delhi, Jaipur or Chandigarh. Trips to other countries leave from Delhi, by flight, and
-  to Kathmandu also by bus.
 - No departure times, and a train that runs three days a week looks as if it runs every day.
 
-## License
+## Sources and license
 
-MIT. See [LICENSE](LICENSE).
+- Cities: [GeoNames](https://www.geonames.org/), CC BY 4.0. Airports:
+  [OurAirports](https://ourairports.com/data/), public domain. Railway stations:
+  [DataMeet](https://github.com/datameet/railways).
+- Photos: Wikimedia Commons. The page **Photos and data** in the app names every photographer and licence.
+- Icons: the shapes are from [Lucide](https://lucide.dev), ISC license.
+
+The code is under the MIT license. See [LICENSE](LICENSE).

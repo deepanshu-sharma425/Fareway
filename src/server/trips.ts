@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Month, Network } from '@/engine/types';
+import type { Month } from '@/engine/types';
 import type { NewTrip, SavedTrip } from '@/lib/savedTrip';
+import { legsOf } from '@/lib/trip';
 
 import type { Db } from './db';
 
@@ -11,21 +12,14 @@ const COLUMNS = 'id, from_id AS "from", to_id AS "to", month, travellers, route'
 const isWhole = (value: unknown, min: number, max: number): value is number =>
   Number.isInteger(value) && Number(value) >= min && Number(value) <= max;
 
-/** null unless it names real places and connections. */
-export function readTripBody(
-  network: Network,
-  body: Record<string, unknown> | null,
-): NewTrip | null {
+/** null unless it is a real route from one place to the other. */
+export function readTripBody(body: Record<string, unknown> | null): NewTrip | null {
   const { from, to, month, travellers, route } = body ?? {};
-  const start = network.places.find(({ id }) => id === from);
-  const end = network.places.find(({ id }) => id === to);
-  if (!start || !end || start === end) return null;
-  if (!isWhole(month, 1, 12) || !isWhole(travellers, 1, 6) || typeof route !== 'string')
-    return null;
-  const ids = route.split('~');
-  const isKnown = (id: string) => network.connections.some((connection) => connection.id === id);
-  if (ids.length > 6 || !ids.every(isKnown)) return null;
-  return { from: start.id, to: end.id, month: month as Month, travellers, route };
+  if (typeof from !== 'string' || typeof to !== 'string' || typeof route !== 'string') return null;
+  if (!isWhole(month, 1, 12) || !isWhole(travellers, 1, 6) || route.length > 1000) return null;
+  const legs = legsOf(route, from);
+  if (legs?.at(-1)?.to.id !== to || from === to) return null;
+  return { from, to, month: month as Month, travellers, route };
 }
 
 export function createTrips(db: Db, now = Date.now) {

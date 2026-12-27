@@ -118,4 +118,4 @@ export const routeNames = (routes: readonly Route[]) =>
   );
 
 export const allRoutes = (from: string, to: string, maxLegs?: number, net: Network = network) =>
-  listRoutes(buildGraph(net.places, net.connections), from, to, maxLegs);
+  listRoutes(buildGraph(net.places, net.connections), from, to, { maxLegs });

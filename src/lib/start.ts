@@ -1,8 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
+import { findCity } from '@/data/network';
 import { load, save } from '@/session/storage';
-
-import { STARTS } from './trip';
 
 const KEY = 'fareway.start';
 
@@ -37,6 +36,13 @@ export const useStart = (): string | null =>
     () => null,
   );
 
+/** For a page that opened with a city in its address: that one, until the person picks another. */
+export function useChangedStart(first: string): string {
+  const current = useStart();
+  const [before] = useState(current);
+  return current !== null && current !== before ? current : first;
+}
+
 /**
  * Reads the city from the last visit. Screens wait for it: home looks different with a city, and it
  * must not change its shape while it opens.
@@ -47,7 +53,7 @@ export function useSavedStart(): { isLoading: boolean } {
     load(KEY)
       .catch(() => null)
       .then((saved) => {
-        const known = STARTS.find(({ id }) => id === saved);
+        const known = findCity(saved);
         if (known && start === null) change(known.id);
         setIsLoading(false);
       });

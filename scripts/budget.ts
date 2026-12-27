@@ -1,5 +1,5 @@
 /** npm run budget -- delhi 5000 3 10 [mountain] */
-import { network } from '../src/data/network';
+import { getNetwork } from '../src/data/network';
 import { searchBudget } from '../src/engine/budget';
 import type { BudgetTrip } from '../src/engine/budget';
 import { formatRupees } from '../src/engine/prosCons';
@@ -23,7 +23,7 @@ function main([from, budgetText, daysText, monthText, tag]: string[]) {
   if (!(budget > 0) || !(days > 0)) throw new Error('Budget and days must be above zero');
 
   console.log(`From ${from}, ${formatRupees(budget)}, ${days} days, ${MONTHS[month - 1]}`);
-  const { trips, closest } = searchBudget(network, {
+  const { trips, closest } = searchBudget(getNetwork(from), {
     from,
     budget,
     days,

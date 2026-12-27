@@ -44,7 +44,7 @@ export function SaveButton({ trip }: { trip: NewTrip }) {
         style={styles.button}
       >
         {saved && <Animated.View entering={ZoomIn.duration(320).easing(ease)} style={styles.dot} />}
-        <Txt weight="medium" tone="green">
+        <Txt weight="semibold" tone="accent">
           {saved ? 'Saved' : 'Save'}
         </Txt>
       </Tap>

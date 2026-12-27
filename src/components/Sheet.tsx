@@ -7,6 +7,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { color, ease, GUTTER, WIDE } from '@/theme';
 
+import { OnPaper } from './Look';
 import { Txt } from './Txt';
 
 interface Props {
@@ -56,10 +57,12 @@ export function Sheet({ open, title, onClose, children }: Props) {
             panelStyle,
           ]}
         >
-          <Txt accessibilityRole="header" tone="soft" style={styles.title}>
-            {title}
-          </Txt>
-          <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+          <OnPaper>
+            <Txt accessibilityRole="header" size="title" weight="bold" style={styles.title}>
+              {title}
+            </Txt>
+            <ScrollView contentContainerStyle={styles.content}>{children}</ScrollView>
+          </OnPaper>
         </Animated.View>
       </View>
     </Modal>
@@ -74,7 +77,7 @@ const styles = StyleSheet.create({
   panel: {
     width: '100%',
     paddingTop: GUTTER,
-    backgroundColor: color.paper,
+    backgroundColor: color.white,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
   },

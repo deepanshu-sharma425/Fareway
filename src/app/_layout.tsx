@@ -21,7 +21,7 @@ const theme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    background: color.paper,
+    background: color.white,
     primary: color.green,
     text: color.ink,
   },
@@ -37,7 +37,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   return (
     <View style={[styles.page, styles.broken]}>
       <View style={styles.message}>
-        <Txt accessibilityRole="header" size="display" weight="medium">
+        <Txt accessibilityRole="header" size="display" weight="bold">
           Something broke
         </Txt>
         <Txt tone="soft">
@@ -87,7 +87,7 @@ function Screens() {
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: color.paper },
+  page: { flex: 1, backgroundColor: color.white },
   broken: { justifyContent: 'center', alignItems: 'center', padding: GUTTER },
   message: { width: '100%', maxWidth: 400, gap: 16 },
 });

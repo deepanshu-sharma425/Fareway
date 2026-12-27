@@ -1,21 +1,25 @@
 import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { Page } from '@/components/Page';
+import { BookingRow } from '@/components/BookingRow';
+import { modeIcon } from '@/components/Icon';
+import { Columns, Page } from '@/components/Page';
 import { SaveButton } from '@/components/SaveButton';
 import { Tap } from '@/components/Tap';
 import { legDelay, StopDot, Track } from '@/components/Track';
 import { Txt } from '@/components/Txt';
-import { network } from '@/data/network';
-import { formatRupees } from '@/engine/prosCons';
+import { getNetwork } from '@/data/network';
+import { PLACE_PHOTOS } from '@/data/photos';
+import { formatRupees, mayNeedChange } from '@/engine/prosCons';
 import { searchTrip } from '@/engine/searchTrip';
 import { pricePerPerson } from '@/engine/totals';
 import type { Leg, Note, Place } from '@/engine/types';
+import { ticketLink } from '@/lib/booking';
 import { hasServer } from '@/lib/server';
 import { countText, hoursText, MONTH_NAMES, peopleText, readTrip, routeId } from '@/lib/trip';
-import { color, ease } from '@/theme';
+import { ease, looks, WIDE } from '@/theme';
 
 const range = (min: number, max: number) =>
   Math.round(min) === Math.round(max)
@@ -25,10 +29,11 @@ const range = (min: number, max: number) =>
 const isLink = (source: string) => /^https:\/\//.test(source);
 
 export default function RouteDetails() {
+  const isWide = useWindowDimensions().width >= WIDE;
   const params = useLocalSearchParams();
   const { from, to, month, travellers } = readTrip(params);
   const route = useMemo(() => {
-    const { top } = searchTrip(network, { from, to, month, travellers });
+    const { top } = searchTrip(getNetwork(from), { from, to, month, travellers });
     return Object.values(top)
       .flat()
       .find(({ legs }) => routeId(legs) === params.id);
@@ -41,25 +46,19 @@ export default function RouteDetails() {
   const { legs, totals, pros, cons } = route;
   const facts = [
     `About ${hoursText(totals.hours)}`,
-    totals.changes === 0 ? 'no changes' : countText(totals.changes, 'change'),
+    ...(totals.changes > 0 ? [countText(totals.changes, 'change')] : []),
+    ...(totals.changes === 0 && !mayNeedChange(legs) ? ['no changes'] : []),
     ...(totals.nights.length > 0 ? [countText(totals.nights.length, 'night stay')] : []),
   ].join(', ');
 
-  return (
-    <Page
-      title={range(totals.priceMin, totals.priceMax)}
-      subtitle={`Estimate per person. ${facts}.`}
-      action={
-        hasServer && <SaveButton trip={{ from, to, month, travellers, route: routeId(legs) }} />
-      }
-    >
+  const timeline = (
+    <>
       {travellers > 1 && (
         <Txt tone="soft" style={styles.group}>
           {range(totals.priceMin * travellers, totals.priceMax * travellers)} for{' '}
           {peopleText(travellers)}
         </Txt>
       )}
-
       <View style={styles.timeline}>
         {legs.map((leg, index) => (
           <TimelineLeg
@@ -72,12 +71,62 @@ export default function RouteDetails() {
         ))}
         <TimelineStop place={legs[legs.length - 1].to} delay={legDelay(legs.length)} isEnd />
       </View>
+    </>
+  );
 
+  const advice = (
+    <>
       <Notes title="Good" notes={pros} delay={200} />
       <Notes title="Keep in mind" notes={cons} delay={280} />
-      <Txt size="small" tone="soft" style={styles.group}>
-        Prices for {MONTH_NAMES[month - 1]} can change. Check them before you book.
-      </Txt>
+      {legs.some(ticketLink) && (
+        <Animated.View
+          entering={FadeInDown.duration(420).delay(360).easing(ease)}
+          style={styles.notes}
+        >
+          <Txt accessibilityRole="header" size="title" weight="bold">
+            Book it
+          </Txt>
+          <View>
+            {legs.map((leg) => {
+              const link = ticketLink(leg);
+              return (
+                link && (
+                  <BookingRow
+                    key={leg.connection.id}
+                    icon={modeIcon(leg.connection.mode)}
+                    text={`${leg.from.name} to ${leg.to.name}`}
+                    link={link}
+                  />
+                )
+              );
+            })}
+          </View>
+          <Txt size="small" tone="soft" style={styles.group}>
+            Fareway sells nothing. Prices for {MONTH_NAMES[month - 1]} can change, so check them on
+            these sites.
+          </Txt>
+        </Animated.View>
+      )}
+    </>
+  );
+
+  return (
+    <Page
+      title={range(totals.priceMin, totals.priceMax)}
+      subtitle={`Estimate per person. ${facts}.`}
+      photo={PLACE_PHOTOS[to]}
+      action={
+        hasServer && <SaveButton trip={{ from, to, month, travellers, route: routeId(legs) }} />
+      }
+    >
+      {isWide ? (
+        <Columns side={advice}>{timeline}</Columns>
+      ) : (
+        <>
+          {timeline}
+          {advice}
+        </>
+      )}
     </Page>
   );
 }
@@ -89,7 +138,7 @@ function TimelineStop(props: { place: Place; delay: number; isEnd?: boolean }) {
       <View style={styles.rail}>
         <StopDot delay={delay} isEnd={isEnd} />
       </View>
-      <Txt weight="semibold">
+      <Txt weight="bold">
         {place.name}
         <Txt tone="soft"> {place.altitudeM.toLocaleString('en-IN')} m</Txt>
       </Txt>
@@ -128,7 +177,7 @@ function TimelineLeg(props: { leg: Leg; index: number; travellers: number; night
               hitSlop={{ top: 14, bottom: 14, right: 14 }}
               style={styles.source}
             >
-              <Txt size="small" weight="medium" tone="green">
+              <Txt size="small" weight="semibold" tone="accent">
                 See where this fare is from
               </Txt>
             </Tap>
@@ -149,7 +198,7 @@ function Notes({ title, notes, delay }: { title: string; notes: readonly Note[];
       entering={FadeInDown.duration(420).delay(delay).easing(ease)}
       style={styles.notes}
     >
-      <Txt accessibilityRole="header" weight="semibold">
+      <Txt accessibilityRole="header" size="title" weight="bold">
         {title}
       </Txt>
       {notes.map(({ text, detail }) => (
@@ -171,5 +220,5 @@ const styles = StyleSheet.create({
   railTall: { height: 'auto', marginVertical: -7 },
   leg: { flex: 1, paddingTop: 4, paddingBottom: 24, gap: 2 },
   source: { alignSelf: 'flex-start' },
-  notes: { paddingVertical: 20, gap: 6, borderTopWidth: 1, borderTopColor: color.line },
+  notes: { paddingVertical: 20, gap: 6, borderTopWidth: 1, borderTopColor: looks.paper.line },
 });

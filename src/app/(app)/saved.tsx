@@ -4,18 +4,20 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { Page } from '@/components/Page';
+import { Picture } from '@/components/Picture';
 import { Tap } from '@/components/Tap';
 import { RouteLine } from '@/components/Track';
 import { TravelLine } from '@/components/TravelLine';
 import { Txt } from '@/components/Txt';
-import { network } from '@/data/network';
+import { findCity, getNetwork } from '@/data/network';
+import { PLACE_PHOTOS } from '@/data/photos';
 import { formatRupees } from '@/engine/prosCons';
 import { findPlace } from '@/engine/searchTrip';
 import { getTotals } from '@/engine/totals';
 import type { SavedTrip } from '@/lib/savedTrip';
 import { hoursText, legsOf, MONTH_NAMES, peopleText } from '@/lib/trip';
 import { messageOf, useSavedTrips } from '@/saved/SavedTripsProvider';
-import { color, ease } from '@/theme';
+import { ease, looks } from '@/theme';
 
 export default function Saved() {
   const { trips, problem, reload } = useSavedTrips();
@@ -27,7 +29,7 @@ export default function Saved() {
         <View accessibilityLiveRegion="polite">
           <Txt>{problem}</Txt>
           <Tap onPress={reload} style={styles.action}>
-            <Txt weight="medium" tone="green">
+            <Txt weight="semibold" tone="accent">
               Try again
             </Txt>
           </Tap>
@@ -59,7 +61,7 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
   const { id, from, to, month, travellers, route } = trip;
   const legs = legsOf(route, from);
   const totals = legs && getTotals(legs, travellers);
-  const title = `${findPlace(network, from).name} to ${findPlace(network, to).name}`;
+  const title = `${findCity(from)?.name ?? from} to ${findPlace(getNetwork(from), to).name}`;
 
   async function removeTrip() {
     setBusy(true);
@@ -73,18 +75,21 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
 
   const about = (
     <>
-      <View style={styles.numbers}>
-        <Txt size="title" weight="medium">
-          {title}
+      {to in PLACE_PHOTOS && <Picture photo={PLACE_PHOTOS[to]} style={styles.photo} />}
+      <View style={styles.texts}>
+        <View style={styles.numbers}>
+          <Txt size="title" weight="bold" style={styles.title}>
+            {title}
+          </Txt>
+          {totals && <Txt style={styles.hours}>{hoursText(totals.hours)}</Txt>}
+        </View>
+        {legs && <RouteLine legs={legs} delay={delay} />}
+        <Txt style={styles.tabular}>
+          {totals
+            ? `${formatRupees(totals.priceMin)} to ${formatRupees(totals.priceMax)} per person`
+            : 'This route is not in Fareway any more.'}
         </Txt>
-        {totals && <Txt style={styles.tabular}>{hoursText(totals.hours)}</Txt>}
       </View>
-      {legs && <RouteLine legs={legs} delay={delay} />}
-      <Txt style={styles.tabular}>
-        {totals
-          ? `${formatRupees(totals.priceMin)} to ${formatRupees(totals.priceMax)} per person`
-          : 'This route is not in Fareway any more.'}
-      </Txt>
     </>
   );
 
@@ -102,7 +107,7 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
       ) : (
         <View style={styles.about}>{about}</View>
       )}
-      <View style={styles.numbers}>
+      <View style={styles.footer}>
         <Txt tone="soft">
           {MONTH_NAMES[month - 1]}, {peopleText(travellers)}
         </Txt>
@@ -112,7 +117,7 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
           accessibilityLabel={`Remove ${title}`}
           style={styles.action}
         >
-          <Txt weight="medium" tone="soft">
+          <Txt weight="semibold" tone="soft">
             Remove
           </Txt>
         </Tap>
@@ -127,14 +132,24 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
 }
 
 const styles = StyleSheet.create({
-  row: { paddingTop: 20, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: color.line },
-  about: { gap: 8 },
+  row: {
+    paddingTop: 20,
+    paddingBottom: 8,
+    borderBottomWidth: 1,
+    borderBottomColor: looks.paper.line,
+  },
+  about: { flexDirection: 'row', gap: 18 },
+  photo: { width: 104, height: 104 },
+  texts: { flex: 1, gap: 4 },
   numbers: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     justifyContent: 'space-between',
     columnGap: 16,
   },
+  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  title: { flexShrink: 1 },
+  hours: { flexShrink: 0, fontVariant: ['tabular-nums'] },
   tabular: { fontVariant: ['tabular-nums'] },
   action: { height: 48, justifyContent: 'center', alignSelf: 'flex-start' },
 });

@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     borderRadius: STOP / 2,
     borderWidth: 1.75,
     borderColor: color.ink,
-    backgroundColor: color.paper,
+    backgroundColor: color.white,
   },
   end: { backgroundColor: color.yellow },
 });

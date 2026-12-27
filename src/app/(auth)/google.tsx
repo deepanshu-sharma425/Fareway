@@ -2,10 +2,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { SignPage } from '@/components/Page';
 import { TravelLine } from '@/components/TravelLine';
 import { Txt } from '@/components/Txt';
 import { useSession } from '@/session/SessionProvider';
-import { GUTTER } from '@/theme';
 
 /** Google sends the person back here, with a code or with the reason why it did not work. */
 export default function GoogleReturn() {
@@ -22,18 +22,24 @@ export default function GoogleReturn() {
   }, [code, error, finishGoogle]);
 
   return (
-    <View style={styles.page}>
+    <SignPage>
       <View style={styles.content} accessibilityLiveRegion="polite">
-        <Txt size="title" weight="medium">
+        <Txt size="title" weight="bold">
           Signing you in
         </Txt>
         <TravelLine active={false} busy />
       </View>
-    </View>
+    </SignPage>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: GUTTER },
-  content: { width: '100%', maxWidth: 240, gap: 16 },
+  content: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 240,
+    alignSelf: 'center',
+    justifyContent: 'center',
+    gap: 16,
+  },
 });

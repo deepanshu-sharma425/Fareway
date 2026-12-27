@@ -134,7 +134,7 @@ for (const start of starts) {
   for (const end of ends) {
     const graph = buildGraph(network.places, network.connections);
     let listed = Infinity;
-    for (const legs of listRoutes(graph, start.id, end.id, network.places.length)) {
+    for (const legs of listRoutes(graph, start.id, end.id, { maxLegs: network.places.length })) {
       listed = Math.min(listed, getTotals(legs, 1).ticketPrice);
     }
     const found = cheapestTicket(graph, start.id, end.id, 1);

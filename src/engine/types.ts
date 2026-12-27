@@ -59,6 +59,8 @@ export interface Connection {
   closedReason?: string;
   /** Highest pass on the road. Used for the altitude warning only. */
   highestPointM?: number;
+  /** Set for an estimate, when nobody checked that a direct train or flight exists. */
+  mayNeedChange?: boolean;
   /** A link, or a sentence that says how the number was estimated. */
   source: string;
   /** YYYY-MM-DD */
@@ -69,6 +71,8 @@ export interface Connection {
 export interface Network {
   places: readonly Place[];
   connections: readonly Connection[];
+  /** The most legs in one route, when that is not the usual number. */
+  maxLegs?: number;
 }
 
 /** One connection, used in one direction. */

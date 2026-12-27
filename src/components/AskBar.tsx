@@ -6,9 +6,8 @@ import { ApiError } from '@/lib/api';
 import { ASK_MAX_LENGTH, problemText } from '@/lib/ask';
 import type { AskResult, AskSearch } from '@/lib/ask';
 import { useSession } from '@/session/SessionProvider';
-import { color } from '@/theme';
-
 import { Arrow } from './Arrow';
+import { useLook } from './Look';
 import { Tap } from './Tap';
 import { TravelLine } from './TravelLine';
 import { textStyle, Txt } from './Txt';
@@ -16,6 +15,7 @@ import { textStyle, Txt } from './Txt';
 /** Turns a sentence into a search with AI. The numbers still come from the route engine. */
 export function AskBar({ onUnderstood }: { onUnderstood: (search: AskSearch) => void }) {
   const { request } = useSession();
+  const look = useLook();
   const [text, setText] = useState('');
   const [reply, setReply] = useState('');
   const [busy, setBusy] = useState(false);
@@ -40,8 +40,8 @@ export function AskBar({ onUnderstood }: { onUnderstood: (search: AskSearch) => 
 
   return (
     <View>
-      <Txt size="small" tone={isFocused ? 'green' : 'soft'}>
-        Or describe it, and AI sets up the search
+      <Txt size="small" tone={isFocused ? 'accent' : 'soft'}>
+        Or describe your trip, and AI sets it up
       </Txt>
       <View style={styles.row}>
         <TextInput
@@ -54,10 +54,10 @@ export function AskBar({ onUnderstood }: { onUnderstood: (search: AskSearch) => 
           editable={!busy}
           maxLength={ASK_MAX_LENGTH}
           placeholder="3 days in the hills under ₹8,000"
-          placeholderTextColor={color.soft}
-          selectionColor={color.green}
+          placeholderTextColor={look.soft}
+          selectionColor={look.accent}
           returnKeyType="search"
-          style={styles.input}
+          style={[textStyle(look), styles.input]}
         />
         <Tap
           onPress={submit}
@@ -65,7 +65,7 @@ export function AskBar({ onUnderstood }: { onUnderstood: (search: AskSearch) => 
           accessibilityLabel="Search"
           style={styles.send}
         >
-          <Arrow to="right" tint={text.trim() ? color.green : color.soft} />
+          <Arrow to="right" tint={text.trim() ? look.accent : look.soft} />
         </Tap>
       </View>
       <TravelLine active={isFocused} busy={busy} />
@@ -83,12 +83,11 @@ export function AskBar({ onUnderstood }: { onUnderstood: (search: AskSearch) => 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   input: {
-    ...textStyle({}),
     lineHeight: undefined,
     flex: 1,
     height: 48,
     padding: 0,
-    // Web only: the green line already shows the focus. Browsers draw the "auto" style at any width.
+    // Web only: the line below already shows the focus. Browsers draw the "auto" style at any width.
     outlineStyle: 'solid',
     outlineWidth: 0,
   },

@@ -5,7 +5,6 @@ import { getSystemPrompt, readAnswer } from '../askPrompt';
 const EMPTY = {
   from: null,
   to: null,
-  otherFrom: null,
   otherTo: null,
   month: null,
   travellers: null,
@@ -19,7 +18,7 @@ const read = (answer: object) => readAnswer(network, { ...EMPTY, ...answer });
 
 describe('readAnswer', () => {
   it('reads a trip', () => {
-    expect(read({ kind: 'trip', from: 'delhi', to: 'leh', month: 7, filter: 'price' })).toEqual({
+    expect(read({ kind: 'trip', from: 'Delhi', to: 'leh', month: 7, filter: 'price' })).toEqual({
       kind: 'trip',
       from: 'delhi',
       to: 'leh',
@@ -55,23 +54,29 @@ describe('readAnswer', () => {
       place: 'Pune',
       end: 'to',
     });
-    expect(read({ kind: 'trip', to: 'leh', otherFrom: 'Mumbai' })).toEqual({
+    expect(read({ kind: 'trip', to: 'leh', from: 'Kasol' })).toEqual({
       kind: 'notCovered',
-      place: 'Mumbai',
+      place: 'Kasol',
       end: 'from',
     });
-    expect(read({ kind: 'trip', otherFrom: 'Mumbai', otherTo: 'Pune' })).toMatchObject({
+    expect(read({ kind: 'trip', from: 'Kasol', otherTo: 'Pune' })).toMatchObject({
       place: 'Pune',
     });
   });
 
   it('never says that we do not cover a place we have', () => {
-    expect(read({ kind: 'trip', otherFrom: 'Delhi', otherTo: 'Manali' })).toMatchObject({
+    expect(read({ kind: 'trip', from: 'New Delhi', otherTo: 'Manali' })).toMatchObject({
       kind: 'trip',
       from: 'delhi',
       to: 'manali',
     });
     expect(read({ kind: 'trip', to: 'leh', otherTo: 'Ladakh' })).toMatchObject({ to: 'leh' });
+  });
+
+  it('knows every city in the list as a start, also by an old name', () => {
+    expect(read({ kind: 'trip', to: 'leh', from: 'Bombay' })).toMatchObject({ from: 'mumbai' });
+    expect(read({ kind: 'budget', from: 'Pune', days: 3 })).toMatchObject({ from: 'pune' });
+    expect(read({ kind: 'trip', to: 'varanasi', from: 'Banaras' })).toEqual({ kind: 'unclear' });
   });
 
   it('does not take a type of place for a name', () => {

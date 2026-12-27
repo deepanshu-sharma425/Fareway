@@ -6,7 +6,9 @@ import { connection, network, place } from './testNetwork';
 
 /** Cheapest ticket in the full list, with no leg limit and no detour rule. */
 function cheapestInList(net: Network, from: string, to: string, travellers: number) {
-  const routes = listRoutes(buildGraph(net.places, net.connections), from, to, Infinity);
+  const routes = listRoutes(buildGraph(net.places, net.connections), from, to, {
+    maxLegs: Infinity,
+  });
   return routes.length === 0
     ? null
     : Math.min(...routes.map((route) => getTotals(route, travellers).ticketPrice));

@@ -33,6 +33,9 @@ export const ALTITUDE_NOTE: Note = {
 export const hasAltitudeRisk = ({ legs, totals }: Candidate) =>
   totals.fastClimb || crossesHighPass(legs);
 
+export const mayNeedChange = (route: Route) =>
+  route.some(({ connection }) => connection.mayNeedChange);
+
 function nearClosedSeason(route: Route, month: Month): boolean {
   return route
     .filter(isRoad)
@@ -60,6 +63,7 @@ export function getCons(
   if (totals.changes >= CONFIG.cons.manyChanges) {
     cons.push({ text: `${totals.changes} changes on the way` });
   }
+  if (mayNeedChange(legs)) cons.push({ text: 'It can need one more change on the way' });
   if (legs.some((leg) => leg.connection.mode === 'bus' && leg.connection.overnight)) {
     cons.push({ text: 'A night on the bus' });
   }
@@ -100,7 +104,7 @@ export function getPros(route: Candidate, winners: Winners): Note[] {
 
   if (route === winners.cheapest) pros.push({ text: 'Cheapest way there' });
   if (route === winners.fastest) pros.push({ text: 'Fastest way there' });
-  if (totals.changes === 0) pros.push({ text: 'No changes' });
+  if (totals.changes === 0 && !mayNeedChange(legs)) pros.push({ text: 'No changes' });
 
   const destination = legs[legs.length - 1].to;
   const arrivesHigh = destination.altitudeM > CONFIG.fastClimb.aboveM;
