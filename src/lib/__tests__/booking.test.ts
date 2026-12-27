@@ -31,3 +31,21 @@ test('hotels are searched with the state, and a place that is its own state only
   expect(search('leh')).toBe('hotels in Leh, Ladakh');
   expect(search('goa')).toBe('hotels in Goa');
 });
+
+test('with dates, flights and hotels open for these days', () => {
+  const days = { leaves: '2027-01-15', back: '2027-01-20' };
+  const flight = new URL(ticketLink(legBy('flight'), days)!.url);
+  expect(flight.searchParams.get('q')).toBe(
+    'Flights from Delhi to Port Blair on 2027-01-15 through 2027-01-20',
+  );
+  const stay = { checkIn: '2027-01-15', checkOut: '2027-01-20', travellers: 3 };
+  const hotel = new URL(hotelLink(placeOf('leh'), stay).url);
+  expect(hotel.host).toBe('www.booking.com');
+  expect(Object.fromEntries(hotel.searchParams)).toEqual({
+    ss: 'Leh, Ladakh',
+    checkin: '2027-01-15',
+    checkout: '2027-01-20',
+    group_adults: '3',
+    no_rooms: '2',
+  });
+});

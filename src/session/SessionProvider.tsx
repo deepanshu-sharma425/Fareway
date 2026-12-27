@@ -24,6 +24,8 @@ interface SessionContext {
   user: User | null;
   signIn: (form: Omit<AccountForm, 'name'>) => Promise<void>;
   signUp: (form: AccountForm) => Promise<void>;
+  /** Signs in with the code from the email and a new password. */
+  resetPassword: (form: { email: string; code: string; password: string }) => Promise<void>;
   /** Opens Google. The /google screen does the rest when the person comes back. */
   startGoogle: () => Promise<void>;
   finishGoogle: (code: string) => Promise<void>;
@@ -123,6 +125,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       user: session?.user ?? null,
       signIn: async (form) => change(await api<Session>('/api/auth/sign-in', { body: form })),
       signUp: async (form) => change(await api<Session>('/api/auth/sign-up', { body: form })),
+      resetPassword: async (form) => change(await api<Session>('/api/auth/reset', { body: form })),
       startGoogle,
       finishGoogle,
       signOut: () => {

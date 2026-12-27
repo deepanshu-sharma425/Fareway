@@ -42,17 +42,17 @@ const GOOGLE_PROBLEMS: Record<GoogleProblem, string> = {
   failed: 'Google sign-in did not work. Try again.',
 };
 
-/** Shows the Google button when the server is ready for it. In development it always shows. */
-function useHasGoogle() {
+/** Google and emails need keys, so ask the server if it has them. In development both always show. */
+function useIsReady(path: string) {
   const [isReady, setIsReady] = useState(__DEV__);
   useEffect(() => {
-    api<{ ready: boolean }>('/api/auth/google').then(
+    api<{ ready: boolean }>(path).then(
       ({ ready }) => setIsReady(ready || __DEV__),
       () => {
         // Without a connection the email form explains the problem.
       },
     );
-  }, []);
+  }, [path]);
   return isReady;
 }
 
@@ -61,7 +61,8 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   const isSignUp = mode === 'sign-up';
   const { signIn, signUp, startGoogle } = useSession();
   const params = useLocalSearchParams<{ google?: string }>();
-  const hasGoogle = useHasGoogle();
+  const hasGoogle = useIsReady('/api/auth/google');
+  const canReset = useIsReady('/api/auth/forgot');
 
   const [form, setForm] = useState<AccountForm>({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState<FormErrors>({});
@@ -173,6 +174,11 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
             returnKeyType="go"
             onSubmitEditing={submit}
           />
+          {!isSignUp && canReset && (
+            <TextLink href="/forgot" style={styles.forgot}>
+              Forgot password?
+            </TextLink>
+          )}
         </View>
         {shownMessage !== '' && (
           <Animated.View entering={FadeIn.duration(200)} accessibilityLiveRegion="polite">
@@ -225,6 +231,7 @@ const styles = StyleSheet.create({
   brandWide: { ...tight(128, 132), letterSpacing: -5 },
   form: { width: '100%', maxWidth: 440, marginTop: 32, gap: 24 },
   fields: { gap: 20 },
+  forgot: { marginTop: -16, marginBottom: -12 },
   buttons: { gap: 12 },
   other: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

@@ -410,11 +410,11 @@ export const PLACE_PHOTOS: Record<string, Photo> = {
   dalhousie: {
     small: require('../../assets/photos/dalhousie.webp'),
     large: require('../../assets/photos/dalhousie-large.webp'),
-    alt: 'Hills around Dalhousie',
-    tint: '#a8b8c8',
-    by: 'Arkadeep Meta',
+    alt: 'Snowy peaks in the evening light, from Dalhousie',
+    tint: '#182848',
+    by: 'Tejamamidiphotography',
     license: 'CC BY-SA 4.0',
-    page: 'https://commons.wikimedia.org/wiki/File:Dalhouise_1.jpg',
+    page: 'https://commons.wikimedia.org/wiki/File:Dalhousie_mountain_view.jpg',
   },
   kasauli: {
     small: require('../../assets/photos/kasauli.webp'),

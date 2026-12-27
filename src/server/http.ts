@@ -5,6 +5,7 @@ import { openDb } from './db';
 import { createGoogleSignIn } from './google';
 import { keep } from './keep';
 import { createLimiter } from './limit';
+import { createGroups } from './groups';
 import { createTrips } from './trips';
 
 const getDb = () =>
@@ -16,13 +17,23 @@ const getDb = () =>
 
 export const getAccounts = () => createAccounts(getDb());
 export const getTrips = () => createTrips(getDb());
+export const getGroups = () => createGroups(getDb());
 
 const MINUTE_MS = 60 * 1000;
 export const getSignInLimiter = () => createLimiter(getDb(), 'sign-in', 8, 15 * MINUTE_MS);
 /** Per network. It is high, because in India many phones share one address. */
 export const getSignUpLimiter = () => createLimiter(getDb(), 'sign-up', 30, 60 * MINUTE_MS);
+/** For codes by email. The free plan sends a few hundred emails a day, to everyone together. */
+export const getCodeLimiter = () => createLimiter(getDb(), 'code', 4, 30 * MINUTE_MS);
+export const getCodeNetworkLimiter = () => createLimiter(getDb(), 'code-net', 20, 60 * MINUTE_MS);
 /** The free AI quota is small, so one person can't use all of it. */
 export const getAiLimiter = () => createLimiter(getDb(), 'ai', 20, 60 * MINUTE_MS);
+
+/** Votes need no account, so this keeps one link from filling the database. */
+export const getVoteLimiter = () => createLimiter(getDb(), 'vote', 120, 60 * MINUTE_MS);
+export const getGroupLimiter = () => createLimiter(getDb(), 'group', 20, 60 * MINUTE_MS);
+/** Each question about fares goes to another company. */
+export const getFareLimiter = () => createLimiter(getDb(), 'fare', 60, 60 * MINUTE_MS);
 
 /** null until both values from the Google console are in the settings. */
 export function getGoogle() {

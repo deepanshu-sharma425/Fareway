@@ -16,6 +16,7 @@ export default function AuthLayout() {
     >
       <Stack.Screen name="sign-in" options={{ title: 'Sign in | Fareway' }} />
       <Stack.Screen name="sign-up" options={{ title: 'Sign up | Fareway' }} />
+      <Stack.Screen name="forgot" options={{ title: 'New password | Fareway' }} />
       <Stack.Screen name="google" options={{ title: 'Signing in | Fareway' }} />
     </Stack>
   );

@@ -35,6 +35,13 @@ const TABLES = [
     code_hash TEXT UNIQUE,
     expires_at BIGINT NOT NULL
   )`,
+  // A code by email for someone who forgot the password. One for each person at a time.
+  `CREATE TABLE IF NOT EXISTS resets (
+    user_id TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
+    code_hash TEXT NOT NULL,
+    tries INTEGER NOT NULL,
+    ends_at BIGINT NOT NULL
+  )`,
   `CREATE TABLE IF NOT EXISTS trips (
     id TEXT PRIMARY KEY,
     position BIGINT GENERATED ALWAYS AS IDENTITY,
@@ -46,6 +53,23 @@ const TABLES = [
     route TEXT NOT NULL,
     created_at BIGINT NOT NULL,
     UNIQUE (user_id, from_id, to_id, month, travellers, route)
+  )`,
+  // A few trips that friends vote on. plan is the answers as JSON, and places the ids of the trips.
+  `CREATE TABLE IF NOT EXISTS groups (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL REFERENCES users (id) ON DELETE CASCADE,
+    plan TEXT NOT NULL,
+    places TEXT NOT NULL,
+    ends_at BIGINT NOT NULL
+  )`,
+  'CREATE INDEX IF NOT EXISTS groups_by_owner ON groups (owner_id)',
+  `CREATE TABLE IF NOT EXISTS votes (
+    group_id TEXT NOT NULL REFERENCES groups (id) ON DELETE CASCADE,
+    voter_hash TEXT NOT NULL,
+    name TEXT NOT NULL,
+    place TEXT NOT NULL,
+    voted_at BIGINT NOT NULL,
+    PRIMARY KEY (group_id, voter_hash)
   )`,
   // How often someone tried something. See limit.ts.
   `CREATE TABLE IF NOT EXISTS tries (
@@ -59,6 +83,7 @@ export async function createTables(db: Db): Promise<void> {
   // One question in place of many, because the database can be far away.
   const [found] = await db<{ ready: boolean }>(
     `SELECT to_regclass('tries') IS NOT NULL
+       AND to_regclass('votes') IS NOT NULL AND to_regclass('resets') IS NOT NULL
        AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pgcrypto') AS ready`,
   );
   if (found.ready) return;
@@ -68,7 +93,16 @@ export async function createTables(db: Db): Promise<void> {
 /** Connects to the Postgres database at this address. The tables are made on first use. */
 export function openDb(address: string): Db {
   const sql = neon(address);
-  const run = ((statement, values) => sql.query(statement, values)) as Db;
+  const run = (async (statement, values) => {
+    try {
+      return await sql.query(statement, values);
+    } catch (error) {
+      // A lost connection. Only a question is asked again, because a change may have arrived.
+      const isLost = error instanceof Error && error.message.startsWith('Error connecting');
+      if (!isLost || !statement.trimStart().startsWith('SELECT')) throw error;
+      return sql.query(statement, values);
+    }
+  }) as Db;
   let ready: Promise<void> | null = null;
 
   return async (statement, values) => {

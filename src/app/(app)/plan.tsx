@@ -260,7 +260,10 @@ function HotelQuestion(props: { plan: Plan; onAnswer: (hotel: Plan['hotel']) => 
   const title = 'What kind of hotel?';
   return (
     <>
-      <Question title={title} note="For one person and one night, in most places. Our own estimate." />
+      <Question
+        title={title}
+        note="For one person and one night, in most places. Our own estimate."
+      />
       <Options
         label={title}
         options={HOTELS.map(({ value, name }) => ({ value, name, detail: nightText(plan, value) }))}

@@ -9,7 +9,15 @@ import { getConfig } from 'expo/config';
 const ROOT = resolve(__dirname, '..');
 
 /** Everything the server needs. Other settings, like the Android key password, stay here. */
-const NAMES = ['DATABASE_URL', 'GROQ_API_KEYS', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET'];
+const NAMES = [
+  'DATABASE_URL',
+  'GROQ_API_KEYS',
+  'GOOGLE_CLIENT_ID',
+  'GOOGLE_CLIENT_SECRET',
+  'BREVO_API_KEY',
+  'BREVO_SENDER',
+  'TRAVELPAYOUTS_TOKEN',
+];
 
 function run(args: string[], options: { input?: string; env?: Record<string, string> } = {}) {
   const { status, error } = spawnSync('npx', args, {

@@ -59,6 +59,7 @@
     "apk": "tsx scripts/apk.ts",
     "deploy": "tsx scripts/deploy.ts",
     "google": "tsx scripts/google.ts",
+    "brevo": "tsx scripts/brevo.ts",
     "photos": "tsx scripts/photos.ts && prettier --write src/data/photos.ts"
   },
   "private": true,

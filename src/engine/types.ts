@@ -26,6 +26,27 @@ export type RouteTag = 'Cheapest' | 'Fastest' | 'Most comfortable';
 /** How much a place has of something, and what it is. 3 is a reason to go there. */
 export type Offer = readonly [level: 1 | 2 | 3, what: string];
 
+/** Sunday is 0, as in Date. */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+/** 1 is quiet, and 4 is as full as it gets. */
+export type Crowd = 1 | 2 | 3 | 4;
+
+/** Something to do at a place, for the day plan. */
+export interface Visit {
+  /** Half is a morning or an afternoon. */
+  size: 'half' | 'day' | 'evening';
+  kind: Interest;
+  what: string;
+  /** A sunrise is no good in the afternoon. */
+  time?: 'morning' | 'afternoon';
+  /** Closed on these days of the week. */
+  closed?: readonly Weekday[];
+  /** Only in these months. */
+  months?: readonly Month[];
+  /** A long walk uphill, or many steps. */
+  hard?: true;
+}
+
 /** Average weather, January first. */
 export interface Climate {
   /** Degrees in the day. */
@@ -61,6 +82,8 @@ export interface Place {
   rooms: { mid: number; expensive: number };
   about: string;
   climate?: Climate;
+  /** How full it is in each month, January first. Our own estimate. */
+  crowds?: readonly Crowd[];
   /** Months with snow to play in, in a normal year. */
   snowMonths?: readonly Month[];
   /** The place itself shuts, so a trip in these months makes no sense. */

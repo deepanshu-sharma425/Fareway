@@ -14,6 +14,10 @@ the whole cost and the best way to get there. It is one code base for the web, A
 | :-------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------: |
 | <img src="docs/screenshots/costs.webp" width="250" alt="Goa by train instead of by flight, and how many hours longer it takes" /> | <img src="docs/screenshots/routes.webp" width="250" alt="Delhi to Leh in July: a photo, the search as a sentence, and routes with price and hours" /> | <img src="docs/screenshots/route.webp" width="250" alt="One route in detail: each bus, its fare, and what to keep in mind" /> |
 
+|                                                                  Change any word of your plan                                                                  |                                                                          See why it fits you                                                                           |                                                                           Pick the hotel                                                                            |
+| :------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/change.webp" width="250" alt="The kind of hotel, opened from the sentence above the suggestions: budget, mid-range or expensive" /> | <img src="docs/screenshots/why.webp" width="250" alt="Reasons for Manali in January, each with a bar: your wishes, the weather, the time, two people and the money" /> | <img src="docs/screenshots/hotel.webp" width="250" alt="The cost for each person with an expensive hotel: travel, hotel, food and getting around, and the total" /> |
+
 ## How a trip starts
 
 1. **Where are you now?** The first page asks only this. Tap one of 20 big cities, use your location, or
@@ -137,7 +141,7 @@ On a phone, use an email, or set `APP_ORIGIN` to an `https` address that leads t
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-1.0.0.apk`, a file of 32 MB. You need
+This builds the app on your computer and puts it in `apk/fareway-1.0.0.apk`, a file of 47 MB. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
@@ -146,9 +150,9 @@ To install it, copy the file to an Android phone and open it there. Android asks
 open it with, such as Files or Chrome, may install other apps. Google Play Protect may also offer to
 scan it first, because it is not from the Play Store. Fareway runs on Android 7 and newer.
 
-|                                                                         The app opens here                                                                          |                                                                          What a trip costs                                                                          |                                                            The ways to get there                                                            |
-| :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the question Where are you now?, a search, the location button and 20 cities" /> | <img src="docs/screenshots/android-trip.webp" width="220" alt="Fareway on Android: Goa for 5 days in December, with a photo, the cost and the ways to get there" /> | <img src="docs/screenshots/android-routes.webp" width="220" alt="Fareway on Android: the routes from Mumbai to Goa with price and hours" /> |
+|                                                                         The app opens here                                                                          |                                                                    What a trip costs                                                                     |                                                            The ways to get there                                                            |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the question Where are you now?, a search, the location button and 20 cities" /> | <img src="docs/screenshots/android-trip.webp" width="220" alt="Fareway on Android: Goa for 5 days in January, with a photo, the cost and why it fits" /> | <img src="docs/screenshots/android-routes.webp" width="220" alt="Fareway on Android: the routes from Mumbai to Goa with price and hours" /> |
 
 ### The address of the server
 

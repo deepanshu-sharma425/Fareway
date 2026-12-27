@@ -143,7 +143,14 @@ function hasOnlyKnownNames(text: string, place: Place): boolean {
     .join(' ')
     .toLowerCase();
   const names = text.match(/(?<=[\p{L},;:'’)-] ?)\b\p{Lu}[\p{L}'’]+/gu) ?? [];
-  return names.every((name) => known.includes(name.toLowerCase().replace(/['’]s$/, '')));
+  // "Vietnamese" is fine for Vietnam.
+  const roots = `${place.name} ${place.state}`.toLowerCase().split(/[^\p{L}]+/u);
+  return names
+    .map((name) => name.toLowerCase().replace(/['’]s$/, ''))
+    .every(
+      (name) =>
+        known.includes(name) || roots.some((root) => root.length > 2 && name.startsWith(root)),
+    );
 }
 
 /** What an AI likes to say about any place, and when it is true. */

@@ -76,7 +76,7 @@ export const CONFIG = {
       alike: 14,
       /** The cheaper and the less known pick may be this many points below the best match. */
       cheaper: 16,
-      lessKnown: 20,
+      lessKnown: 17,
       /** Costs less means at most this share of the best match. */
       costsLess: 0.8,
       /** Nearly as good is at most this many points below the best match, */

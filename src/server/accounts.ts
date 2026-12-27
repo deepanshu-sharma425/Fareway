@@ -1,4 +1,4 @@
-import { createHash, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomInt, randomUUID, scrypt, timingSafeEqual } from 'node:crypto';
 
 import { cleanEmail } from '@/lib/account';
 import type { AccountForm, User } from '@/lib/account';
@@ -8,6 +8,9 @@ import type { Db } from './db';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const SESSION_DAYS = 60;
+const CODE_MS = 15 * 60 * 1000;
+/** With a million codes, five guesses are not worth it. */
+const CODE_TRIES = 5;
 
 /**
  * bcrypt, in the database. It takes about 0.1 seconds, which makes guessing slow. The web server
@@ -122,6 +125,43 @@ export function createAccounts(db: Db, now = Date.now) {
         ]);
       } else if (user.tried !== user.hash) return null;
       return startSession(user.id);
+    },
+
+    /** A new code for someone who forgot the password. null when nobody has this email. */
+    async startReset(email: string): Promise<{ code: string; user: User } | null> {
+      const user = await findUser(email);
+      if (!user) return null;
+      const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+      await db(
+        `INSERT INTO resets (user_id, code_hash, tries, ends_at) VALUES ($1, $2, 0, $3)
+         ON CONFLICT (user_id) DO UPDATE SET
+           code_hash = excluded.code_hash, tries = 0, ends_at = excluded.ends_at`,
+        [user.id, hashToken(`${user.id}:${code}`), now() + CODE_MS],
+      );
+      return { code, user: { id: user.id, name: user.name, email: user.email } };
+    },
+
+    /**
+     * Sets the new password and signs in. The code came by email, so the person owns the address.
+     * Everyone else who is signed in to this account has to sign in again.
+     */
+    async finishReset(email: string, code: string, password: string): Promise<Session | null> {
+      // Counts the try in the same statement, so many guesses at once can't slip past the limit.
+      const [reset] = await db<{ user_id: string; code_hash: string }>(
+        `UPDATE resets SET tries = tries + 1
+         WHERE user_id = (SELECT id FROM users WHERE email = $1) AND ends_at > $2 AND tries < $3
+         RETURNING user_id, code_hash`,
+        [cleanEmail(email), now(), CODE_TRIES],
+      );
+      if (!reset || hashToken(`${reset.user_id}:${code}`) !== reset.code_hash) return null;
+      const [changed] = await db<{ id: string }>(
+        `WITH used AS (DELETE FROM resets WHERE user_id = $1 AND code_hash = $2 RETURNING user_id),
+              closed AS (DELETE FROM sessions WHERE user_id = (SELECT user_id FROM used))
+         UPDATE users SET salt = NULL, hash = crypt($3, ${NEW_SALT})
+         WHERE id = (SELECT user_id FROM used) RETURNING id`,
+        [reset.user_id, reset.code_hash, shorten(password)],
+      );
+      return changed ? startSession(changed.id) : null;
     },
 
     /** Returns the user id, or null when the email belongs to an account we can't hand over. */

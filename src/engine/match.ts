@@ -59,7 +59,10 @@ export function levelOf({ place, there }: BudgetTrip, interest: Interest, month:
     return CONFIG.match.closeKm.filter((limit) => km <= limit).length;
   }
   if (interest === 'snow' && !hasSnow(place, month)) return 0;
-  return place.offers[interest]?.[0] ?? 0;
+  const level = place.offers[interest]?.[0] ?? 0;
+  // Nobody finds quiet in a town where every hotel is full.
+  if (interest === 'quiet' && place.crowds?.[month - 1] === 4) return Math.max(0, level - 1);
+  return level;
 }
 
 /** Some of it is worth much less than half of a place that is famous for it. */

@@ -78,7 +78,7 @@ export default function RouteDetails() {
     <>
       <Notes title="Good" notes={pros} delay={200} />
       <Notes title="Keep in mind" notes={cons} delay={280} />
-      {legs.some(ticketLink) && (
+      {legs.some((leg) => ticketLink(leg)) && (
         <Animated.View
           entering={FadeInDown.duration(420).delay(360).easing(ease)}
           style={styles.notes}

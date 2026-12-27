@@ -32,6 +32,15 @@ export function checkSignIn({ email, password }: Omit<AccountForm, 'name'>): For
   return errors;
 }
 
+export const CODE_LENGTH = 6;
+/** People copy the code with a space in the middle. */
+export const cleanCode = (code: string) => code.replace(/\D/g, '');
+
+export function checkNewPassword(password: string): string | undefined {
+  if (password.length < PASSWORD_MIN) return `Use ${PASSWORD_MIN} characters or more`;
+  return password.length > PASSWORD_MAX ? 'This password is too long' : undefined;
+}
+
 export function checkSignUp(form: AccountForm): FormErrors {
   const errors = checkSignIn(form);
   if (form.name.trim().length === 0) errors.name = 'Enter your name';

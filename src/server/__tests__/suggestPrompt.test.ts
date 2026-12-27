@@ -106,6 +106,8 @@ describe('a claim in the reason', () => {
     ['manali', 7, 'Green meadows below snow peaks.', true],
     ['goa', 1, 'Warm days on the beach.', true],
     ['shimla', 1, 'Warm days in the hills.', false],
+    ['da-nang', 3, 'A long beach and good Vietnamese food.', true],
+    ['da-nang', 3, 'A long beach and good Thai food.', false],
     ['goa', 1, 'Beaches that are cheaper than the others.', false],
   ])('about %s in month %i, "%s", is shown: %s', (id, month, reason, isShown) => {
     expect(claim(id, month, reason)).toBe(isShown);

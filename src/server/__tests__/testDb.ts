@@ -35,7 +35,7 @@ export async function openTestDb(): Promise<Db> {
     return rows;
   }) as Db;
   await createTables(db);
-  await db('TRUNCATE users, sessions, google_visits, trips, tries');
+  await db('TRUNCATE users, sessions, google_visits, trips, groups, votes, resets, tries');
   return db;
 }
 

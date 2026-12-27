@@ -1,5 +1,6 @@
 import type { Place } from '../../engine/types';
 import { CLIMATE } from '../climate';
+import { CROWDS } from '../crowds';
 import { abroad } from './abroad';
 import { east } from './east';
 import { gateways } from './gateways';
@@ -28,6 +29,7 @@ const toPlace = ({
   fullDays,
   rooms: { mid, expensive },
   climate: CLIMATE[rest.id],
+  crowds: CROWDS[rest.id],
 });
 
 /**

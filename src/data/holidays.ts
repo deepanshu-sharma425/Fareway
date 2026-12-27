@@ -1,0 +1,25 @@
+/**
+ * Public holidays when many people in India travel. The dates are from the government's list for 2027
+ * (DoPT order F.No. 12/2/2023-JCA of 16 July 2026). Eid and Muharram follow the moon, so they can move
+ * by a day. Add the next year when its list is out.
+ */
+export const HOLIDAYS: readonly { date: string; name: string }[] = [
+  { date: '2026-12-25', name: 'Christmas' },
+  { date: '2027-01-01', name: 'New Year' },
+  { date: '2027-01-26', name: 'Republic Day' },
+  { date: '2027-03-10', name: 'Eid' },
+  { date: '2027-03-23', name: 'Holi' },
+  { date: '2027-03-26', name: 'Good Friday' },
+  { date: '2027-04-15', name: 'Ram Navami' },
+  { date: '2027-04-19', name: 'Mahavir Jayanti' },
+  { date: '2027-05-17', name: 'Bakrid' },
+  { date: '2027-05-20', name: 'Buddha Purnima' },
+  { date: '2027-06-16', name: 'Muharram' },
+  { date: '2027-08-15', name: 'Independence Day' },
+  { date: '2027-08-25', name: 'Janmashtami' },
+  { date: '2027-10-02', name: 'Gandhi Jayanti' },
+  { date: '2027-10-09', name: 'Dussehra' },
+  { date: '2027-10-29', name: 'Diwali' },
+  { date: '2027-11-14', name: 'Guru Nanak Jayanti' },
+  { date: '2027-12-25', name: 'Christmas' },
+];
