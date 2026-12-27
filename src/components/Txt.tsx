@@ -5,9 +5,16 @@ import type { Look } from '@/theme';
 
 import { useLook } from './Look';
 
+/** Large text with little space between the lines. In a tighter line, Android cuts the g and the y. */
+export const tight = (fontSize: number, lineHeight: number) => ({
+  fontSize,
+  lineHeight:
+    Platform.OS === 'android' ? Math.max(lineHeight, Math.ceil(fontSize * 1.17)) : lineHeight,
+});
+
 const SIZES = {
   /** The one question on a page. */
-  hero: { fontSize: 44, lineHeight: 48, letterSpacing: -1.2 },
+  hero: { ...tight(44, 48), letterSpacing: -1.2 },
   display: { fontSize: 32, lineHeight: 39, letterSpacing: -0.7 },
   title: { fontSize: 23, lineHeight: 30, letterSpacing: -0.3 },
   body: { fontSize: 17, lineHeight: 25 },

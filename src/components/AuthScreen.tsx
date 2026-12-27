@@ -16,7 +16,7 @@ import { GoogleButton } from './GoogleButton';
 import { SignPage } from './Page';
 import { Road } from './Road';
 import { TextLink } from './TextLink';
-import { Txt } from './Txt';
+import { tight, Txt } from './Txt';
 
 const TEXTS = {
   'sign-in': {
@@ -221,8 +221,8 @@ function Welcome() {
 const styles = StyleSheet.create({
   name: { marginTop: 24, marginBottom: 20 },
   nameWide: { marginTop: 48, marginBottom: 28 },
-  brand: { fontSize: 56, lineHeight: 62, letterSpacing: -2 },
-  brandWide: { fontSize: 128, lineHeight: 132, letterSpacing: -5 },
+  brand: { ...tight(56, 62), letterSpacing: -2 },
+  brandWide: { ...tight(128, 132), letterSpacing: -5 },
   form: { width: '100%', maxWidth: 440, marginTop: 32, gap: 24 },
   fields: { gap: 20 },
   buttons: { gap: 12 },

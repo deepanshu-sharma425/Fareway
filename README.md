@@ -131,7 +131,7 @@ On a phone, use an email, or set `APP_ORIGIN` to an `https` address that leads t
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-1.0.0.apk`, a file of 23 MB. You need
+This builds the app on your computer and puts it in `apk/fareway-1.0.0.apk`, a file of 32 MB. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
@@ -140,9 +140,9 @@ To install it, copy the file to an Android phone and open it there. Android asks
 open it with, such as Files or Chrome, may install other apps. Google Play Protect may also offer to
 scan it first, because it is not from the Play Store. Fareway runs on Android 7 and newer.
 
-|                                                                   The app opens here                                                                   |                                                                  One route                                                                   |                                                             Places in your budget                                                             |
-| :----------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the map and the sentence From Delhi to Leh in July for 1 person" /> | <img src="docs/screenshots/android-route.webp" width="220" alt="Fareway on Android: a bus to Manali and a shared taxi to Leh, with fares" /> | <img src="docs/screenshots/android-budget.webp" width="220" alt="Fareway on Android: places that fit a budget of 10,000 rupees and 5 days" /> |
+|                                                                         The app opens here                                                                          |                                                                          What a trip costs                                                                          |                                                            The ways to get there                                                            |
+| :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the question Where are you now?, a search, the location button and 20 cities" /> | <img src="docs/screenshots/android-trip.webp" width="220" alt="Fareway on Android: Goa for 5 days in December, with a photo, the cost and the ways to get there" /> | <img src="docs/screenshots/android-routes.webp" width="220" alt="Fareway on Android: the routes from Mumbai to Goa with price and hours" /> |
 
 ### The address of the server
 
@@ -156,9 +156,10 @@ asks that server for sign-in, AI and saved trips:
 If you [host your own copy](#put-it-online), change the address there, run `npm run apk` again, and
 install the new file over the old app.
 
-You can also take out `"origin"`. Then the app opens straight on the trip planner, without sign-in.
-Routes, prices, closed roads, the budget search and the six questions all work, even without internet,
-but the app picks the three places itself, without AI.
+You can also take out `"origin"`. Then the app opens on the first question, without sign-in. Routes,
+prices, photos, closed roads, the budget search and the six questions all work, even without internet.
+Without AI the app picks the three places itself, and it knows only the 3,643 cities and towns in its
+list.
 
 ### Keep the signing key
 

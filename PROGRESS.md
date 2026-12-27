@@ -59,7 +59,8 @@ app, the settings, the commands and where things are.
 - **Fares from the other cities are estimates.** `src/data/estimates.ts` works them out from the distance,
   with formulas fitted to the checked fares from Delhi, Jaipur and Chandigarh. The app marks them on
   every page. Checked fares for all cities would need a paid service.
-- **Phones ask only for the rough location.** That is enough to find a city.
+- **Phones ask only for the rough location.** That is enough to find a city. Android then uses Wi-Fi and
+  phone masts, and never GPS. The emulator has neither, so there it was tested with a made-up position.
 
 ## Decisions about the app
 
@@ -81,6 +82,8 @@ app, the settings, the commands and where things are.
 - **Fonts.** The user asked for Apple fonts everywhere, in place of Khand and Mukta. Apple licenses San
   Francisco only for its own platforms, so Android gets Inter, a free font with a similar look. iPhone
   and the web use the system font.
+- **Large text needs taller lines on Android.** Android cuts the bottom of the g and the y when the line
+  is too tight for Inter. `tight` in `src/components/Txt.tsx` takes care of it.
 
 ## Decisions about the Android app
 

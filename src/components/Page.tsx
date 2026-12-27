@@ -20,7 +20,7 @@ import { OnSign } from './Look';
 import { Picture } from './Picture';
 import { Road } from './Road';
 import { Tap } from './Tap';
-import { Txt } from './Txt';
+import { tight, Txt } from './Txt';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -231,5 +231,5 @@ const styles = StyleSheet.create({
   back: { width: 48, height: 48, marginLeft: -13, alignItems: 'center', justifyContent: 'center' },
   titles: { paddingTop: 4, paddingBottom: 24, gap: 6 },
   question: { marginTop: 20, marginBottom: 20, gap: 8 },
-  wideHero: { fontSize: 72, lineHeight: 78, letterSpacing: -2.4 },
+  wideHero: { ...tight(72, 78), letterSpacing: -2.4 },
 });

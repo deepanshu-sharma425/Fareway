@@ -20,7 +20,7 @@ import { Tap } from '@/components/Tap';
 import { TextLink } from '@/components/TextLink';
 import { RouteLine } from '@/components/Track';
 import { MonthBlank } from '@/components/TripBlanks';
-import { Txt } from '@/components/Txt';
+import { tight, Txt } from '@/components/Txt';
 import { getNetwork } from '@/data/network';
 import { PLACE_PHOTOS, SIGHTS } from '@/data/photos';
 import { findTimeProblem, isInSeason, planPlace } from '@/engine/budget';
@@ -424,7 +424,7 @@ function costLines({ costs, nightsThere, daysThere, place }: BudgetTrip, days: n
 const styles = StyleSheet.create({
   first: { marginTop: -32 },
   total: { gap: 2 },
-  cost: { fontSize: 52, lineHeight: 58, letterSpacing: -1.6 },
+  cost: { ...tight(52, 58), letterSpacing: -1.6 },
   section: { marginTop: 40, gap: 12 },
   way: {
     minHeight: 64,
