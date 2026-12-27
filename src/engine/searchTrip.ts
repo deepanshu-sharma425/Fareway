@@ -1,5 +1,6 @@
 import { CONFIG } from './config';
 import { buildGraph, listSensibleRoutes, statusInMonth } from './listRoutes';
+import type { Graph } from './listRoutes';
 import { getCons, getPros } from './prosCons';
 import type { Winners } from './prosCons';
 import { dropClearlyWorse, dropLookalikes, rankRoutes } from './rank';
@@ -8,6 +9,7 @@ import { getTotals } from './totals';
 import { getTrainMessage } from './trainMessage';
 import type {
   Filter,
+  Month,
   Network,
   NotSuggested,
   Place,
@@ -23,29 +25,42 @@ export function findPlace(network: Network, id: string): Place {
   return place;
 }
 
-/** Every route without a big detour, over any season. */
-function findRoutes(network: Network, query: TripQuery): Candidate[] {
+/** One search looks at a hundred places, so each graph is only built once. */
+const graphs = new WeakMap<Network, Map<Month | 'any', Graph>>();
+function getGraph(network: Network, month: Month | 'any'): Graph {
+  const known = graphs.get(network) ?? new Map<Month | 'any', Graph>();
+  graphs.set(network, known);
+  const { places, connections } = network;
+  const graph =
+    known.get(month) ??
+    buildGraph(
+      places,
+      month === 'any' ? connections : connections.filter((c) => statusInMonth(c, month) === 'open'),
+    );
+  known.set(month, graph);
+  return graph;
+}
+
+function findRoutes(network: Network, query: TripQuery, month: Month | 'any'): Candidate[] {
   const start = findPlace(network, query.from);
   const end = findPlace(network, query.to);
-  const graph = buildGraph(network.places, network.connections);
-  return listSensibleRoutes(graph, start, end, network.maxLegs).map((legs) => ({
+  return listSensibleRoutes(getGraph(network, month), start, end, network.maxLegs).map((legs) => ({
     legs,
     totals: getTotals(legs, query.travellers),
   }));
 }
 
 /** Every sensible route that is open and safe in this month. */
-export function findCandidates(network: Network, query: TripQuery): Candidate[] {
-  const connections = network.connections.filter((c) => statusInMonth(c, query.month) === 'open');
-  return findRoutes({ ...network, connections }, query);
-}
+export const findCandidates = (network: Network, query: TripQuery): Candidate[] =>
+  findRoutes(network, query, query.month);
 
 /** Closed or risky connections on routes that we would show in a better month. */
 function findNotSuggested(network: Network, query: TripQuery): NotSuggested[] {
   const { month } = query;
   const blocked = new Map<string, NotSuggested>();
 
-  for (const leg of dropClearlyWorse(findRoutes(network, query)).flatMap(({ legs }) => legs)) {
+  const routes = dropClearlyWorse(findRoutes(network, query, 'any'));
+  for (const leg of routes.flatMap(({ legs }) => legs)) {
     const status = statusInMonth(leg.connection, month);
     if (status === 'open') continue;
 

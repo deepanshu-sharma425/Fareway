@@ -68,7 +68,7 @@ export function getCons(
     cons.push({ text: 'A night on the bus' });
   }
   if (nearClosedSeason(legs, month)) {
-    cons.push({ text: 'Snow can close this road early or late' });
+    cons.push({ text: 'The season for this road can end early or start late' });
   }
   if (travellers === 1 && legs.some((leg) => leg.connection.priceFor === 'vehicle')) {
     cons.push({ text: 'Costly alone, cheaper when shared' });

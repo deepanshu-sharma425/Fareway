@@ -1,8 +1,9 @@
 import { CONFIG } from './config';
-import { rankRoutes } from './rank';
+import { distanceKm } from './geo';
+import { bestDeal, rankRoutes } from './rank';
 import type { Candidate } from './rank';
-import { findCandidates } from './searchTrip';
-import type { Area, Filter, Mode, Month, Network, Place, PlaceTag, Route } from './types';
+import { findCandidates, findPlace } from './searchTrip';
+import type { Area, HotelKind, Mode, Month, Network, Place, Route } from './types';
 
 export interface StayQuery {
   from: string;
@@ -11,10 +12,13 @@ export interface StayQuery {
   days: number;
   month: Month;
   travellers?: number;
+  /** The usual is a simple room. */
+  hotel?: HotelKind;
+  /** Someone who is afraid of flying says "no flights". */
+  avoid?: readonly Mode[];
 }
 
 export interface BudgetQuery extends StayQuery {
-  tag?: PlaceTag;
   area?: Area;
 }
 
@@ -26,6 +30,8 @@ export interface Costs {
   localTravel: number;
   /** Visa and entry fees. */
   entry: number;
+  /** What nearly everyone pays for once there, such as a safari. */
+  once: number;
 }
 
 /** A whole trip to one place with one kind of transport, there and back. */
@@ -54,9 +60,10 @@ export interface PlacePlan {
 }
 
 export interface BudgetResult {
+  /** Every trip that fits the days and the money, in no special order. */
   trips: readonly BudgetTrip[];
-  /** Set only when nothing fits, so the screen is never empty. */
-  closest: BudgetTrip | null;
+  /** Trips that need more days or more money. */
+  others: readonly BudgetTrip[];
 }
 
 export const fits = (trip: BudgetTrip) => !trip.overBudget && !trip.tooShort;
@@ -92,24 +99,32 @@ function groupByMode(routes: readonly Candidate[]): Map<Mode, Candidate[]> {
   return groups;
 }
 
-function makeTrip(
-  query: StayQuery,
-  place: Place,
-  mode: Mode,
-  there: Candidate,
-  back: Candidate,
-): BudgetTrip {
+/** A room is shared by two. Someone who travels alone pays for all of it. */
+export function hotelPerNight(place: Place, hotel: HotelKind, travellers: number): number {
+  if (hotel === 'budget') return place.dailyCost.stay;
+  return Math.round((place.rooms[hotel] * Math.ceil(travellers / 2)) / travellers);
+}
+
+interface Ride {
+  there: Candidate;
+  back: Candidate;
+}
+
+function makeTrip(query: StayQuery, place: Place, mode: Mode, { there, back }: Ride): BudgetTrip {
+  const { days, hotel = 'budget', travellers = 1 } = query;
   const travelHours = there.totals.hours + back.totals.hours;
-  const daysThere = query.days - travelHours / 24;
+  const daysThere = days - travelHours / 24;
   // 5 days with short travel are 4 nights.
   const nightsThere = Math.max(0, Math.ceil(daysThere) - 1);
-  const { stay, food, localTravel } = place.dailyCost;
+  const { food, localTravel } = place.dailyCost;
+  const { entry, once } = place;
   const costs: Costs = {
     travel: Math.round(there.totals.price + back.totals.price),
-    stay: stay * nightsThere,
-    food: food * query.days,
+    stay: hotelPerNight(place, hotel, travellers) * nightsThere,
+    food: food * days,
     localTravel: localTravel * Math.max(0, Math.ceil(daysThere)),
-    entry: place.entry?.cost ?? 0,
+    entry: entry ? entry.cost + (entry.perNight ?? 0) * nightsThere : 0,
+    once: once?.cost ?? 0,
   };
   const cost = Object.values(costs).reduce((sum, item) => sum + item, 0);
   return {
@@ -128,14 +143,53 @@ function makeTrip(
   };
 }
 
-const missingDays = ({ place, daysThere }: BudgetTrip) => Math.max(0, place.minDays - daysThere);
+export const missingDays = ({ place, daysThere }: BudgetTrip) =>
+  Math.max(0, place.minDays - daysThere);
 
 /** Nothing fits, so prefer a trip that only needs more money over one that needs more days. */
-const byCloseness = (a: BudgetTrip, b: BudgetTrip) =>
+export const byCloseness = (a: BudgetTrip, b: BudgetTrip) =>
   missingDays(a) - missingDays(b) || a.cost - b.cost;
 
-/** The most comfortable seats that the budget allows. */
-const FILTERS: readonly Filter[] = ['comfort', 'mix', 'price'];
+/** What someone with this kind of hotel would book, and the cheapest seats if that costs too much. */
+const SEATS = ['deal', 'price'] as const;
+type Seats = (typeof SEATS)[number];
+/** The best rides for each kind of transport. */
+type Rides = ReadonlyMap<Mode, Record<Seats, Ride>>;
+
+/** The routes do not change with the days or the money, so they are only looked up once. */
+const knownRides = new WeakMap<Network, Map<string, Rides>>();
+function findRides(network: Network, query: StayQuery, place: Place): Rides {
+  const { from, month, travellers = 1, hotel = 'budget' } = query;
+  const known = knownRides.get(network) ?? new Map<string, Rides>();
+  knownRides.set(network, known);
+  const key = [from, place.id, month, travellers, hotel].join('|');
+  const rides = known.get(key) ?? listRides(network, query, place);
+  known.set(key, rides);
+  return rides;
+}
+
+function listRides(network: Network, query: StayQuery, place: Place): Rides {
+  const { from, month, travellers = 1, hotel = 'budget' } = query;
+  const find = (start: string, end: string) =>
+    groupByMode(findCandidates(network, { from: start, to: end, month, travellers }));
+  const there = find(from, place.id);
+  const back = find(place.id, from);
+
+  const rides = new Map<Mode, Record<Seats, Ride>>();
+  for (const [mode, routes] of there) {
+    const routesBack = back.get(mode);
+    if (!routesBack) continue;
+    const pick = (best: (group: readonly Candidate[]) => Candidate): Ride => ({
+      there: best(routes),
+      back: best(routesBack),
+    });
+    rides.set(mode, {
+      deal: pick((group) => bestDeal(group, CONFIG.plan.worth[hotel])),
+      price: pick((group) => rankRoutes(group, 'price')[0]),
+    });
+  }
+  return rides;
+}
 
 /** The fastest way that the budget allows. If two take about as long, the cheaper one. */
 function pickBest(ways: readonly BudgetTrip[]): BudgetTrip {
@@ -149,25 +203,11 @@ function pickBest(ways: readonly BudgetTrip[]): BudgetTrip {
 
 /** null when no route is open in this month. */
 export function planPlace(network: Network, query: StayQuery, place: Place): PlacePlan | null {
-  const { from, month, travellers = 1 } = query;
-  const find = (start: string, end: string) =>
-    groupByMode(findCandidates(network, { from: start, to: end, month, travellers }));
-  const there = find(from, place.id);
-  const back = find(place.id, from);
-
+  const { avoid = [] } = query;
   const ways: BudgetTrip[] = [];
-  for (const [mode, routes] of there) {
-    const routesBack = back.get(mode);
-    if (!routesBack) continue;
-    const trips = FILTERS.map((filter) =>
-      makeTrip(
-        query,
-        place,
-        mode,
-        rankRoutes(routes, filter)[0],
-        rankRoutes(routesBack, filter)[0],
-      ),
-    );
+  for (const [mode, rides] of findRides(network, query, place)) {
+    if (avoid.includes(mode)) continue;
+    const trips = SEATS.map((seats) => makeTrip(query, place, mode, rides[seats]));
     ways.push(trips.find(fits) ?? [...trips].sort(byCloseness)[0]);
   }
   if (ways.length === 0) return null;
@@ -182,26 +222,42 @@ export function planPlace(network: Network, query: StayQuery, place: Place): Pla
 }
 
 export const isInSeason = (place: Place, month: Month) => place.bestMonths.includes(month);
+export const isClosed = ({ closed }: Place, month: Month) =>
+  closed?.months.includes(month) ?? false;
 
-/** The places that fit: in season first, then the most time there. */
+/** The places where a trip in this month can go to. */
+function listGoals(network: Network, { from, month, area }: BudgetQuery): Place[] {
+  const start = findPlace(network, from);
+  return network.places.filter(
+    (place) =>
+      place.roles.includes('destination') &&
+      place.id !== from &&
+      distanceKm(start, place) > CONFIG.plan.sameTownKm &&
+      !isClosed(place, month) &&
+      (!area || (area === 'abroad') === Boolean(place.entry)),
+  );
+}
+
+/** One trip to each place, in two lists: those that fit, and those that need more. */
 export function searchBudget(network: Network, query: BudgetQuery): BudgetResult {
-  const trips = network.places
-    .filter(({ id, roles }) => roles.includes('destination') && id !== query.from)
-    .filter(({ tags }) => !query.tag || tags.includes(query.tag))
-    .filter(({ entry }) => !query.area || (query.area === 'abroad') === Boolean(entry))
+  const all = listGoals(network, query)
     .map((place) => planPlace(network, query, place)?.best)
     .filter((trip): trip is BudgetTrip => trip !== undefined);
+  return { trips: all.filter(fits), others: all.filter((trip) => !fits(trip)) };
+}
 
-  const season = ({ place }: BudgetTrip) => Number(isInSeason(place, query.month));
-  const fitting = trips
-    .filter(fits)
-    .sort(
-      (a, b) => season(b) - season(a) || b.daysThere - a.daysThere || b.moneyLeft - a.moneyLeft,
-    );
-  return {
-    trips: fitting,
-    closest: fitting.length > 0 ? null : ([...trips].sort(byCloseness)[0] ?? null),
-  };
+/** For each place that the days allow, the lowest cost of a trip. */
+export function listLowestCosts(network: Network, query: Omit<BudgetQuery, 'budget'>): number[] {
+  const { avoid = [] } = query;
+  const wide = { ...query, budget: Infinity };
+  return listGoals(network, wide).flatMap((place) => {
+    const costs = [...findRides(network, wide, place)]
+      .filter(([mode]) => mode !== 'car' && !avoid.includes(mode))
+      .map(([mode, { price }]) => makeTrip(wide, place, mode, price))
+      .filter(({ tooShort }) => !tooShort)
+      .map(({ cost }) => cost);
+    return costs.length > 0 ? [Math.min(...costs)] : [];
+  });
 }
 
 export interface TimeProblem {

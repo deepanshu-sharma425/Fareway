@@ -4,10 +4,37 @@ export type Mode = 'flight' | 'train' | 'bus' | 'taxi' | 'car';
 export type Month = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export type Comfort = 1 | 2 | 3 | 4 | 5;
 export type PlaceRole = 'start' | 'destination' | 'change';
-export type PlaceTag = 'mountain' | 'beach' | 'heritage' | 'spiritual' | 'weekend';
 export type Area = 'india' | 'abroad';
+/** What a person wants from a trip. */
+export type Interest =
+  | 'mountain'
+  | 'snow'
+  | 'beach'
+  | 'nature'
+  | 'adventure'
+  | 'heritage'
+  | 'spiritual'
+  | 'food'
+  | 'lively'
+  | 'quiet'
+  | 'close';
+export type Company = 'alone' | 'couple' | 'friends' | 'family' | 'parents';
+export type HotelKind = 'budget' | 'mid' | 'expensive';
 export type Filter = 'price' | 'comfort' | 'mix';
 export type RouteTag = 'Cheapest' | 'Fastest' | 'Most comfortable';
+
+/** How much a place has of something, and what it is. 3 is a reason to go there. */
+export type Offer = readonly [level: 1 | 2 | 3, what: string];
+
+/** Average weather, January first. */
+export interface Climate {
+  /** Degrees in the day. */
+  high: readonly number[];
+  /** Degrees at night. */
+  low: readonly number[];
+  /** Rain or melted snow in mm for the whole month. */
+  rain: readonly number[];
+}
 
 export interface Place {
   id: string;
@@ -18,18 +45,45 @@ export interface Place {
   lon: number;
   altitudeM: number;
   roles: readonly PlaceRole[];
-  tags: readonly PlaceTag[];
+  offers: Readonly<Partial<Record<Interest, Offer>>>;
   hasRailway: boolean;
   hasAirport: boolean;
   bestMonths: readonly Month[];
+  /** Fewer days than this are not worth the way there. */
   minDays: number;
-  /** Rupees per person per day, on a budget. */
+  /** With more days than this, most people run out of things to do. */
+  fullDays: number;
+  /** 1 is easy for everyone, 2 has many steps or short hikes, 3 needs a long walk uphill. */
+  effort: 1 | 2 | 3;
+  /** Rupees per person per day, with a bed in a simple room. */
   dailyCost: { stay: number; food: number; localTravel: number };
+  /** Rupees per night for a whole room for two. */
+  rooms: { mid: number; expensive: number };
   about: string;
+  climate?: Climate;
+  /** Months with snow to play in, in a normal year. */
+  snowMonths?: readonly Month[];
+  /** The place itself shuts, so a trip in these months makes no sense. */
+  closed?: {
+    months: readonly Month[];
+    /** Months when only a part of it is open. */
+    partly?: readonly Month[];
+    why: string;
+  };
+  /** What children like there. Only for places that are good with children. */
+  children?: string;
+  /** Fewer people know this place. */
+  lessKnown?: boolean;
+  /** What to know before booking. */
+  careful?: string;
+  /** Something that nearly everyone pays for once, such as a safari. Rupees per person. */
+  once?: { what: string; cost: number };
   /** Only for places outside India. The rules are for people with an Indian passport. */
   entry?: {
     /** Visa and entry fees in rupees per person. */
     cost: number;
+    /** A tourist fee in rupees per person for each night. */
+    perNight?: number;
     rule: string;
     source: string;
   };
@@ -61,6 +115,8 @@ export interface Connection {
   highestPointM?: number;
   /** Set for an estimate, when nobody checked that a direct train or flight exists. */
   mayNeedChange?: boolean;
+  /** The price and the time are worked out from the distance. */
+  fromDistance?: boolean;
   /** A link, or a sentence that says how the number was estimated. */
   source: string;
   /** YYYY-MM-DD */

@@ -12,7 +12,10 @@ import type { Comfort, Connection, Mode, Month } from '../engine/types';
 const CHECKED_ON = '2026-12-25';
 const ALL_YEAR: Month[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-type Season = Pick<Connection, 'openMonths' | 'riskyMonths' | 'closedReason' | 'highestPointM'>;
+export type Season = Pick<
+  Connection,
+  'openMonths' | 'riskyMonths' | 'closedReason' | 'highestPointM'
+>;
 
 /** BRO opened both lanes on 1 June 2026. It usually closes from late November. */
 const MANALI_LEH_ROAD: Season = {
@@ -58,7 +61,7 @@ interface Details {
   estimate?: string;
 }
 
-function connect(mode: Mode, from: string, to: string, details: Details): Connection {
+export function connect(mode: Mode, from: string, to: string, details: Details): Connection {
   const { label, price, hours, comfort, overnight = false, seats, season } = details;
   const slug = label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   return {
@@ -1023,6 +1026,55 @@ export const connections: readonly Connection[] = [
     [13300, 23200],
     9,
     'https://www.airindia.com/en/book-flights/delhi-to-dubai-flights',
+  ),
+  flight(
+    'delhi',
+    'kuala-lumpur',
+    [13200, 20000],
+    10.5,
+    'https://www.airindia.com/en/book-flights/delhi-to-kuala-lumpur-flights',
+  ),
+  flight(
+    'delhi',
+    'singapore',
+    [10900, 19200],
+    11,
+    'https://www.airindia.com/en/book-flights/delhi-to-singapore-flights',
+  ),
+  flight(
+    'delhi',
+    'maldives',
+    [15500, 19700],
+    9.5,
+    'https://www.airindia.com/en/book-flights/delhi-to-male-flights',
+  ),
+  flight(
+    'delhi',
+    'bhutan',
+    [21000, 28000],
+    7.5,
+    'https://expedia.co.in/lp/flights/del/pbh/delhi-to-paro',
+  ),
+  flight(
+    'delhi',
+    'tbilisi',
+    [14500, 20800],
+    10.5,
+    'https://www.happyfares.in/flights/delhi-to-tbilisi-flight-ticket-price',
+  ),
+  flight(
+    'delhi',
+    'da-nang',
+    [12600, 20000],
+    14,
+    'https://www.kayak.co.in/flight-routes/New-Delhi-Indira-Gandhi-Intl-DEL/Da-Nang-Intl-DAD',
+  ),
+  flight(
+    'delhi',
+    'mauritius',
+    [21000, 26100],
+    13,
+    'https://www.airindia.com/en/book-flights/flights-to-mauritius',
   ),
 
   // ---------- Own car, door to door ----------

@@ -42,6 +42,35 @@ interface Limits {
   maxKm?: number;
 }
 
+/** For each place, the places that have a leg to it. A car never joins other legs, so it is left out. */
+const comesFrom = new WeakMap<Graph, Map<string, Map<string, Place>>>();
+function getSources(graph: Graph): Map<string, Map<string, Place>> {
+  const known = comesFrom.get(graph);
+  if (known) return known;
+
+  const sources = new Map<string, Map<string, Place>>();
+  for (const { connection, from, to } of [...graph.values()].flat()) {
+    if (connection.mode === 'car') continue;
+    const places = sources.get(to.id) ?? new Map<string, Place>();
+    sources.set(to.id, places.set(from.id, from));
+  }
+  comesFrom.set(graph, sources);
+  return sources;
+}
+
+/** The fewest legs from each place to the end. It starts at the end and goes back leg by leg. */
+function countLegsTo(graph: Graph, endId: string, maxLegs: number): Map<string, number> {
+  const sources = getSources(graph);
+  const legs = new Map([[endId, 0]]);
+  let border = [endId];
+  for (let count = 1; count < maxLegs && border.length > 0; count += 1) {
+    border = border
+      .flatMap((id) => [...(sources.get(id)?.keys() ?? [])])
+      .filter((id) => !legs.has(id) && legs.set(id, count));
+  }
+  return legs;
+}
+
 /**
  * Every route from start to end, found with depth-first search.
  * It goes as deep as it can, notes the route, steps back and tries the next leg.
@@ -56,9 +85,14 @@ export function listRoutes(
   const path: Leg[] = [];
   const visited = new Set([startId]);
 
-  /** Even in a straight line from here, the route would be too long. */
-  const end = [...graph.values()].flat().find(({ to }) => to.id === endId)?.to;
+  // Two checks stop the search early: too few legs left to reach the end, or too many km.
+  const legsToEnd = countLegsTo(graph, endId, maxLegs);
   const kmToEnd = new Map<string, number>();
+  let end: Place | undefined;
+  for (const legs of graph.values()) {
+    end ??= legs.find(({ to }) => to.id === endId)?.to;
+    if (end) break;
+  }
   const isTooFar = ({ to }: Leg, km: number) => {
     if (maxKm === Infinity || !end) return false;
     const left = kmToEnd.get(to.id) ?? distanceKm(to, end);
@@ -69,6 +103,8 @@ export function listRoutes(
   const explore = (placeId: string, kmSoFar: number) => {
     for (const leg of graph.get(placeId) ?? []) {
       if (visited.has(leg.to.id)) continue;
+      const legsLeft = legsToEnd.get(leg.to.id) ?? Infinity;
+      if (path.length + 1 + legsLeft > maxLegs) continue;
       const km = kmSoFar + kmOf(leg);
       if (isTooFar(leg, km)) continue;
 
@@ -79,7 +115,7 @@ export function listRoutes(
       path.push(leg);
       if (leg.to.id === endId) {
         routes.push([...path]);
-      } else if (path.length < maxLegs) {
+      } else {
         visited.add(leg.to.id);
         explore(leg.to.id, km);
         visited.delete(leg.to.id);

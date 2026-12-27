@@ -1,4 +1,4 @@
-import type { Mode } from './types';
+import type { HotelKind, Mode } from './types';
 
 /** Every number the engine uses. Change the rules here, not in the code. */
 export const CONFIG = {
@@ -37,6 +37,53 @@ export const CONFIG = {
     sameHours: 12,
     /** Losing less than this is not worth another day of holiday. */
     spareDays: 0.25,
+    /** Rupees that a person pays to save an hour, or one point of tiredness, by kind of hotel. */
+    worth: {
+      budget: { hour: 40, tiredness: 25 },
+      mid: { hour: 100, tiredness: 110 },
+      expensive: { hour: 200, tiredness: 250 },
+    } satisfies Record<HotelKind, { hour: number; tiredness: number }>,
+    /** A place this close is no trip. */
+    sameTownKm: 30,
+  },
+
+  /** How well a trip fits a person. The weights are shares of the whole score. */
+  match: {
+    weights: {
+      wishes: 40,
+      /** Instead of the wishes, when anything is fine. */
+      appeal: 28,
+      weather: 24,
+      time: 16,
+      company: 12,
+      money: 8,
+      words: 14,
+    },
+    /** What nothing, a little, a lot and the best of something are worth. */
+    levels: [0, 0.4, 0.75, 1],
+    /** In a straight line. Within the last one is a little close, within the first one very. */
+    closeKm: [250, 500, 800],
+    /** The best months are never bad, and a dry day in the wrong season is never the best. */
+    weather: { inSeason: 0.7, outOfSeason: 0.6 },
+    /** This many times the days that fill a place are still fine. */
+    longStay: 1.5,
+    /** Weather or travel time worse than this pulls the whole score down, at most to this share. */
+    weakest: { fine: 0.4, least: 0.65 },
+    /** Points off when a part of the place is closed. */
+    partlyOpen: 8,
+    pick: {
+      /** Points off for a place that is close to one above it and of the same kind. */
+      alike: 14,
+      /** The cheaper and the less known pick may be this many points below the best match. */
+      cheaper: 16,
+      lessKnown: 20,
+      /** Costs less means at most this share of the best match. */
+      costsLess: 0.8,
+      /** A quick change like "closer" looks at places at most this many points below the best. */
+      range: 25,
+      /** And at places that meet at least this share of the wishes that the best match meets. */
+      sameWishes: 0.7,
+    },
   },
 
   cons: { longRoadHours: 12, manyChanges: 2, fareSwing: 1.8 },

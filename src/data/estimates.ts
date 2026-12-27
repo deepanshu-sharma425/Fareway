@@ -3,9 +3,9 @@ import type { Comfort, Connection, Mode, Month, Place } from '../engine/types';
 import { JAMMU_SRINAGAR_ROAD } from './connections';
 
 /**
- * Only the ways from Delhi, Jaipur and Chandigarh have checked fares. For every other city this
- * file works them out from the distance, with formulas fitted to those checked fares. The app
- * always says that they are estimates.
+ * Only some ways from Delhi, Jaipur and Chandigarh have checked fares. For everything else this file
+ * works them out from the distance, with formulas fitted to those checked fares. The app always says
+ * that they are estimates.
  */
 
 export interface StartCity {
@@ -23,7 +23,10 @@ export interface StartCity {
 const MADE_ON = '2026-12-27';
 const ALL_YEAR: Month[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 
-/** Hours to add for places that few cities have a direct flight to. */
+/**
+ * Airports in India, with the hours to add when few cities have a direct flight, or when the airport
+ * is far from the place.
+ */
 const FLIGHTS: Record<string, number> = {
   delhi: 0,
   jaipur: 0,
@@ -31,39 +34,169 @@ const FLIGHTS: Record<string, number> = {
   srinagar: 1,
   jammu: 1,
   amritsar: 0,
-  varanasi: 0,
-  udaipur: 0,
-  goa: 0,
-  bhubaneswar: 0,
-  thiruvananthapuram: 0,
   dehradun: 1,
   leh: 3,
+  lucknow: 0,
+  varanasi: 0,
+  ayodhya: 1,
+  gorakhpur: 2,
+  udaipur: 0,
+  jodhpur: 1,
   jaisalmer: 3,
+  kutch: 2,
+  rajkot: 2,
+  diu: 3,
+  mumbai: 0,
+  pune: 0,
+  aurangabad: 1,
+  shirdi: 1,
+  goa: 0,
+  indore: 0,
+  bhopal: 1,
+  jabalpur: 2,
+  nagpur: 0,
+  khajuraho: 3,
+  bengaluru: 0,
+  mangaluru: 1,
+  hyderabad: 0,
+  tirupati: 1,
+  visakhapatnam: 1,
+  chennai: 0,
+  coimbatore: 0,
+  madurai: 1,
+  tiruchirappalli: 2,
+  kochi: 0,
+  kozhikode: 1,
+  thiruvananthapuram: 0,
+  bhubaneswar: 0,
+  kolkata: 0,
+  patna: 0,
+  'bodh-gaya': 2,
+  siliguri: 0,
+  guwahati: 0,
+  jorhat: 3,
   'port-blair': 3,
+};
+
+/**
+ * Fares to other countries follow the airlines more than the distance. Each number is the fare found
+ * from Delhi, compared with the formula: cheap airlines fly to Phuket, and only two go to Bhutan.
+ */
+const FARES_ABROAD: Record<string, number> = {
+  kathmandu: 0.75,
+  bhutan: 1.5,
+  colombo: 0.9,
+  bangkok: 0.8,
+  phuket: 0.7,
+  'kuala-lumpur': 0.75,
+  singapore: 0.7,
+  'da-nang': 0.8,
+  dubai: 1.1,
+  almaty: 1.4,
+  tbilisi: 0.9,
+  mauritius: 0.9,
 };
 
 /** Stations with long-distance trains. Trains to small stations need a change at one of these. */
 const STATIONS = [
+  // North
   'delhi',
-  'jaipur',
   'chandigarh',
   'jammu',
+  'katra',
   'pathankot',
   'amritsar',
   'haridwar',
   'dehradun',
   'kathgodam',
+  'corbett',
+  'agra',
+  'mathura',
+  'lucknow',
+  'ayodhya',
+  'varanasi',
+  'gorakhpur',
+  // West and centre
+  'jaipur',
+  'ajmer',
+  'ranthambore',
+  'kota',
+  'jodhpur',
   'jaisalmer',
   'udaipur',
-  'varanasi',
+  'abu-road',
+  'kutch',
+  'rajkot',
+  'dwarka',
+  'veraval',
+  'mumbai',
+  'pune',
+  'lonavala',
+  'shirdi',
+  'aurangabad',
+  'kudal',
   'goa',
+  'indore',
+  'ujjain',
+  'bhopal',
+  'piparia',
+  'jabalpur',
+  'nagpur',
+  'jhansi',
+  'khajuraho',
+  // South
+  'gokarna',
+  'mangaluru',
+  'hampi',
+  'bengaluru',
+  'mysuru',
+  'hyderabad',
+  'tirupati',
+  'visakhapatnam',
+  'chennai',
+  'thanjavur',
+  'tiruchirappalli',
+  'madurai',
+  'rameswaram',
+  'kanniyakumari',
+  'coimbatore',
+  'kozhikode',
+  'kochi',
+  'alappuzha',
+  'varkala',
+  'thiruvananthapuram',
+  // East
   'puri',
   'bhubaneswar',
-  'thiruvananthapuram',
-  'varkala',
+  'kolkata',
+  'patna',
+  'bodh-gaya',
+  'siliguri',
+  'guwahati',
+  'jorhat',
 ];
-/** No ordinary road trip starts or ends here: an island, and a town behind closed passes. */
-const NO_ROAD = ['port-blair', 'leh'];
+/**
+ * Islands, and places behind closed passes or slow mountain roads. The distance says too little about
+ * the way there, so only the roads and flights that we know lead to them.
+ */
+const NO_ROAD = [
+  'port-blair',
+  'leh',
+  'spiti',
+  'gulmarg',
+  'pahalgam',
+  'auli',
+  'chopta',
+  'munsiyari',
+  'kedarnath',
+  'badrinath',
+  'darjeeling',
+  'gangtok',
+  'pelling',
+  'tawang',
+  'majuli',
+  'sundarbans',
+];
 
 const MIN_FLIGHT_KM = 250;
 const MAX_BUS_KM = 450;
@@ -87,7 +220,7 @@ interface Details {
   mayNeedChange?: boolean;
 }
 
-/** From Delhi every fare is a checked one, so nothing here replaces a connection that exists. */
+/** Nothing here replaces a way that is known already. */
 export function estimateConnections(
   start: StartCity,
   places: readonly Place[],
@@ -126,6 +259,7 @@ export function estimateConnections(
       riskyMonths: [],
       ...(crossesToKashmir && JAMMU_SRINAGAR_ROAD),
       mayNeedChange,
+      fromDistance: true,
       source: 'Estimate: worked out from the distance.',
       lastChecked: MADE_ON,
       status: 'estimate',
@@ -144,7 +278,8 @@ export function estimateConnections(
   return connections;
 
   function addFlight(to: Place, km: number) {
-    if (km < MIN_FLIGHT_KM || !(to.entry || to.id in FLIGHTS)) return;
+    const hasFlights = to.entry ? to.hasAirport : to.id in FLIGHTS;
+    if (km < MIN_FLIGHT_KM || !hasFlights) return;
     const isFar = airportKm > 45;
     const way = isFar ? { hours: airportKm / 45, min: airportKm * 4, max: airportKm * 12 } : NO_WAY;
     const label = isFar ? `Economy flight from ${airport.city}` : 'Economy flight';
@@ -156,9 +291,13 @@ export function estimateConnections(
         { hours: 4, min: 1500, max: 3000 },
         { hours: 0, min: 0, max: 0 },
       ][airport.rank];
+      const level = FARES_ABROAD[to.id] ?? 1;
       add('flight', to, {
         label,
-        price: [9000 + 2 * km + change.min + way.min, 14_000 + 2.9 * km + change.max + way.max],
+        price: [
+          (9000 + 2 * km) * level + change.min + way.min,
+          (14_000 + 2.9 * km) * level + change.max + way.max,
+        ],
         hours: 5.5 + km / 750 + change.hours + way.hours,
         comfort,
         mayNeedChange: true,
@@ -284,6 +423,7 @@ export function copyFromHub(city: Place, hub: Place, known: readonly Connection[
         priceMin: roundPrice(item.priceMin + extra[0]),
         priceMax: roundPrice(item.priceMax + extra[1]),
         hours: roundHours(item.hours + 0.25 + km / 30),
+        fromDistance: true,
         source: `Estimate: the fare from ${hub.name}, and about ${Math.round(roadKm)} km to get there.`,
         status: 'estimate' as const,
       };

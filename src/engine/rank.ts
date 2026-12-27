@@ -53,6 +53,19 @@ export function rankRoutes(routes: readonly Candidate[], filter: Filter): Candid
   return [...routes].sort(filter === 'price' ? byPrice : byComfort);
 }
 
+/** Rupees that a person pays to save an hour, or one point of tiredness. */
+export interface Worth {
+  hour: number;
+  tiredness: number;
+}
+
+/** The best deal for this person: a sleeper train for one, a taxi from the station for another. */
+export function bestDeal(routes: readonly Candidate[], worth: Worth): Candidate {
+  const price = ({ totals }: Candidate) =>
+    totals.price + totals.hours * worth.hour + totals.tiredness * worth.tiredness;
+  return routes.reduce((best, route) => (price(route) < price(best) ? route : best));
+}
+
 /**
  * Drops routes that nobody would pick, like Delhi to Srinagar through Jaipur. The detour rule
  * lets that one in, but another route is cheaper, faster and less tiring at the same time.
