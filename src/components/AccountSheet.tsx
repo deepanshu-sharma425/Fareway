@@ -8,7 +8,7 @@ import { useStart } from '@/lib/start';
 import { useSession } from '@/session/SessionProvider';
 import { looks } from '@/theme';
 
-import { LanguageLink } from './LanguageLink';
+import { LanguageSwitch } from './LanguageSwitch';
 import { Sheet } from './Sheet';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
@@ -61,7 +61,10 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
             </Txt>
           </Tap>
         )}
-        <LanguageLink />
+        <View style={styles.language}>
+          <Txt weight="semibold">Language</Txt>
+          <LanguageSwitch />
+        </View>
         <Tap onPress={signOut} style={styles.action}>
           <Txt weight="semibold">Sign out</Txt>
         </Tap>
@@ -99,5 +102,6 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
 const styles = StyleSheet.create({
   actions: { marginTop: 20, paddingTop: 8, borderTopWidth: 1, borderTopColor: looks.paper.line },
   action: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
+  language: { flexDirection: 'row', alignItems: 'center' },
   choice: { flexDirection: 'row', gap: 32 },
 });

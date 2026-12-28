@@ -13,7 +13,7 @@ import { COLUMN, ease, GUTTER, WIDE } from '@/theme';
 import { Button } from './Button';
 import { Field } from './Field';
 import { GoogleButton } from './GoogleButton';
-import { LanguageLink } from './LanguageLink';
+import { LanguageSwitch } from './LanguageSwitch';
 import { SignPage } from './Page';
 import { Road } from './Road';
 import { TextLink } from './TextLink';
@@ -123,7 +123,7 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   }
 
   return (
-    <SignPage>
+    <SignPage bar={<LanguageSwitch />}>
       <Welcome />
       <Animated.View
         entering={FadeInDown.duration(500).delay(120).easing(ease)}
@@ -196,7 +196,6 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
             {texts.other}
           </TextLink>
         </View>
-        <LanguageLink />
       </Animated.View>
     </SignPage>
   );
@@ -227,8 +226,8 @@ function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  name: { marginTop: 24, marginBottom: 20 },
-  nameWide: { marginTop: 48, marginBottom: 28 },
+  name: { marginBottom: 20 },
+  nameWide: { marginBottom: 28 },
   brand: { ...tight(56, 62), letterSpacing: -2 },
   brandWide: { ...tight(128, 132), letterSpacing: -5 },
   form: { width: '100%', maxWidth: 440, marginTop: 32, gap: 24 },

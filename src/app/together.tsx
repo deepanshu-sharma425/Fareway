@@ -6,6 +6,7 @@ import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { ChosenDot } from '@/components/Options';
 import { Page } from '@/components/Page';
 import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
@@ -84,7 +85,7 @@ export default function Together() {
 
   if (!group) {
     return (
-      <Page title="Vote on a trip">
+      <Page title="Vote on a trip" action={<LanguageSwitch />}>
         {problem ? <Txt>{problem}</Txt> : <TravelLine active={false} busy />}
         {problem !== '' && <TextLink href={home}>Plan a trip</TextLink>}
       </Page>
@@ -101,6 +102,7 @@ export default function Together() {
         month: t(MONTH_NAMES[plan.month - 1]),
         budget: formatRupees(plan.budget),
       })}
+      action={<LanguageSwitch />}
     >
       <Votes
         key={user?.id ?? ''}

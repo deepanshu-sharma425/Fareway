@@ -61,7 +61,7 @@ If you know where you want to go, tap its photo and see the ways to get there.
 - **Helps a group to choose.** Send a link, and everyone votes for one of your three trips. Friends need
   no account.
 - **Speaks Hindi.** The whole app is in English and Hindi. The first time it follows the language of your
-  phone. Change it on the sign-in page or in your account.
+  phone. Change it at the top of the first page and the sign-in page, or in your account.
 - **Finds places in your budget.** Give it an amount and a number of days. It adds up travel, stay,
   food and visa, and shows what is left. When a day or a little more money would open a better place, it
   says so.

@@ -7,9 +7,9 @@ import type { Language } from './index';
 
 const KEY = 'fareway.language';
 
-export const LANGUAGES: readonly { value: Language; name: string }[] = [
-  { value: 'en', name: 'English' },
-  { value: 'hi', name: 'हिन्दी' },
+export const LANGUAGES: readonly { value: Language; name: string; shortName: string }[] = [
+  { value: 'en', name: 'English', shortName: 'EN' },
+  { value: 'hi', name: 'हिन्दी', shortName: 'हिन्दी' },
 ];
 
 let language: Language = 'en';

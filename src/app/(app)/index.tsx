@@ -6,6 +6,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { AccountSheet } from '@/components/AccountSheet';
 import { CityNames } from '@/components/CityNames';
 import { Icon } from '@/components/Icon';
+import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { useLook } from '@/components/Look';
 import { NearCity } from '@/components/NearCity';
 import { Question, SignPage } from '@/components/Page';
@@ -45,7 +46,10 @@ export default function Home() {
           <Txt weight="bold" style={styles.brand}>
             Fareway
           </Txt>
-          {hasServer && <Account />}
+          <View style={styles.corner}>
+            <LanguageSwitch short />
+            {hasServer && <Account />}
+          </View>
         </>
       }
     >
@@ -139,6 +143,7 @@ function Account() {
 
 const styles = StyleSheet.create({
   brand: { fontSize: 22, lineHeight: 30, letterSpacing: -0.4 },
+  corner: { flexShrink: 1, flexDirection: 'row', gap: 20 },
   account: { height: 48, flexShrink: 1, justifyContent: 'center' },
   other: { marginBottom: 16 },
   search: {

@@ -637,7 +637,7 @@ export const app: Readonly<Record<string, string>> = {
   'Know the way, and what it costs.': 'रास्ता जानें, और उसका ख़र्च भी।',
   'Your account': 'आपका खाता',
   'Find a route': 'रास्ता ढूँढें',
-  'Read in English': 'Read in English',
+  Language: 'भाषा',
   'Sign in': 'साइन इन करें',
   'Sign up': 'खाता बनाएँ',
   'Sign out': 'साइन आउट करें',
