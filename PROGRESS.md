@@ -205,6 +205,9 @@ app, the settings, the commands and where things are.
   the Google console, because Google does not accept a page that only asks people to sign in.
 - **`public/google….html` stays.** It proves to Google that the site is the user's. Without the file the proof
   ends.
+- **Google has accepted the name and the logo** (28 December 2026). A change of the name, the logo or the two
+  pages in the Google console needs a new check. The text of both pages is in the HTML, because a checker may
+  not run JavaScript.
 - **`/privacy` says only what the code does.** Google wants the page before everyone may sign in. A change in
   what the server stores, or a new service, needs a change there.
 - **`npm run google` does everything about Google except the clicks.** Only the owner of a Google account
@@ -214,7 +217,6 @@ app, the settings, the commands and where things are.
 
 - Tested in Chrome, and on Android 15 and 17 in an emulator, with and without a server. Not on a real
   phone yet. The iPhone version has never been opened.
-- Google's page names "fareway.expo.app", not "Fareway". The name needs a review by Google.
 - Browsers that run without a person are refused by IRCTC and redBus, and Google Flights asked for a check
   after a few tries. So nobody has tested those three links from the app to the end.
 - Emails are not checked at sign-up. The codes come from an address at `brevosend.com`, because there is no

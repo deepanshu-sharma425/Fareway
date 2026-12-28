@@ -139,7 +139,10 @@ http://localhost:8081/api/auth/google/callback
 
 Fareway asks Google only for the name and the email. A new Google project only lets in the test users that
 you add. To let in everyone, add the addresses of your `/about` and `/privacy` pages under **Branding** in
-the Google console, and then press **Publish app** under **Audience**.
+the Google console, and then press **Publish app** under **Audience**. Google shows the name and the logo of
+your app only after **Verify branding** there. For that, first prove in
+[Search Console](https://search.google.com/search-console) that the site is yours, and put the file that you
+get in `public/`.
 
 ### Turn on emails for a forgotten password
 
@@ -488,8 +491,6 @@ are for people with an Indian passport, and they can change. Each one links to t
 
 - Tested in Chrome, and on Android 15 and 17 in an emulator. Nobody has tried it on a real phone yet,
   and the iPhone version has never been opened.
-- Google's page says "fareway.expo.app" and not "Fareway". Google shows the name only after a review of the
-  app.
 - The links for tickets open the start page of IRCTC and redBus. You type the cities there again.
 - Nobody checks that an email is real when you sign up.
 - The code for a new password comes from an address that ends in `brevosend.com`, because Fareway has no

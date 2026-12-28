@@ -1,10 +1,10 @@
 import { useFonts } from 'expo-font';
 import { NavigationBar } from 'expo-navigation-bar';
-import { DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, SplashScreen, Stack, ThemeProvider, usePathname } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { PageTitle } from '@/components/PageTitle';
@@ -79,12 +79,15 @@ function Screens() {
     (fontsLoaded || fontError !== null);
   const canOpenApp = user !== null || !hasServer;
   useLinkedPage(!isReady, canOpenApp);
+  // Their text is in the HTML, so Google can read them without running the app.
+  const path = usePathname();
+  const isInHtml = Platform.OS === 'web' && (path === '/about' || path === '/privacy');
 
   useEffect(() => {
     if (isReady) SplashScreen.hide();
   }, [isReady]);
 
-  if (!isReady) return <View style={styles.page} />;
+  if (!isReady && !isInHtml) return <View style={styles.page} />;
 
   return (
     // Every text is written again in the new language.
