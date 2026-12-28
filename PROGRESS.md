@@ -4,18 +4,18 @@ Fareway plans trips from India by flight, train, bus, taxi and car. Read this fi
 Work stops after each phase until the user says "next". [README.md](README.md) explains how to start the
 app, the settings, the commands and where things are.
 
-| Phase | What                                                 | State                                                    |
-| ----- | ---------------------------------------------------- | -------------------------------------------------------- |
-| 1     | Route engine, data and tests, no screens             | Done on 25 December 2026                                 |
-| 2     | Search, Results, Route details and Explore screens   | Done on 25 December 2026                                 |
-| 3     | Saved trips, reminders, map, animations              | Done on 25 December 2026, except reminders               |
-| 4     | AI search with a small backend                       | Done on 25 December 2026                                 |
-| Extra | Accounts with an email or Google (the user's wish)   | Done. Google waits for the user's client ID and secret   |
-| Extra | Questions, AI suggestions and costs (user's wish)    | Done on 25 December 2026                                 |
-| Extra | Every Indian city, new look, photos (user's wish)    | Done on 27 December 2026                                 |
-| Extra | Deeper suggestions, 106 places, hotels (user's wish) | Done on 27 December 2026                                 |
-| Extra | Day plan, crowds, votes, Hindi, new password         | Done on 27 December 2026. Brevo waits for the user's key |
-| 5     | APK, README, GitHub Actions, demo script             | README and APK done. The rest is next                    |
+| Phase | What                                                 | State                                               |
+| ----- | ---------------------------------------------------- | --------------------------------------------------- |
+| 1     | Route engine, data and tests, no screens             | Done on 25 December 2026                            |
+| 2     | Search, Results, Route details and Explore screens   | Done on 25 December 2026                            |
+| 3     | Saved trips, reminders, map, animations              | Done on 25 December 2026, except reminders          |
+| 4     | AI search with a small backend                       | Done on 25 December 2026                            |
+| Extra | Accounts with an email or Google (the user's wish)   | Done. Google is on since 28 December 2026           |
+| Extra | Questions, AI suggestions and costs (user's wish)    | Done on 25 December 2026                            |
+| Extra | Every Indian city, new look, photos (user's wish)    | Done on 27 December 2026                            |
+| Extra | Deeper suggestions, 106 places, hotels (user's wish) | Done on 27 December 2026                            |
+| Extra | Day plan, crowds, votes, Hindi, new password         | Done on 28 December 2026, with real emails by Brevo |
+| 5     | APK, README, GitHub Actions, demo script             | README and APK done. The rest is next               |
 
 ## Decisions about the engine
 
@@ -136,6 +136,13 @@ app, the settings, the commands and where things are.
   be wrong. The page `/credits` names the photographers, which the licences ask for.
 - **No map.** It was a line on an empty green area and told nobody anything. A real map needs a map
   service.
+- **A house next to the back arrow** (28 December 2026). The nine questions are nine pages, so the way home
+  was nine taps. The house closes them all, and Back does not walk through them again. For that the first
+  page is always at the bottom of the stack (`anchor: 'index'`), also when a link opens another page.
+- **A link to a trip survives the sign-in** (`src/session/linkedPage.ts`). Before, everyone without an
+  account landed on the first page after signing in.
+- **Tab titles are in `PageTitle`.** Since SDK 58 Expo Router does not take them from the options of a
+  screen. `generateMetadata` puts the title and a description into the HTML, for the preview in a chat.
 - **Ticket links.** Google Flights and Google Hotels open with a search. The searches of IRCTC and redBus
   need a date and their own station codes, so their start page opens.
 - **Fonts.** The user asked for Apple fonts everywhere, in place of Khand and Mukta. Apple licenses San
@@ -194,6 +201,8 @@ app, the settings, the commands and where things are.
   per network.
 - **`npm run deploy` picks the settings it sends.** Expo's own command sends all of `.env.local`, also
   the password of the Android key.
+- **`/privacy` says only what the code does.** Google wants the page before everyone may sign in. A change in
+  what the server stores, or a new service, needs a change there.
 - **`npm run google` does everything about Google except the clicks.** Only the owner of a Google account
   can make the client. The command checks the file from Google, saves it and deploys.
 
@@ -201,11 +210,11 @@ app, the settings, the commands and where things are.
 
 - Tested in Chrome, and on Android 15 and 17 in an emulator, with and without a server. Not on a real
   phone yet. The iPhone version has never been opened.
-- Google sign-in was tested with a stand-in for Google, not with a real client ID.
+- Google's page names "fareway.expo.app", not "Fareway". The name needs a review by Google.
 - Browsers that run without a person are refused by IRCTC and redBus, and Google Flights asked for a check
   after a few tries. So nobody has tested those three links from the app to the end.
-- Emails are not checked at sign-up. A new password needs a Brevo key, which only the user can make. It was
-  tested without sending a real email.
+- Emails are not checked at sign-up. The codes come from an address at `brevosend.com`, because there is no
+  own domain, so they can land in spam.
 - Nobody who speaks Hindi at home has read the Hindi texts yet. Small towns, the names of the photos and
   the reasons of the AI stay in English. There is no other language.
 - The free hosting blocks everyone for a short while after about 100 requests in a few seconds.

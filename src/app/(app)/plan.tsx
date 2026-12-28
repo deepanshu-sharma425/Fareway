@@ -7,7 +7,7 @@ import { AskBar } from '@/components/AskBar';
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
 import { Options } from '@/components/Options';
-import { BackButton, Question, SignPage } from '@/components/Page';
+import { Question, SignPage, WayBack } from '@/components/Page';
 import { PhotoTiles } from '@/components/PhotoTiles';
 import { Sentence } from '@/components/Sentence';
 import { Steps } from '@/components/Steps';
@@ -85,7 +85,7 @@ export default function PlanQuestions() {
     <SignPage
       bar={
         <>
-          <BackButton />
+          <WayBack />
           <Txt tone="soft" aria-hidden>
             {t('{step} of {count}', { step, count: STEPS })}
           </Txt>

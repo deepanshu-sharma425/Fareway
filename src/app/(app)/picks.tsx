@@ -235,7 +235,9 @@ export default function Picks() {
                 </Txt>
               </Tap>
             )}
-            <TextLink href="/">Start again</TextLink>
+            <TextLink dismissTo href="/">
+              Start again
+            </TextLink>
           </View>
           {hasServer && picks.length > 1 && (
             <GroupButton plan={plan} places={picks.map(({ match }) => match.trip.place.id)} />

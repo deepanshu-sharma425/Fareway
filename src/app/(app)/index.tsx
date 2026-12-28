@@ -18,10 +18,13 @@ import { findCity } from '@/data/network';
 import type { Place } from '@/engine/types';
 import { MAX_CITY_KM, nearestCity, POPULAR } from '@/lib/cities';
 import { locate, locateRoughly } from '@/lib/locate';
+import { aboutFareway } from '@/lib/metadata';
 import { hasServer } from '@/lib/server';
 import { setStart, useStart } from '@/lib/start';
 import { useSession } from '@/session/SessionProvider';
 import { ease } from '@/theme';
+
+export const generateMetadata = () => aboutFareway;
 
 /** The first page asks one question and shows nothing else. */
 export default function Home() {

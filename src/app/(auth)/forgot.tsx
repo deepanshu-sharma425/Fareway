@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
-import { BackButton, Question, SignPage } from '@/components/Page';
+import { Question, SignPage, WayBack } from '@/components/Page';
 import { Tap } from '@/components/Tap';
 import { Txt } from '@/components/Txt';
 import { t } from '@/i18n';
@@ -85,7 +85,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <SignPage bar={<BackButton />}>
+    <SignPage bar={<WayBack />}>
       <Question
         key={isSent ? 'code' : 'email'}
         title={isSent ? 'Check your email' : 'Forgot your password?'}

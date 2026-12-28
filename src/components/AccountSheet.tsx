@@ -26,7 +26,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
     onClose();
   }
 
-  function openPage(path: '/saved' | '/compare') {
+  function openPage(path: '/saved' | '/compare' | '/privacy') {
     close();
     router.push(path);
   }
@@ -65,6 +65,9 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
           <Txt weight="semibold">Language</Txt>
           <LanguageSwitch />
         </View>
+        <Tap accessibilityRole="link" onPress={() => openPage('/privacy')} style={styles.action}>
+          <Txt weight="semibold">Privacy</Txt>
+        </Tap>
         <Tap onPress={signOut} style={styles.action}>
           <Txt weight="semibold">Sign out</Txt>
         </Tap>

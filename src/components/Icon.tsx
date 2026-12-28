@@ -17,6 +17,7 @@ const SHAPES = {
   locate:
     'M2 12h3M19 12h3M12 2v3M12 19v3M5 12a7 7 0 1 0 14 0 7 7 0 1 0-14 0M9 12a3 3 0 1 0 6 0 3 3 0 1 0-6 0',
   out: 'M7 7h10v10M7 17 17 7',
+  home: 'M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z',
 } as const;
 
 export type IconName = keyof typeof SHAPES;

@@ -43,14 +43,17 @@ const GOOGLE_PROBLEMS: Record<GoogleProblem, string> = {
   failed: 'Google sign-in did not work. Try again.',
 };
 
-/** Google and emails need keys, so ask the server if it has them. In development both always show. */
+/**
+ * Google and emails need keys, and a copy of this app can be without them. Both show at once and go
+ * away only when the server says no, so nothing moves under a finger while the answer is on its way.
+ */
 function useIsReady(path: string) {
-  const [isReady, setIsReady] = useState(__DEV__);
+  const [isReady, setIsReady] = useState(true);
   useEffect(() => {
     api<{ ready: boolean }>(path).then(
       ({ ready }) => setIsReady(ready || __DEV__),
       () => {
-        // Without a connection the email form explains the problem.
+        // Without a connection a tap explains the problem.
       },
     );
   }, [path]);
@@ -196,6 +199,7 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
             {texts.other}
           </TextLink>
         </View>
+        <TextLink href="/privacy">Privacy</TextLink>
       </Animated.View>
     </SignPage>
   );

@@ -635,6 +635,48 @@ export const app: Readonly<Record<string, string>> = {
 
   // The account
   'Know the way, and what it costs.': 'रास्ता जानें, और उसका ख़र्च भी।',
+  'Home page': 'पहला पन्ना',
+
+  // Privacy
+  Privacy: 'प्राइवेसी',
+  'What Fareway stores about you, and how you delete it.':
+    'Fareway आपके बारे में क्या रखता है, और आप उसे कैसे मिटा सकते हैं।',
+  'What we store': 'हम क्या रखते हैं',
+  'Your name, your email address and a fingerprint of your password. Nobody can read the password from it.':
+    'आपका नाम, आपका ईमेल और आपके पासवर्ड की एक छाप। उससे कोई भी पासवर्ड नहीं पढ़ सकता।',
+  'With Google we get your name, your email address and the number of your Google account. We never see your Google password.':
+    'Google से हमें आपका नाम, आपका ईमेल और आपके Google खाते का नंबर मिलता है। आपका Google पासवर्ड हम कभी नहीं देखते।',
+  'The trips that you save.': 'जो यात्राएँ आप सेव करते हैं।',
+  'The votes on a trip, with the names that people type. Everyone with the link can see them. They are deleted after 60 days.':
+    'यात्रा पर दिए गए वोट, उन नामों के साथ जो लोग लिखते हैं। जिसके पास लिंक है, वह इन्हें देख सकता है। 60 दिन बाद ये मिटा दिए जाते हैं।',
+  'We count how often someone tries to sign in or asks the AI, so nobody can misuse it. For that we store a code in place of your email or network address.':
+    'हम गिनते हैं कि कोई कितनी बार साइन इन करता है या AI से पूछता है, ताकि कोई ग़लत इस्तेमाल न करे। इसके लिए हम आपके ईमेल या नेटवर्क पते की जगह एक कोड रखते हैं।',
+  'Where you are': 'आप कहाँ हैं',
+  'Your exact position never leaves your device. The app only uses it to find the nearest city, and only when you tap the button.':
+    'आपकी सही जगह आपके फ़ोन या कंप्यूटर से बाहर नहीं जाती। ऐप उससे सिर्फ़ सबसे पास का शहर ढूँढता है, और वह भी तभी जब आप बटन दबाते हैं।',
+  'If your device does not know its position, we use the rough position of your internet connection. We do not store it.':
+    'अगर आपके डिवाइस को अपनी जगह नहीं पता, तो हम आपके इंटरनेट कनेक्शन की मोटी जगह देखते हैं। हम उसे रखते नहीं।',
+  'Who helps us': 'कौन हमारी मदद करता है',
+  'Expo runs the website and the server. Neon keeps the database.':
+    'Expo वेबसाइट और सर्वर चलाता है। Neon डेटाबेस रखता है।',
+  'Groq runs the AI. It gets your answers about the trip and the words that you type, but not your name or your email address.':
+    'Groq AI चलाता है। उसे यात्रा के बारे में आपके जवाब और आपके लिखे शब्द मिलते हैं, लेकिन आपका नाम या ईमेल नहीं।',
+  'Brevo sends the email when you forget your password. It gets your name and your email address.':
+    'पासवर्ड भूलने पर ईमेल Brevo भेजता है। उसे आपका नाम और आपका ईमेल मिलता है।',
+  'Links to tickets and hotels open other websites. They have their own rules about your data.':
+    'टिकट और होटल के लिंक दूसरी वेबसाइटें खोलते हैं। आपके डेटा के लिए उनके अपने नियम हैं।',
+  'What we do not do': 'हम क्या नहीं करते',
+  'We show no ads, we do not follow you on other websites, and we sell no data.':
+    'हम विज्ञापन नहीं दिखाते, दूसरी वेबसाइटों पर आपका पीछा नहीं करते, और डेटा नहीं बेचते।',
+  'How you delete it': 'इसे कैसे मिटाएँ',
+  'Tap your name on the first page, then “Delete account”. That deletes your account, your saved trips and the votes that you started. A vote that you gave in a group of someone else stays there until the 60 days are over.':
+    'पहले पन्ने पर अपना नाम दबाएँ, फिर “खाता मिटाएँ”। इससे आपका खाता, आपकी सेव की हुई यात्राएँ और आपके शुरू किए वोट मिट जाते हैं। किसी और के ग्रुप में दिया आपका वोट 60 दिन पूरे होने तक वहीं रहता है।',
+  Questions: 'सवाल',
+  'Ask us on GitHub. Everyone can read it there, so do not write anything private.':
+    'हमसे GitHub पर पूछें। वहाँ सब पढ़ सकते हैं, इसलिए कोई निजी बात न लिखें।',
+  'Ask a question on GitHub': 'GitHub पर सवाल पूछें',
+  'Last changed on 28 December 2026': 'आख़िरी बदलाव 28 दिसंबर 2026 को',
+
   'Your account': 'आपका खाता',
   'Find a route': 'रास्ता ढूँढें',
   Language: 'भाषा',
@@ -718,6 +760,7 @@ export const app: Readonly<Record<string, string>> = {
   'It is not your fault. Your account and saved trips are safe.':
     'इसमें आपकी ग़लती नहीं है। आपका खाता और सेव की हुई यात्राएँ वैसी ही हैं।',
   'It is not your fault.': 'इसमें आपकी ग़लती नहीं है।',
+  'Not found': 'पेज नहीं मिला',
   'This road ends here': 'यह रास्ता यहीं ख़त्म होता है',
   'The page does not exist, or it has moved.': 'यह पेज नहीं है, या कहीं और चला गया है।',
   'Go to the start': 'शुरुआत पर जाएँ',

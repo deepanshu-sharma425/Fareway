@@ -20,6 +20,7 @@ import { t } from '@/i18n';
 import { api, messageOf } from '@/lib/api';
 import { leaderOf, standings, VOTER_NAME_MAX } from '@/lib/group';
 import type { Group, Standing } from '@/lib/group';
+import { metadataOf } from '@/lib/metadata';
 import { planFor, readWishes } from '@/lib/matches';
 import { planText, readPlan } from '@/lib/plan';
 import { siteAddress } from '@/lib/server';
@@ -76,6 +77,12 @@ function useGroup(id: string) {
   return { group, problem, vote };
 }
 
+export const generateMetadata = () =>
+  metadataOf(
+    'Vote on a trip',
+    'Your friends want to know which trip you like best. You do not need an account.',
+  );
+
 /** A few trips, and who wants which one. Anyone with the link can vote. */
 export default function Together() {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
@@ -87,7 +94,11 @@ export default function Together() {
     return (
       <Page title="Vote on a trip" action={<LanguageSwitch />}>
         {problem ? <Txt>{problem}</Txt> : <TravelLine active={false} busy />}
-        {problem !== '' && <TextLink href={home}>Plan a trip</TextLink>}
+        {problem !== '' && (
+          <TextLink dismissTo href={home}>
+            Plan a trip
+          </TextLink>
+        )}
       </Page>
     );
   }

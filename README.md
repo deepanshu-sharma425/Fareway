@@ -72,6 +72,8 @@ If you know where you want to go, tap its photo and see the ways to get there.
   Hotels, where you check the price and book.
 - **Keeps your trips.** Sign up with an email or with Google, save routes, and delete your account
   whenever you want. If you forget your password, you get a code by email.
+- **Always one tap from the start.** The house next to the back arrow closes everything, also after nine
+  questions.
 
 ## More screens
 
@@ -135,7 +137,9 @@ https://fareway.expo.app/api/auth/google/callback
 http://localhost:8081/api/auth/google/callback
 ```
 
-Fareway asks Google only for the name and the email.
+Fareway asks Google only for the name and the email. A new Google project only lets in the test users that
+you add. To let in everyone, add the address of your site and of its `/privacy` page under **Branding** in
+the Google console, and then press **Publish app** under **Audience**.
 
 ### Turn on emails for a forgotten password
 
@@ -195,7 +199,7 @@ keeps your account and trips.
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-2.1.0.apk`. You need
+This builds the app on your computer and puts it in `apk/fareway-2.1.1.apk`. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
@@ -484,9 +488,12 @@ are for people with an Indian passport, and they can change. Each one links to t
 
 - Tested in Chrome, and on Android 15 and 17 in an emulator. Nobody has tried it on a real phone yet,
   and the iPhone version has never been opened.
-- Google sign-in was tested with a stand-in for Google, not with a real client ID.
+- Google's page says "fareway.expo.app" and not "Fareway". Google shows the name only after a review of the
+  app.
 - The links for tickets open the start page of IRCTC and redBus. You type the cities there again.
-- Nobody checks that an email is real when you sign up. "Forgot password?" needs a Brevo key.
+- Nobody checks that an email is real when you sign up.
+- The code for a new password comes from an address that ends in `brevosend.com`, because Fareway has no
+  domain of its own. Look in the spam folder if you do not see it.
 - The Hindi texts were written by an AI, and nobody who speaks Hindi at home has read them yet. Small
   towns, the reasons that the AI writes and the names of the photos stay in English.
 - The day plan has rough times. No departure times, and a train that runs three days a week looks as if it runs every day.

@@ -7,7 +7,7 @@ import { CityNames } from '@/components/CityNames';
 import { Field } from '@/components/Field';
 import { NearCity } from '@/components/NearCity';
 import { Options } from '@/components/Options';
-import { BackButton, Question, SignPage } from '@/components/Page';
+import { Question, SignPage, WayBack } from '@/components/Page';
 import { Tap } from '@/components/Tap';
 import { TravelLine } from '@/components/TravelLine';
 import { START_QUESTION } from '@/components/TripBlanks';
@@ -85,7 +85,7 @@ export default function TypePlace() {
 
   const isAnswered = isAsking || result !== null || problem !== '';
   return (
-    <SignPage bar={<BackButton />}>
+    <SignPage bar={<WayBack />}>
       <Question title={START_QUESTION} />
       <Field
         label="City, town or village in India"

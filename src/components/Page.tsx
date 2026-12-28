@@ -20,6 +20,7 @@ import { useHome } from '@/session/SessionProvider';
 import { color, COLUMN, ease, GUTTER, WIDE, WIDE_COLUMN } from '@/theme';
 
 import { Arrow } from './Arrow';
+import { Icon } from './Icon';
 import { OnSign } from './Look';
 import { startOf } from './photoMove';
 import { Picture } from './Picture';
@@ -27,16 +28,37 @@ import { Road } from './Road';
 import { Tap } from './Tap';
 import { tight, Txt } from './Txt';
 
-export function BackButton() {
+/** Closes the pages in between, so nobody walks back through them. */
+function goHome() {
+  // The vote page lies over all the others, and it has to go first.
+  if (router.canDismiss()) router.dismissAll();
+  router.dismissTo('/');
+}
+
+/** One page back, or straight to the first page. The questions alone are nine pages. */
+export function WayBack() {
   const home = useHome();
   return (
-    <Tap
-      accessibilityLabel="Back"
-      onPress={() => (router.canGoBack() ? router.back() : router.replace(home))}
-      style={styles.back}
-    >
-      <Arrow to="left" />
-    </Tap>
+    <View style={styles.wayBack}>
+      <Tap
+        accessibilityLabel="Back"
+        onPress={() => (router.canGoBack() ? router.back() : router.replace(home))}
+        style={styles.exit}
+      >
+        <Arrow to="left" />
+      </Tap>
+      {/* Without an account the first page is the sign-in page, and the arrow leads there. */}
+      {home === '/' && (
+        <Tap
+          accessibilityRole="link"
+          accessibilityLabel="Home page"
+          onPress={goHome}
+          style={styles.exit}
+        >
+          <Icon name="home" />
+        </Tap>
+      )}
+    </View>
   );
 }
 
@@ -80,7 +102,7 @@ export function Page({ title, subtitle, photo, action, head, children }: PagePro
                 <View style={photo && isWide ? styles.onBoard : styles.results}>
                   {!photo && (
                     <View style={styles.bar}>
-                      <BackButton />
+                      <WayBack />
                       {action}
                     </View>
                   )}
@@ -140,7 +162,7 @@ function Landscape(props: { photo: Photo; action?: ReactNode; scrolled: SharedVa
       <OnSign>
         <View style={styles.corners}>
           <View style={styles.corner}>
-            <BackButton />
+            <WayBack />
           </View>
           {action && <View style={styles.corner}>{action}</View>}
         </View>
@@ -276,7 +298,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 24,
   },
-  back: { width: 48, height: 48, marginLeft: -13, alignItems: 'center', justifyContent: 'center' },
+  wayBack: { flexDirection: 'row', marginLeft: -13 },
+  exit: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   titles: { paddingTop: 4, paddingBottom: 24, gap: 6 },
   question: { marginTop: 20, marginBottom: 20, gap: 8 },
   wideHero: { ...tight(72, 78), letterSpacing: -2.4 },

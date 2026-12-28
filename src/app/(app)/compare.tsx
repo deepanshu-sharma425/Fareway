@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Field } from '@/components/Field';
-import { BackButton, Question, SignPage } from '@/components/Page';
+import { Question, SignPage, WayBack } from '@/components/Page';
 import { PhotoTiles } from '@/components/PhotoTiles';
 import { Txt } from '@/components/Txt';
 import { PLACE_PHOTOS } from '@/data/photos';
@@ -33,7 +33,7 @@ export default function Compare() {
   ];
 
   return (
-    <SignPage bar={<BackButton />}>
+    <SignPage bar={<WayBack />}>
       <Question title="Where are you going?" />
       <View style={styles.search}>
         <Field

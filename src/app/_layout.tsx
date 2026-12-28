@@ -3,16 +3,17 @@ import { NavigationBar } from 'expo-navigation-bar';
 import { DefaultTheme, SplashScreen, Stack, ThemeProvider } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { Fragment, useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { PageTitle } from '@/components/PageTitle';
 import { Txt } from '@/components/Txt';
 import { fonts } from '@/fonts';
-import { t } from '@/i18n';
 import { useLanguage, useSavedLanguage } from '@/i18n/language';
 import { hasServer } from '@/lib/server';
 import { useSavedStart } from '@/lib/start';
+import { useLinkedPage } from '@/session/linkedPage';
 import { SessionProvider, useSession } from '@/session/SessionProvider';
 import { color, GUTTER } from '@/theme';
 
@@ -77,6 +78,7 @@ function Screens() {
     !savedLanguage.isLoading &&
     (fontsLoaded || fontError !== null);
   const canOpenApp = user !== null || !hasServer;
+  useLinkedPage(!isReady, canOpenApp);
 
   useEffect(() => {
     if (isReady) SplashScreen.hide();
@@ -85,20 +87,21 @@ function Screens() {
   if (!isReady) return <View style={styles.page} />;
 
   return (
-    <Stack
-      // Every text is written again in the new language.
-      key={language}
-      screenOptions={{ headerShown: false, contentStyle: styles.page, title: 'Fareway' }}
-    >
-      <Stack.Protected guard={canOpenApp}>
-        <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!canOpenApp}>
-        <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
-      </Stack.Protected>
-      {/* Friends open this from a link, with or without an account. */}
-      <Stack.Screen name="together" options={{ title: `${t('Vote on a trip')} | Fareway` }} />
-    </Stack>
+    // Every text is written again in the new language.
+    <Fragment key={language}>
+      <PageTitle />
+      <Stack screenOptions={{ headerShown: false, contentStyle: styles.page }}>
+        <Stack.Protected guard={canOpenApp}>
+          <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!canOpenApp}>
+          <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+        </Stack.Protected>
+        {/* Friends open this from a link, with or without an account. */}
+        <Stack.Screen name="together" />
+        <Stack.Screen name="privacy" />
+      </Stack>
+    </Fragment>
   );
 }
 
