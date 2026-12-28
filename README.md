@@ -73,6 +73,8 @@ If you know where you want to go, tap its photo and see the ways to get there.
   Hotels, where you check the price and book.
 - **Keeps your trips.** Sign up with an email or with Google, save routes, and delete your account
   whenever you want. If you forget your password, you get a code by email.
+- **Reminds you.** Pick the day you start, in your saved trips. Your phone tells you 30 days before that it is
+  time to book, and once more the day before you go. Only in the app, not on the website.
 - **Always one tap from the start.** The house next to the back arrow closes everything, also after nine
   questions.
 
@@ -207,7 +209,7 @@ new file, the button downloads it.
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-2.2.0.apk`. You need
+This builds the app on your computer and puts it in `apk/fareway-2.3.0.apk`. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
@@ -269,7 +271,7 @@ Only for the changes above.
 2. Run `npm run apk`, and try the file on a phone.
 3. Push your code. Then make a
    [new release](https://github.com/deepanshu-sharma425/Fareway/releases/new) on GitHub: type a tag such
-   as `v2.3.0`, write what is new, attach the file and publish it.
+   as `v2.4.0`, write what is new, attach the file and publish it.
 
 The app looks for a new release when it opens, and offers people the file. The number in the tag has to
 be the `version` from `app.json`.
@@ -441,16 +443,18 @@ src/
   server/       Accounts, Google, AI, database, with tests
   session/      Who is signed in, on the phone and in the browser
   saved/        The list of saved trips
+  reminders/    Messages on the phone before a trip starts
   i18n/         The Hindi texts. The English ones stand in the code
   lib/          Small helpers that screens and server share
   theme.ts      Colours, sizes and timing
 scripts/        Terminal commands for the data, the engine, the Android app and the hosting
 assets/photos/  The photos of the places
-docs/           Screenshots, the comparison with other apps, and the closing days
+docs/           Screenshots, the demo script, the comparison with other apps, and the closing days
 ```
 
 [PROGRESS.md](PROGRESS.md) has the plan, the decisions and the reasons behind them.
 [docs/travel-app-comparison.md](docs/travel-app-comparison.md) compares Fareway with other trip apps.
+[docs/demo.md](docs/demo.md) is a script for showing the app to someone in three minutes.
 
 ## Commands
 
@@ -526,6 +530,7 @@ are for people with an Indian passport, and they can change. Each one links to t
 
 - Tested in Chrome, and on Android 15 and 17 in an emulator. Nobody has tried it on a real phone yet,
   and the iPhone version has never been opened.
+- Reminders come in the morning, but not at an exact minute. Some phones hold them back to save battery.
 - The links for tickets open the start page of IRCTC and redBus. You type the cities there again.
 - Nobody checks that an email is real when you sign up.
 - The code for a new password comes from an address that ends in `brevosend.com`, because Fareway has no

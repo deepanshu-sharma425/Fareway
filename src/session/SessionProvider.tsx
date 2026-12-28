@@ -7,6 +7,7 @@ import type { AccountForm, User } from '@/lib/account';
 import { api, ApiError } from '@/lib/api';
 import type { ApiOptions } from '@/lib/api';
 import { hasServer } from '@/lib/server';
+import { dropAllReminders } from '@/reminders/phone';
 
 import { openGoogle } from './google';
 import { takeVisit } from './googleVisit';
@@ -88,6 +89,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       });
   }, [change]);
 
+  /** The next person on this phone gets no reminders of someone else's trips. */
+  const leave = useCallback(() => {
+    change(null);
+    dropAllReminders().catch(() => {});
+  }, [change]);
+
   const request = useCallback<SessionContext['request']>(
     async (path, options) => {
       try {
@@ -137,15 +144,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signOut: () => {
         // Leave at once, also when the server can't be reached.
         api('/api/auth/sign-out', { method: 'POST', token: session?.token }).catch(() => {});
-        change(null);
+        leave();
       },
       deleteAccount: async () => {
         await request('/api/auth/me', { method: 'DELETE' });
-        change(null);
+        leave();
       },
       request,
     }),
-    [isLoading, session, change, request, startGoogle, finishGoogle],
+    [isLoading, session, change, leave, request, startGoogle, finishGoogle],
   );
 
   return <Context value={value}>{children}</Context>;

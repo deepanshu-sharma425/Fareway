@@ -367,6 +367,26 @@ export const app: Readonly<Record<string, string>> = {
   'Starting {day}': 'शुरुआत {day}',
   'on any day': 'किसी भी दिन',
   'Which day do you start?': 'आप किस दिन निकलेंगे?',
+  'Remind me': 'याद दिलाएँ',
+  'Reminder for {title}. You start on {day}': '{title} की याद। आप {day} को निकलेंगे',
+  'You get a message 30 days before, to book your tickets, and one the day before you go.':
+    'आपको 30 दिन पहले टिकट बुक करने का मैसेज मिलेगा, और एक मैसेज जाने से एक दिन पहले।',
+  'The messages come on {first} and {second}, in the morning.':
+    'मैसेज {first} और {second} को सुबह आएँगे।',
+  'The message comes on {day}, in the morning.': 'मैसेज {day} को सुबह आएगा।',
+  'Turn off the reminder': 'याद दिलाना बंद करें',
+  'This day is too close for a reminder. Pick a later one.':
+    'यह दिन बहुत पास है, इसलिए याद नहीं दिला सकते। बाद का कोई दिन चुनें।',
+  'Fareway may not send you messages. Allow it in the settings of your phone, then pick the day again.':
+    'Fareway को मैसेज भेजने की इजाज़त नहीं है। फ़ोन की सेटिंग में इजाज़त दें, फिर दिन दोबारा चुनें।',
+  'Open the settings': 'सेटिंग खोलें',
+  'Trip reminders': 'यात्रा की याद',
+  'Time to book your trip to {to}': '{to} की यात्रा बुक करने का समय',
+  'You start on {day}. Check the prices and book your tickets.':
+    'आप {day} को निकलेंगे। दाम देखें और टिकट बुक करें।',
+  'Tomorrow you go to {to}': 'कल आप {to} जा रहे हैं',
+  'From {from} to {to}. Keep your tickets and your ID ready.':
+    '{from} से {to}। अपने टिकट और पहचान पत्र तैयार रखें।',
   'Month before': 'पिछला महीना',
   'Month after': 'अगला महीना',
   'From {place}, {people}': '{place} से, {people} के लिए',
@@ -668,7 +688,8 @@ export const app: Readonly<Record<string, string>> = {
     'Google से हमें आपका नाम, आपका ईमेल और आपके Google खाते का नंबर मिलता है। आपका Google पासवर्ड हम कभी नहीं देखते।',
   'We use what comes from Google only to sign you in and to show your name, also to friends when you start a vote. Only the services under “Who helps us” get it from us.':
     'Google से मिली जानकारी सिर्फ़ आपको साइन इन कराने और आपका नाम दिखाने के काम आती है। जब आप वोट शुरू करते हैं, तब दोस्तों को भी आपका नाम दिखता है। यह जानकारी सिर्फ़ “कौन हमारी मदद करता है” वाली सेवाओं को मिलती है।',
-  'The trips that you save.': 'जो यात्राएँ आप सेव करते हैं।',
+  'The trips that you save. If you ask for a reminder, only your phone knows the day. It does not go to our server.':
+    'जो यात्राएँ आप सेव करते हैं। अगर आप याद दिलाने को कहते हैं, तो वह दिन सिर्फ़ आपका फ़ोन जानता है। वह हमारे सर्वर पर नहीं जाता।',
   'The votes on a trip, with the names that people type. Everyone with the link can see them. They are deleted after 60 days.':
     'यात्रा पर दिए गए वोट, उन नामों के साथ जो लोग लिखते हैं। जिसके पास लिंक है, वह इन्हें देख सकता है। 60 दिन बाद ये मिटा दिए जाते हैं।',
   'We count how often someone tries to sign in or asks the AI, so nobody can misuse it. For that we store a code in place of your email or network address.':

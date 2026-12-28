@@ -5,6 +5,7 @@ import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-re
 
 import { Page } from '@/components/Page';
 import { Picture } from '@/components/Picture';
+import { ReminderButton } from '@/components/ReminderButton';
 import { Tap } from '@/components/Tap';
 import { RouteLine } from '@/components/Track';
 import { TravelLine } from '@/components/TravelLine';
@@ -16,13 +17,17 @@ import { findPlace } from '@/engine/searchTrip';
 import { getTotals } from '@/engine/totals';
 import { t } from '@/i18n';
 import { messageOf } from '@/lib/api';
+import type { Day } from '@/lib/dates';
 import type { SavedTrip } from '@/lib/savedTrip';
 import { hoursText, legsOf, MONTH_NAMES, peopleText, rangeText } from '@/lib/trip';
+import { canRemind } from '@/reminders/phone';
+import { useReminders } from '@/reminders/useReminders';
 import { useSavedTrips } from '@/saved/SavedTripsProvider';
 import { ease, looks } from '@/theme';
 
 export default function Saved() {
   const { trips, problem, reload } = useSavedTrips();
+  const { starts, change } = useReminders();
 
   return (
     <Page title="Saved trips">
@@ -49,14 +54,27 @@ export default function Saved() {
           exiting={FadeOut.duration(180)}
           layout={LinearTransition.duration(420).easing(ease)}
         >
-          <SavedRow trip={trip} delay={index * 50} />
+          <SavedRow
+            trip={trip}
+            delay={index * 50}
+            start={starts[trip.id]}
+            onRemind={(start) => change(trip.id, start)}
+          />
         </Animated.View>
       ))}
     </Page>
   );
 }
 
-function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
+interface RowProps {
+  trip: SavedTrip;
+  delay: number;
+  /** The day of the trip, when there is a reminder. */
+  start: Day | undefined;
+  onRemind: (start: Day | undefined) => void;
+}
+
+function SavedRow({ trip, delay, start, onRemind }: RowProps) {
   const { remove } = useSavedTrips();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
@@ -113,18 +131,25 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
       )}
       <View style={styles.footer}>
         <Txt tone="soft">
-          {t(MONTH_NAMES[month - 1])}, {peopleText(travellers)}
+          {start
+            ? peopleText(travellers)
+            : `${t(MONTH_NAMES[month - 1])}, ${peopleText(travellers)}`}
         </Txt>
-        <Tap
-          onPress={removeTrip}
-          disabled={busy}
-          accessibilityLabel={`${t('Remove')} ${title}`}
-          style={styles.action}
-        >
-          <Txt weight="semibold" tone="soft">
-            Remove
-          </Txt>
-        </Tap>
+        <View style={styles.actions}>
+          {canRemind && legs && (
+            <ReminderButton trip={trip} title={title} start={start} onChange={onRemind} />
+          )}
+          <Tap
+            onPress={removeTrip}
+            disabled={busy}
+            accessibilityLabel={`${t('Remove')} ${title}`}
+            style={styles.action}
+          >
+            <Txt weight="semibold" tone="soft">
+              Remove
+            </Txt>
+          </Tap>
+        </View>
       </View>
       {problem !== '' && (
         <Txt size="small" tone="red" accessibilityLiveRegion="polite">
@@ -151,7 +176,15 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     columnGap: 16,
   },
-  footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  // On a very small phone the buttons go below the text.
+  footer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: 16,
+  },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: 20 },
   title: { flexShrink: 1 },
   hours: { flexShrink: 0, fontVariant: ['tabular-nums'] },
   tabular: { fontVariant: ['tabular-nums'] },

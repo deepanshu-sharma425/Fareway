@@ -8,7 +8,7 @@ app, the settings, the commands and where things are.
 | ----- | ---------------------------------------------------- | --------------------------------------------------- |
 | 1     | Route engine, data and tests, no screens             | Done on 25 December 2026                            |
 | 2     | Search, Results, Route details and Explore screens   | Done on 25 December 2026                            |
-| 3     | Saved trips, reminders, map, animations              | Done on 25 December 2026, except reminders          |
+| 3     | Saved trips, reminders, map, animations              | Done. Reminders came on 28 December 2026            |
 | 4     | AI search with a small backend                       | Done on 25 December 2026                            |
 | Extra | Accounts with an email or Google (the user's wish)   | Done. Google is on since 28 December 2026           |
 | Extra | Questions, AI suggestions and costs (user's wish)    | Done on 25 December 2026                            |
@@ -16,7 +16,7 @@ app, the settings, the commands and where things are.
 | Extra | Deeper suggestions, 106 places, hotels (user's wish) | Done on 27 December 2026                            |
 | Extra | Day plan, crowds, votes, Hindi, new password         | Done on 28 December 2026, with real emails by Brevo |
 | Extra | Updates inside the app, with a message (user's wish) | Done on 28 December 2026                            |
-| 5     | APK, README, GitHub Actions, demo script             | README and APK done. The rest is next               |
+| 5     | APK, README, GitHub Actions, demo script             | Done, except GitHub Actions                         |
 
 ## Decisions about the engine
 
@@ -181,6 +181,12 @@ app, the settings, the commands and where things are.
 - **An update can only replace TypeScript and pictures.** `npm run apk` writes down the native parts of the
   file, next to it in `apk/`. `npm run update` compares, and refuses when something native changed: the old
   app would crash. Then people need a new file, and the app finds it as the newest release on GitHub.
+- **Reminders are messages of the phone itself** (`src/reminders/phone.ts`, since 2.3.0), so they need no
+  server and no connection. The phone's own list is the only place that knows them. A saved trip has only a
+  month, so the person picks the day. They come at about 10 in the morning. The exact minute needs one more
+  permission, and nobody needs it here.
+- **Signing out drops all reminders,** so the next person gets none of them. When a session ends by itself they
+  stay, because the same person comes back.
 - **`version` in `app.json` is the version of the file.** Raise it only for a new file. Updates go to apps
   with exactly this version.
 - **The build uses few processor cores on a computer with little memory.** C++ compilers would fill the
@@ -250,6 +256,5 @@ app, the settings, the commands and where things are.
 - The crowds are estimates, and only 22 sights have a checked closing day.
 - No running days: a train that runs 3 days a week looks daily.
 - No clock times: the engine adds 2 hours per change and does not know when a train leaves.
-- `LICENSE` came with Expo's template and still names Expo as the owner.
 - `npm audit` reports problems in the tools of Expo and Jest, and in a part of react-native-svg that the
   app does not use. None of that code is in the built app. Expo has to update its tools first.

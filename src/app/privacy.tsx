@@ -25,7 +25,10 @@ export default function Privacy() {
           We use what comes from Google only to sign you in and to show your name, also to friends
           when you start a vote. Only the services under “Who helps us” get it from us.
         </Txt>
-        <Txt>The trips that you save.</Txt>
+        <Txt>
+          The trips that you save. If you ask for a reminder, only your phone knows the day. It does
+          not go to our server.
+        </Txt>
         <Txt>
           The votes on a trip, with the names that people type. Everyone with the link can see them.
           They are deleted after 60 days.

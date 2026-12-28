@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { messageOf } from '@/lib/api';
 import type { NewTrip, SavedTrip } from '@/lib/savedTrip';
+import { dropReminder, keepReminders } from '@/reminders/phone';
 import { useSession } from '@/session/SessionProvider';
 
 interface SavedTripsContext {
@@ -14,6 +15,9 @@ interface SavedTripsContext {
   save: (trip: NewTrip) => Promise<void>;
   remove: (id: string) => Promise<void>;
 }
+
+/** A reminder too many is no reason to stop. */
+const ignore = () => {};
 
 const Context = createContext<SavedTripsContext | null>(null);
 
@@ -33,6 +37,7 @@ export function SavedTripsProvider({ children }: { children: ReactNode }) {
       (result) => {
         setTrips(result.trips);
         setProblem('');
+        keepReminders(result.trips.map(({ id }) => id)).catch(ignore);
       },
       (error: unknown) => setProblem(messageOf(error)),
     );
@@ -52,6 +57,7 @@ export function SavedTripsProvider({ children }: { children: ReactNode }) {
       remove: async (id) => {
         await request(`/api/trips/${id}`, { method: 'DELETE' });
         setTrips((old) => old?.filter((trip) => trip.id !== id) ?? null);
+        dropReminder(id).catch(ignore);
       },
     }),
     [trips, problem, reload, request],

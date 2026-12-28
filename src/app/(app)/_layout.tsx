@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 
 import { hasServer } from '@/lib/server';
+import { useOpenedReminder } from '@/reminders/phone';
 import { SavedTripsProvider } from '@/saved/SavedTripsProvider';
 import { color } from '@/theme';
 
@@ -11,6 +12,7 @@ export const unstable_settings = { anchor: 'index' };
 const sign = { backgroundColor: color.green };
 
 export default function AppLayout() {
+  useOpenedReminder();
   const screens = (
     <Stack
       screenOptions={{
