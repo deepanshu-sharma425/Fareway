@@ -2,6 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import type { Place } from '@/engine/types';
+import { t } from '@/i18n';
 import { ease } from '@/theme';
 
 import { ChosenDot } from './Options';
@@ -19,7 +20,7 @@ interface Props {
 /** Many short answers: the names run on like words in a text, so they all fit on one page. */
 export function CityNames({ label, cities, selected, onSelect }: Props) {
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.names}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={t(label)} style={styles.names}>
       {cities.map((city, index) => {
         const isSelected = city.id === selected;
         return (

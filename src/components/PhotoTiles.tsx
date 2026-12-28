@@ -4,6 +4,7 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import type { Photo } from '@/data/photos';
+import { t } from '@/i18n';
 import { color, ease, looks, WIDE } from '@/theme';
 
 import { leaveFrom } from './photoMove';
@@ -25,7 +26,7 @@ export function PhotoTiles<T extends string>(props: Props<T>) {
   const { label, options, selected, onSelect } = props;
   const isWide = useWindowDimensions().width >= WIDE;
   return (
-    <View role={selected ? 'group' : 'list'} accessibilityLabel={label} style={styles.tiles}>
+    <View role={selected ? 'group' : 'list'} accessibilityLabel={t(label)} style={styles.tiles}>
       {options.map(({ value, name, photo }, index) => {
         const isSelected = selected?.includes(value) ?? false;
         return (

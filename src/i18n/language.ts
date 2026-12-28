@@ -19,6 +19,8 @@ const listeners = new Set<() => void>();
 async function change(next: Language) {
   setTexts(next, next === 'hi' ? (await import('./hi')).hi : {});
   language = next;
+  // Browsers and screen readers want to know it too. Phones have no document.
+  if (typeof document !== 'undefined') document.documentElement.lang = next;
   for (const listener of listeners) listener();
 }
 

@@ -16,7 +16,7 @@ import { Txt } from '@/components/Txt';
 import { findCity } from '@/data/network';
 import type { Place } from '@/engine/types';
 import { MAX_CITY_KM, nearestCity, POPULAR } from '@/lib/cities';
-import { locate } from '@/lib/locate';
+import { locate, locateRoughly } from '@/lib/locate';
 import { hasServer } from '@/lib/server';
 import { setStart, useStart } from '@/lib/start';
 import { useSession } from '@/session/SessionProvider';
@@ -62,20 +62,24 @@ export default function Home() {
 function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
   const look = useLook();
   const [busy, setBusy] = useState(false);
-  const [near, setNear] = useState<Place | null>(null);
+  const [near, setNear] = useState<{ city: Place; isRough: boolean } | null>(null);
   const [problem, setProblem] = useState('');
 
   async function findMe() {
     setBusy(true);
     setNear(null);
     setProblem('');
-    const spot = await locate();
+    const exact = await locate();
+    const isRough = exact === 'failed';
+    const spot = isRough ? await locateRoughly() : exact;
     setBusy(false);
     if (spot === 'denied') setProblem('Location is not allowed. Pick a city, or type your place.');
-    else if (spot === 'failed') setProblem('No location found. Pick a city, or type your place.');
+    else if (spot === null) setProblem('No location found. Pick a city, or type your place.');
     else {
       const { city, km } = nearestCity(spot);
-      if (km <= MAX_CITY_KM) setNear(city);
+      if (km <= MAX_CITY_KM) setNear({ city, isRough });
+      // A connection through another country says nothing about the person.
+      else if (isRough) setProblem('No location found. Pick a city, or type your place.');
       else setProblem('Fareway plans trips that start in India. Pick a city.');
     }
   }
@@ -102,7 +106,18 @@ function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
         </View>
       </Tap>
       <View accessibilityLiveRegion="polite">
-        {near && <NearCity text="You are near" city={near} onStart={onSelect} />}
+        {near && (
+          <NearCity
+            text={near.isRough ? 'Are you near {city}?' : 'You are near {city}.'}
+            note={
+              near.isRough
+                ? 'This is from your internet connection, so it can be wrong.'
+                : undefined
+            }
+            city={near.city}
+            onStart={onSelect}
+          />
+        )}
         {problem !== '' && <Txt>{problem}</Txt>}
       </View>
     </View>

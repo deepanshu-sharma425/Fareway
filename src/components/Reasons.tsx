@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { Reason } from '@/engine/reasons';
+import { t } from '@/i18n';
 import { color, ease, looks } from '@/theme';
 
 import { Txt } from './Txt';
@@ -21,7 +22,11 @@ export function Reasons({ reasons }: { reasons: readonly Reason[] }) {
   return (
     <View style={styles.reasons}>
       {reasons.map(({ kind, title, text, score }, index) => (
-        <View key={kind} accessible accessibilityLabel={`${title}, ${wordFor(score)}. ${text}`}>
+        <View
+          key={kind}
+          accessible
+          accessibilityLabel={`${t(title)}, ${t(wordFor(score))}. ${text}`}
+        >
           <View style={styles.titles}>
             <Txt weight="bold">{title}</Txt>
             <Txt size="small" tone={score < 0.35 ? 'red' : 'soft'}>

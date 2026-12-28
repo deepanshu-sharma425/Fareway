@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { Area, Company, Filter, HotelKind, Interest, Month } from '@/engine/types';
 
 export const ASK_MAX_LENGTH = 300;
@@ -34,6 +35,6 @@ export type AskResult = AskSearch | AskProblem;
 export function problemText(problem: AskProblem): string {
   if (problem.kind === 'unclear') return 'Say where you want to go, or how much you can spend.';
   return problem.end === 'from'
-    ? `We could not find ${problem.place}. Name the nearest city instead.`
-    : `We do not have trips to ${problem.place} yet. Try another place.`;
+    ? t('We could not find {place}. Name the nearest city instead.', { place: problem.place })
+    : t('We do not have trips to {place} yet. Try another place.', { place: problem.place });
 }

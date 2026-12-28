@@ -8,6 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { formatRupees } from '@/engine/prosCons';
+import { t } from '@/i18n';
 import { color, ease } from '@/theme';
 
 import { Txt } from './Txt';
@@ -28,12 +29,12 @@ export function CostLines({ lines }: { lines: readonly CostLine[] }) {
         <View
           key={name}
           accessible
-          accessibilityLabel={`${name}, ${detail}, ${formatRupees(amount)}`}
+          accessibilityLabel={`${t(name)}, ${t(detail)}, ${formatRupees(amount)}`}
         >
           <View style={styles.texts}>
             <Txt style={styles.name}>
-              {name}
-              <Txt tone="soft"> {detail}</Txt>
+              {t(name)}
+              <Txt tone="soft"> {t(detail)}</Txt>
             </Txt>
             <Txt style={styles.amount}>{formatRupees(amount)}</Txt>
           </View>

@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
-import { ApiError } from '@/lib/api';
+import { t } from '@/i18n';
+import { messageOf } from '@/lib/api';
 import { ASK_MAX_LENGTH, problemText } from '@/lib/ask';
 import type { AskResult, AskSearch } from '@/lib/ask';
 import { useSession } from '@/session/SessionProvider';
+
 import { Arrow } from './Arrow';
 import { useLook } from './Look';
 import { Tap } from './Tap';
@@ -33,7 +35,7 @@ export function AskBar(props: { onUnderstood: (search: AskSearch, text: string) 
         onUnderstood(result, text.trim());
       } else setReply(problemText(result));
     } catch (error) {
-      setReply(error instanceof ApiError ? error.message : 'Something went wrong. Try again.');
+      setReply(messageOf(error));
     } finally {
       setBusy(false);
     }
@@ -46,7 +48,7 @@ export function AskBar(props: { onUnderstood: (search: AskSearch, text: string) 
       </Txt>
       <View style={styles.row}>
         <TextInput
-          accessibilityLabel="Describe your trip"
+          accessibilityLabel={t('Describe your trip')}
           value={text}
           onChangeText={setText}
           onSubmitEditing={submit}
@@ -54,7 +56,7 @@ export function AskBar(props: { onUnderstood: (search: AskSearch, text: string) 
           onBlur={() => setIsFocused(false)}
           editable={!busy}
           maxLength={ASK_MAX_LENGTH}
-          placeholder="3 days in the hills under ₹8,000"
+          placeholder={t('3 days in the hills under ₹8,000')}
           placeholderTextColor={look.soft}
           selectionColor={look.accent}
           returnKeyType="search"

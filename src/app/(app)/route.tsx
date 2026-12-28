@@ -16,15 +16,25 @@ import { formatRupees, mayNeedChange } from '@/engine/prosCons';
 import { searchTrip } from '@/engine/searchTrip';
 import { pricePerPerson } from '@/engine/totals';
 import type { Leg, Note, Place } from '@/engine/types';
+import { t } from '@/i18n';
 import { ticketLink } from '@/lib/booking';
 import { hasServer } from '@/lib/server';
-import { countText, hoursText, MONTH_NAMES, peopleText, readTrip, routeId } from '@/lib/trip';
+import {
+  countText,
+  hoursText,
+  labelText,
+  MONTH_NAMES,
+  peopleText,
+  rangeText,
+  readTrip,
+  routeId,
+} from '@/lib/trip';
 import { ease, looks, WIDE } from '@/theme';
 
 const range = (min: number, max: number) =>
   Math.round(min) === Math.round(max)
     ? formatRupees(min)
-    : `${formatRupees(min)} to ${formatRupees(max)}`;
+    : rangeText(formatRupees(min), formatRupees(max));
 
 const isLink = (source: string) => /^https:\/\//.test(source);
 
@@ -45,9 +55,9 @@ export default function RouteDetails() {
 
   const { legs, totals, pros, cons } = route;
   const facts = [
-    `About ${hoursText(totals.hours)}`,
+    t('About {hours}', { hours: hoursText(totals.hours) }),
     ...(totals.changes > 0 ? [countText(totals.changes, 'change')] : []),
-    ...(totals.changes === 0 && !mayNeedChange(legs) ? ['no changes'] : []),
+    ...(totals.changes === 0 && !mayNeedChange(legs) ? [t('no changes')] : []),
     ...(totals.nights.length > 0 ? [countText(totals.nights.length, 'night stay')] : []),
   ].join(', ');
 
@@ -55,8 +65,10 @@ export default function RouteDetails() {
     <>
       {travellers > 1 && (
         <Txt tone="soft" style={styles.group}>
-          {range(totals.priceMin * travellers, totals.priceMax * travellers)} for{' '}
-          {peopleText(travellers)}
+          {t('{price} for {people}', {
+            price: range(totals.priceMin * travellers, totals.priceMax * travellers),
+            people: peopleText(travellers),
+          })}
         </Txt>
       )}
       <View style={styles.timeline}>
@@ -94,7 +106,7 @@ export default function RouteDetails() {
                   <BookingRow
                     key={leg.connection.id}
                     icon={modeIcon(leg.connection.mode)}
-                    text={`${leg.from.name} to ${leg.to.name}`}
+                    text={rangeText(t(leg.from.name), t(leg.to.name))}
                     link={link}
                   />
                 )
@@ -102,8 +114,10 @@ export default function RouteDetails() {
             })}
           </View>
           <Txt size="small" tone="soft" style={styles.group}>
-            Fareway sells nothing. Prices for {MONTH_NAMES[month - 1]} can change, so check them on
-            these sites.
+            {t(
+              'Fareway sells nothing. Prices for {month} can change, so check them on these sites.',
+              { month: t(MONTH_NAMES[month - 1]) },
+            )}
           </Txt>
         </Animated.View>
       )}
@@ -113,7 +127,7 @@ export default function RouteDetails() {
   return (
     <Page
       title={range(totals.priceMin, totals.priceMax)}
-      subtitle={`Estimate per person. ${facts}.`}
+      subtitle={t('Estimate per person. {facts}.', { facts })}
       photo={PLACE_PHOTOS[to]}
       action={
         hasServer && <SaveButton trip={{ from, to, month, travellers, route: routeId(legs) }} />
@@ -139,8 +153,11 @@ function TimelineStop(props: { place: Place; delay: number; isEnd?: boolean }) {
         <StopDot delay={delay} isEnd={isEnd} />
       </View>
       <Txt weight="bold">
-        {place.name}
-        <Txt tone="soft"> {place.altitudeM.toLocaleString('en-IN')} m</Txt>
+        {t(place.name)}
+        <Txt tone="soft">
+          {' '}
+          {t('{height} m', { height: place.altitudeM.toLocaleString('en-IN') })}
+        </Txt>
       </Txt>
     </View>
   );
@@ -163,12 +180,14 @@ function TimelineLeg(props: { leg: Leg; index: number; travellers: number; night
           entering={FadeInDown.duration(420).delay(legDelay(index)).easing(ease)}
           style={styles.leg}
         >
-          <Txt>{connection.label}</Txt>
+          <Txt>{labelText(connection.label)}</Txt>
           <Txt tone="soft" style={styles.tabular}>
             {hoursText(connection.hours)}, {range(price.min, price.max)}
           </Txt>
           {nights > 0 && (
-            <Txt tone="soft">Includes time for {countText(nights, 'night')} in a hotel</Txt>
+            <Txt tone="soft">
+              {t('Includes time for {nights} in a hotel', { nights: countText(nights, 'night') })}
+            </Txt>
           )}
           {status === 'checked' && isLink(source) ? (
             <Tap
@@ -203,8 +222,8 @@ function Notes({ title, notes, delay }: { title: string; notes: readonly Note[];
       </Txt>
       {notes.map(({ text, detail }) => (
         <Txt key={text}>
-          {text}
-          {detail && <Txt tone="soft">. {detail}</Txt>}
+          {t(text)}
+          {detail && <Txt tone="soft">. {t(detail)}</Txt>}
         </Txt>
       ))}
     </Animated.View>

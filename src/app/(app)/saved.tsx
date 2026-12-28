@@ -14,9 +14,11 @@ import { PLACE_PHOTOS } from '@/data/photos';
 import { formatRupees } from '@/engine/prosCons';
 import { findPlace } from '@/engine/searchTrip';
 import { getTotals } from '@/engine/totals';
+import { t } from '@/i18n';
+import { messageOf } from '@/lib/api';
 import type { SavedTrip } from '@/lib/savedTrip';
-import { hoursText, legsOf, MONTH_NAMES, peopleText } from '@/lib/trip';
-import { messageOf, useSavedTrips } from '@/saved/SavedTripsProvider';
+import { hoursText, legsOf, MONTH_NAMES, peopleText, rangeText } from '@/lib/trip';
+import { useSavedTrips } from '@/saved/SavedTripsProvider';
 import { ease, looks } from '@/theme';
 
 export default function Saved() {
@@ -61,7 +63,7 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
   const { id, from, to, month, travellers, route } = trip;
   const legs = legsOf(route, from);
   const totals = legs && getTotals(legs, travellers);
-  const title = `${findCity(from)?.name ?? from} to ${findPlace(getNetwork(from), to).name}`;
+  const title = rangeText(t(findCity(from)?.name ?? from), t(findPlace(getNetwork(from), to).name));
 
   async function removeTrip() {
     setBusy(true);
@@ -86,7 +88,9 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
         {legs && <RouteLine legs={legs} delay={delay} />}
         <Txt style={styles.tabular}>
           {totals
-            ? `${formatRupees(totals.priceMin)} to ${formatRupees(totals.priceMax)} per person`
+            ? t('{price} per person', {
+                price: rangeText(formatRupees(totals.priceMin), formatRupees(totals.priceMax)),
+              })
             : 'This route is not in Fareway any more.'}
         </Txt>
       </View>
@@ -109,12 +113,12 @@ function SavedRow({ trip, delay }: { trip: SavedTrip; delay: number }) {
       )}
       <View style={styles.footer}>
         <Txt tone="soft">
-          {MONTH_NAMES[month - 1]}, {peopleText(travellers)}
+          {t(MONTH_NAMES[month - 1])}, {peopleText(travellers)}
         </Txt>
         <Tap
           onPress={removeTrip}
           disabled={busy}
-          accessibilityLabel={`Remove ${title}`}
+          accessibilityLabel={`${t('Remove')} ${title}`}
           style={styles.action}
         >
           <Txt weight="semibold" tone="soft">

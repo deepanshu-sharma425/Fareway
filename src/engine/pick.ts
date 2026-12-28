@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 import { CONFIG } from './config';
 import { distanceKm } from './geo';
 import type { Match } from './match';
@@ -125,13 +127,13 @@ export function gainText(match: Match, best: Match, change: Change, month: Month
     case 'match':
       return '';
     case 'cheaper':
-      return `${formatRupees(gain)} less`;
+      return t('{price} less', { price: formatRupees(gain) });
     case 'closer':
-      return `${Math.round(gain)} h shorter`;
+      return t('{hours} h shorter', { hours: Math.round(gain) });
     case 'warmer':
-      return `${Math.round(gain)}° warmer`;
+      return t('{degrees}° warmer', { degrees: Math.round(gain) });
     case 'cooler':
-      return `${Math.round(gain)}° cooler`;
+      return t('{degrees}° cooler', { degrees: Math.round(gain) });
     case 'lessKnown':
       return 'Less known';
   }

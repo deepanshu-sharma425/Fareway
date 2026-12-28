@@ -1,4 +1,5 @@
 import type { Day } from '@/lib/dates';
+import type { Fare } from '@/lib/fare';
 
 const ADDRESS = 'https://api.travelpayouts.com/aviasales/v3/prices_for_dates';
 const SITE = 'https://www.aviasales.com';
@@ -10,16 +11,6 @@ export interface FareQuery {
   to: string;
   leaves: Day;
   back: Day;
-}
-
-/** The cheapest flight there and back that someone found in the last days, for one person. */
-export interface Fare {
-  rupees: number;
-  leaves: Day;
-  back: Day;
-  /** The person asked for other days, and this is the cheapest of the month. */
-  isOtherDay: boolean;
-  url: string;
 }
 
 const isDay = (value: unknown): value is string =>

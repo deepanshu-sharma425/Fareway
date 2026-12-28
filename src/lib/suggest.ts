@@ -3,7 +3,7 @@ import { goodMatches, pickThree } from '@/engine/pick';
 import { hasAltitudeRisk } from '@/engine/prosCons';
 import type { Network, Place } from '@/engine/types';
 
-import { wayText } from './trip';
+import { MODE_NAMES, modesOf } from './trip';
 import { understoodText } from './wish';
 
 /**
@@ -31,7 +31,10 @@ export const MAX_CHOICES = 12;
 export const toChoice = ({ trip, score }: Match): Choice => ({
   place: trip.place.id,
   score: Math.min(100, Math.round(score)),
-  way: wayText(trip.there.legs),
+  // The AI reads English, also when the person reads Hindi.
+  way: modesOf(trip.there.legs)
+    .map((mode) => MODE_NAMES[mode])
+    .join(' and '),
   hours: trip.there.totals.hours,
   daysThere: Math.round(trip.daysThere * 10) / 10,
   cost: trip.cost,

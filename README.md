@@ -18,6 +18,10 @@ the whole cost and the best way to get there. It is one code base for the web, A
 | :------------------------------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: |
 | <img src="docs/screenshots/change.webp" width="250" alt="The kind of hotel, opened from the sentence above the suggestions: budget, mid-range or expensive" /> | <img src="docs/screenshots/why.webp" width="250" alt="Reasons for Manali in January, each with a bar: your wishes, the weather, the time, two people and the money" /> | <img src="docs/screenshots/hotel.webp" width="250" alt="The cost for each person with an expensive hotel: travel, hotel, food and getting around, and the total" /> |
 
+|                                                                         Get a plan for each day                                                                         |                                                                Let your friends vote                                                                |                                     Read it in Hindi                                      |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/days.webp" width="250" alt="A plan for each day in Goa, with the date, rough times and what to see in the morning, afternoon and evening" /> | <img src="docs/screenshots/vote.webp" width="250" alt="A page that friends open with a link. It shows which place is ahead and who voted for it" /> | <img src="docs/screenshots/hindi.webp" width="250" alt="The three best trips in Hindi" /> |
+
 ## How a trip starts
 
 1. **Where are you now?** The first page asks only this. Tap one of 20 big cities, use your location, or
@@ -33,7 +37,10 @@ the whole cost and the best way to get there. It is one code base for the web, A
 4. **Costs.** Travel, hotel, food, getting around and visa, for each person and for the group. The page
    also says why the place fits you, and what to think about first. Switch between a budget, a
    mid-range and an expensive hotel, and every price changes with it.
-5. **Another way to get there.** Pick the train instead of the flight, and the app tells you how many
+5. **A plan for each day.** What to see in the morning, afternoon and evening, with rough times for the
+   way there and back. Pick the day you start, and the plan leaves out what is closed on that day. The
+   links to Google Flights and Booking.com then open with your dates.
+6. **Another way to get there.** Pick the train instead of the flight, and the app tells you how many
    hours longer it takes and how much time you have left there. Then you change the transport, or add
    days. Both buttons show the new price.
 
@@ -49,6 +56,12 @@ If you know where you want to go, tap its photo and see the ways to get there.
   knows the usual heat, cold and rain of every month, and when it is closed.
 - **Thinks of who goes.** No long climb for older parents, no high mountain for small children.
 - **Shows you the place.** Photos of all 106 places, and three things to see in each.
+- **Knows when it gets full.** Small bars show how many people go there in each month, and the app names
+  a good month with fewer people. It also tells you when a big holiday is close to your trip.
+- **Helps a group to choose.** Send a link, and everyone votes for one of your three trips. Friends need
+  no account.
+- **Speaks Hindi.** The whole app is in English and Hindi. The first time it follows the language of your
+  phone. Change it on the sign-in page or in your account.
 - **Finds places in your budget.** Give it an amount and a number of days. It adds up travel, stay,
   food and visa, and shows what is left. When a day or a little more money would open a better place, it
   says so.
@@ -57,7 +70,7 @@ If you know where you want to go, tap its photo and see the ways to get there.
 - **Leads you to the tickets.** Fareway sells nothing. It opens Google Flights, IRCTC, redBus or Google
   Hotels, where you check the price and book.
 - **Keeps your trips.** Sign up with an email or with Google, save routes, and delete your account
-  whenever you want.
+  whenever you want. If you forget your password, you get a code by email.
 
 ## More screens
 
@@ -123,6 +136,31 @@ http://localhost:8081/api/auth/google/callback
 
 Fareway asks Google only for the name and the email.
 
+### Turn on emails for a forgotten password
+
+The code for a new password comes by email, through [Brevo](https://www.brevo.com). The free plan sends
+300 emails a day.
+
+1. Make a free account at [brevo.com](https://www.brevo.com).
+2. Under [Senders](https://app.brevo.com/senders), add the address that the emails come from, and confirm it.
+3. Create a key under [API keys](https://app.brevo.com/settings/keys/api). On the same page, turn off
+   **Block unknown IP addresses**, because the address of the server changes.
+4. Run this. It asks for the key and the address, sends you a test email, and puts the app online again:
+
+```bash
+npm run brevo
+```
+
+Without a key, the sign-in page does not show **Forgot password?**. While you work on the app, the code
+is printed in the terminal of `npm run web`.
+
+### Turn on flight prices
+
+Optional. With a free token from [Travelpayouts](https://www.travelpayouts.com/developers/api), a trip by
+plane also shows the lowest price that somebody found lately for those days. Put the token in
+`.env.local`, after `TRAVELPAYOUTS_TOKEN=`, and run `npm run deploy`. Without it, the app shows only its
+own estimates.
+
 ### Open it on a phone while you work on it
 
 - **Android:** install [Expo Go](https://play.google.com/store/apps/details?id=host.exp.exponent) from
@@ -141,7 +179,7 @@ On a phone, use an email, or set `APP_ORIGIN` to an `https` address that leads t
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-1.0.0.apk`, a file of 47 MB. You need
+This builds the app on your computer and puts it in `apk/fareway-2.1.0.apk`, a file of 47 MB. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
@@ -188,14 +226,17 @@ is free, needs no ID, and covers up to 50 phones. Register the name `com.fareway
 
 All settings live in `.env.local`. Git ignores this file, so your keys stay on your computer.
 
-| Name                   | Needed for     | What it is                                                            |
-| ---------------------- | -------------- | --------------------------------------------------------------------- |
-| `DATABASE_URL`         | Accounts       | The Neon connection string, with its password                         |
-| `GROQ_API_KEYS`        | AI search      | One or more Groq keys, separated by commas                            |
-| `GOOGLE_CLIENT_ID`     | Google sign-in | From the Google console                                               |
-| `GOOGLE_CLIENT_SECRET` | Google sign-in | From the Google console                                               |
-| `APP_ORIGIN`           | Your own proxy | The public `https` address. `npm run deploy` takes it from `app.json` |
-| `ANDROID_KEY_PASSWORD` | Android app    | Opens the signing key. `npm run apk` makes both                       |
+| Name                   | Needed for          | What it is                                                            |
+| ---------------------- | ------------------- | --------------------------------------------------------------------- |
+| `DATABASE_URL`         | Accounts            | The Neon connection string, with its password                         |
+| `GROQ_API_KEYS`        | AI search           | One or more Groq keys, separated by commas                            |
+| `GOOGLE_CLIENT_ID`     | Google sign-in      | From the Google console                                               |
+| `GOOGLE_CLIENT_SECRET` | Google sign-in      | From the Google console                                               |
+| `BREVO_API_KEY`        | Forgotten passwords | From Brevo. `npm run brevo` asks for it                               |
+| `BREVO_SENDER`         | Forgotten passwords | The confirmed address that the emails come from                       |
+| `TRAVELPAYOUTS_TOKEN`  | Flight prices       | Optional, from Travelpayouts                                          |
+| `APP_ORIGIN`           | Your own proxy      | The public `https` address. `npm run deploy` takes it from `app.json` |
+| `ANDROID_KEY_PASSWORD` | Android app         | Opens the signing key. `npm run apk` makes both                       |
 
 Never start one of these names with `EXPO_PUBLIC_`. Expo puts such values inside the app, where anyone
 can read them.
@@ -295,6 +336,9 @@ The code is in [src/server/balancer.ts](src/server/balancer.ts),
 - Google can confirm who owns a Gmail address, and an email sign-up can't. So if you sign up with a
   Gmail address and a password, and later use Google with the same address, Google takes over that
   account and the old password stops working.
+- A forgotten password is replaced with a code of 6 digits from an email. It works for 15 minutes, and
+  the server keeps only its hash. The page says the same for an address without an account, so nobody can
+  find out who has one. A new password ends every old session.
 - **Delete account** removes the account and its saved trips from the database.
 
 ### The server
@@ -302,16 +346,20 @@ The code is in [src/server/balancer.ts](src/server/balancer.ts),
 The screens and the server are in one project. Files that end in `+api.ts` in
 [src/app/api/](src/app/api/) run only on the server.
 
-| Address                                            | What it does                                    |
-| -------------------------------------------------- | ----------------------------------------------- |
-| `POST /api/auth/sign-up`, `sign-in`, `sign-out`    | Start and end a session                         |
-| `GET` or `DELETE /api/auth/me`                     | Who is signed in, or delete the account         |
-| `/api/auth/google`, then `/callback` and `/finish` | The three steps of Google sign-in               |
-| `POST /api/place`                                  | Finds a typed place with AI. Needs a session    |
-| `POST /api/ask`                                    | Turns a sentence into a search. Needs a session |
-| `POST /api/suggest`                                | AI picks three of 12 matches. Needs a session   |
-| `GET` or `POST /api/trips`                         | List saved trips, or save one                   |
-| `DELETE /api/trips/:id`                            | Remove a saved trip                             |
+| Address                                            | What it does                                                     |
+| -------------------------------------------------- | ---------------------------------------------------------------- |
+| `POST /api/auth/sign-up`, `sign-in`, `sign-out`    | Start and end a session                                          |
+| `GET` or `DELETE /api/auth/me`                     | Who is signed in, or delete the account                          |
+| `/api/auth/google`, then `/callback` and `/finish` | The three steps of Google sign-in                                |
+| `POST /api/place`                                  | Finds a typed place with AI. Needs a session                     |
+| `POST /api/ask`                                    | Turns a sentence into a search. Needs a session                  |
+| `POST /api/suggest`                                | AI picks three of 12 matches. Needs a session                    |
+| `POST /api/auth/forgot`, `reset`                   | Send a code by email, and take a new password                    |
+| `POST /api/groups`, `/api/groups/:id`              | Start a vote on trips, read it, or vote. Friends need no session |
+| `GET /api/fares`                                   | The lowest flight price that somebody found lately               |
+| `GET /api/near`                                    | The rough position of an internet connection                     |
+| `GET` or `POST /api/trips`                         | List saved trips, or save one                                    |
+| `DELETE /api/trips/:id`                            | Remove a saved trip                                              |
 
 ## Where things are
 
@@ -327,11 +375,12 @@ src/
   server/       Accounts, Google, AI, database, with tests
   session/      Who is signed in, on the phone and in the browser
   saved/        The list of saved trips
+  i18n/         The Hindi texts. The English ones stand in the code
   lib/          Small helpers that screens and server share
   theme.ts      Colours, sizes and timing
 scripts/        Terminal commands for the data, the engine, the Android app and the hosting
 assets/photos/  The photos of the places
-docs/           The screenshots in this file, and the comparison with other apps
+docs/           Screenshots, the comparison with other apps, and the closing days
 ```
 
 [PROGRESS.md](PROGRESS.md) has the plan, the decisions and the reasons behind them.
@@ -346,6 +395,7 @@ docs/           The screenshots in this file, and the comparison with other apps
 | `npm run apk`                                | Builds the Android app into `apk/`                                 |
 | `npm run deploy`                             | Puts the website and the server online                             |
 | `npm run google`                             | Switches on Google sign-in                                         |
+| `npm run brevo`                              | Switches on emails for a forgotten password                        |
 | `npm test`                                   | Tests for the engine and the server                                |
 | `npm run typecheck`, `npm run lint`          | Checks types and code style                                        |
 | `npm run format`                             | Formats every file                                                 |
@@ -400,7 +450,7 @@ Trips start in 3,643 cities and towns, and go to 106 places: 90 in India and 16 
 Each fare links to its source or says "Our own estimate".
 
 The costs for hotels, food and getting around are our own estimates too, and so are the points for each
-like. The weather is the average of many years, so your week can be different. Visa rules
+like, and the bars for how full a month is. The weather is the average of many years, so your week can be different. Visa rules
 are for people with an Indian passport, and they can change. Each one links to the page it is from.
 
 ## Known limits
@@ -409,8 +459,10 @@ are for people with an Indian passport, and they can change. Each one links to t
   and the iPhone version has never been opened.
 - Google sign-in was tested with a stand-in for Google, not with a real client ID.
 - The links for tickets open the start page of IRCTC and redBus. You type the cities there again.
-- No "forgot password" and no check that an email is real. Both need a service that sends emails.
-- No departure times, and a train that runs three days a week looks as if it runs every day.
+- Nobody checks that an email is real when you sign up. "Forgot password?" needs a Brevo key.
+- The Hindi texts were written by an AI, and nobody who speaks Hindi at home has read them yet. Small
+  towns, the reasons that the AI writes and the names of the photos stay in English.
+- The day plan has rough times. No departure times, and a train that runs three days a week looks as if it runs every day.
 
 ## Sources and license
 

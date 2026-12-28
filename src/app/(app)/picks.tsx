@@ -1,8 +1,9 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
+import { Button } from '@/components/Button';
 import { EstimateNote } from '@/components/EstimateNote';
 import { Page } from '@/components/Page';
 import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
@@ -17,7 +18,8 @@ import { gainText, labelPicks, listChanges, reorder } from '@/engine/pick';
 import type { Change } from '@/engine/pick';
 import { formatRupees } from '@/engine/prosCons';
 import { summaryOf } from '@/engine/reasons';
-import { ApiError } from '@/lib/api';
+import { isHindi, t } from '@/i18n';
+import { ApiError, messageOf } from '@/lib/api';
 import { findMatches, findOpenings } from '@/lib/matches';
 import type { Opening } from '@/lib/matches';
 import { MAX_SUGGESTIONS, needsText, planParams, readPlan } from '@/lib/plan';
@@ -25,7 +27,7 @@ import type { Plan, Suggestion } from '@/lib/plan';
 import { hasServer } from '@/lib/server';
 import { useChangedStart } from '@/lib/start';
 import { listChoices } from '@/lib/suggest';
-import { countText, MONTH_NAMES } from '@/lib/trip';
+import { countText, listText, MONTH_NAMES } from '@/lib/trip';
 import { understoodText } from '@/lib/wish';
 import { useSession } from '@/session/SessionProvider';
 import { ease, looks } from '@/theme';
@@ -132,7 +134,7 @@ export default function Picks() {
           plan.month,
         )
       : picks.map(({ match }) => gainText(match, best, tab, plan.month));
-  const monthName = MONTH_NAMES[plan.month - 1];
+  const monthName = t(MONTH_NAMES[plan.month - 1]);
   const understood = understoodText(plan.wish);
 
   return (
@@ -143,14 +145,18 @@ export default function Picks() {
       {plan.wish !== '' && (
         <Txt style={styles.from}>
           {understood
-            ? `From your words we understood: ${understood}.`
+            ? t('From your words we understood: {what}.', { what: understood })
             : 'The app could not use your own words, but the AI reads them.'}
         </Txt>
       )}
 
       {ai.isAsking && (
         <View accessibilityLiveRegion="polite" style={styles.asking}>
-          <Txt>AI is choosing from {countText(ranked.length, 'place')} that you can afford</Txt>
+          <Txt>
+            {t('AI is choosing from {places} that you can afford', {
+              places: countText(ranked.length, 'place'),
+            })}
+          </Txt>
           <TravelLine active={false} busy />
         </View>
       )}
@@ -167,7 +173,9 @@ export default function Picks() {
           <Txt accessibilityLiveRegion="polite" tone="soft" style={styles.source}>
             {tab === 'match'
               ? sourceText(ai.answer, ranked.length)
-              : `${CHANGE_NAMES[tab]} than ${best.trip.place.name}, and still a good fit.`}
+              : t(`${CHANGE_NAMES[tab]} than {place}, and still a good fit.`, {
+                  place: t(best.trip.place.name),
+                })}
           </Txt>
           <PlaceGrid>
             {picks.map(({ match, why }, index) => (
@@ -176,7 +184,8 @@ export default function Picks() {
                 trip={match.trip}
                 plan={plan}
                 index={index}
-                text={why || summaryOf(match.trip, wishes, plan.month)}
+                // The AI writes English only.
+                text={(!isHindi() && why) || summaryOf(match.trip, wishes, plan.month)}
                 tag={picks.length > 1 || tab !== 'match' ? labels[index] : null}
               />
             ))}
@@ -188,7 +197,10 @@ export default function Picks() {
         (closest ? (
           <>
             <Txt style={styles.from}>
-              {closest.place.name} is the closest, but it needs {needsText(closest)}.
+              {t('{place} is the closest, but it needs {what}.', {
+                place: t(closest.place.name),
+                what: needsText(closest),
+              })}
             </Txt>
             <PlaceGrid>
               <PlaceCard
@@ -201,7 +213,9 @@ export default function Picks() {
           </>
         ) : (
           <Txt style={styles.from}>
-            No place like this is open in {monthName}. Change the month, or what you like.
+            {t('No place like this is open in {month}. Change the month, or what you like.', {
+              month: monthName,
+            })}
           </Txt>
         ))}
 
@@ -211,7 +225,7 @@ export default function Picks() {
           <View style={styles.links}>
             {ranked.length > MAX_SUGGESTIONS && (
               <TextLink href={{ pathname: '/explore', params: planParams(plan) }}>
-                See all {ranked.length} places that fit
+                {t('See all {count} places that fit', { count: ranked.length })}
               </TextLink>
             )}
             {ai.ask && best && (
@@ -223,6 +237,9 @@ export default function Picks() {
             )}
             <TextLink href="/">Start again</TextLink>
           </View>
+          {hasServer && picks.length > 1 && (
+            <GroupButton plan={plan} places={picks.map(({ match }) => match.trip.place.id)} />
+          )}
           <View style={styles.note}>
             <EstimateNote
               legs={(best
@@ -236,6 +253,44 @@ export default function Picks() {
         </>
       )}
     </Page>
+  );
+}
+
+/** Friends get a link and vote for one of these trips. */
+function GroupButton({ plan, places }: { plan: Plan; places: readonly string[] }) {
+  const { request } = useSession();
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState('');
+
+  async function start() {
+    setBusy(true);
+    setProblem('');
+    try {
+      const body = { ...planParams(plan), places };
+      const { id } = await request<{ id: string }>('/api/groups', { body });
+      router.push({ pathname: '/together', params: { id } });
+    } catch (error) {
+      setProblem(messageOf(error));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <View style={styles.group}>
+      <Txt accessibilityRole="header" size="title" weight="bold">
+        Going together?
+      </Txt>
+      <Txt>Send a link, and everyone votes for one of these trips. No account needed.</Txt>
+      <View style={styles.groupButton}>
+        <Button quiet label="Let friends vote" onPress={start} busy={busy} />
+      </View>
+      {problem !== '' && (
+        <Txt tone="red" accessibilityLiveRegion="polite">
+          {problem}
+        </Txt>
+      )}
+    </View>
   );
 }
 
@@ -258,19 +313,18 @@ function Openings(props: {
       {openings.map(({ change, trip }) => {
         const more = [
           change.days && countText(change.days - plan.days, 'more day'),
-          change.budget && `${formatRupees(change.budget - plan.budget)} more`,
-        ]
-          .filter(Boolean)
-          .join(' and ');
+          change.budget && t('{price} more', { price: formatRupees(change.budget - plan.budget) }),
+        ].filter((text): text is string => Boolean(text));
+        const text = listText(more);
         return (
           <Tap
-            key={more}
-            accessibilityLabel={`${more}: ${trip.place.name}, ${formatRupees(trip.cost)}. Change the plan`}
+            key={text}
+            accessibilityLabel={`${text}: ${t(trip.place.name)}, ${formatRupees(trip.cost)}. ${t('Change the plan')}`}
             onPress={() => onSelect(change)}
             style={styles.opening}
           >
             <Txt style={styles.more}>
-              <Txt weight="bold">{trip.place.name}</Txt> with {more}
+              <Txt weight="bold">{trip.place.name}</Txt> {t('with {more}', { more: text })}
             </Txt>
             <Txt style={styles.tabular}>{formatRupees(trip.cost)}</Txt>
           </Tap>
@@ -281,13 +335,19 @@ function Openings(props: {
 }
 
 const titleFor = (count: number) =>
-  count === 1 ? 'Your best trip' : `Your ${Math.min(count, MAX_SUGGESTIONS)} best trips`;
+  count === 1
+    ? 'Your best trip'
+    : t('Your {count} best trips', { count: Math.min(count, MAX_SUGGESTIONS) });
 
 function sourceText(answer: Answer | undefined, count: number): string {
   if (count === 1) return 'This is the only place that fits.';
   if (answer?.problem) return answer.problem;
-  const by = answer?.picks.length ? 'Picked by AI from the best of' : 'The best of';
-  return `${by} ${countText(count, 'place')} that fit your days, your budget and what you like.`;
+  return t(
+    answer?.picks.length
+      ? 'Picked by AI from the best of {places} that fit your days, your budget and what you like.'
+      : 'The best of {places} that fit your days, your budget and what you like.',
+    { places: countText(count, 'place') },
+  );
 }
 
 const styles = StyleSheet.create({
@@ -295,6 +355,8 @@ const styles = StyleSheet.create({
   from: { marginBottom: 20 },
   source: { marginTop: 20, marginBottom: 20 },
   openings: { marginTop: 40 },
+  group: { width: '100%', maxWidth: 440, marginTop: 32, gap: 8 },
+  groupButton: { marginTop: 8 },
   opening: {
     minHeight: 56,
     paddingVertical: 12,
@@ -309,5 +371,5 @@ const styles = StyleSheet.create({
   tabular: { fontVariant: ['tabular-nums'] },
   links: { marginTop: 24, flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 },
   ask: { minHeight: 48, justifyContent: 'center' },
-  note: { marginTop: 8 },
+  note: { marginTop: 24 },
 });

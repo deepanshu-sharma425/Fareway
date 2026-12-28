@@ -4,6 +4,8 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import type { TextInputInstance, TextInputProps } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { t } from '@/i18n';
+
 import { Arrow } from './Arrow';
 import { useLook } from './Look';
 import { Tap } from './Tap';
@@ -33,13 +35,14 @@ export function Field({ label, error, secret = false, onSend, ref, ...input }: P
       <View style={styles.row}>
         <TextInput
           ref={ref}
-          accessibilityLabel={label}
-          accessibilityHint={error}
+          accessibilityLabel={t(label)}
+          accessibilityHint={error && t(error)}
           selectionColor={look.accent}
           placeholderTextColor={look.soft}
           secureTextEntry={secret && !isShown}
           onSubmitEditing={onSend}
           {...input}
+          placeholder={input.placeholder && t(input.placeholder)}
           onFocus={() => setIsFocused(true)}
           onBlur={() => setIsFocused(false)}
           style={[textStyle(look), styles.input]}

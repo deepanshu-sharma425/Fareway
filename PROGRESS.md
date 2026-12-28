@@ -4,17 +4,18 @@ Fareway plans trips from India by flight, train, bus, taxi and car. Read this fi
 Work stops after each phase until the user says "next". [README.md](README.md) explains how to start the
 app, the settings, the commands and where things are.
 
-| Phase | What                                                 | State                                                  |
-| ----- | ---------------------------------------------------- | ------------------------------------------------------ |
-| 1     | Route engine, data and tests, no screens             | Done on 25 December 2026                               |
-| 2     | Search, Results, Route details and Explore screens   | Done on 25 December 2026                               |
-| 3     | Saved trips, reminders, map, animations              | Done on 25 December 2026, except reminders             |
-| 4     | AI search with a small backend                       | Done on 25 December 2026                               |
-| Extra | Accounts with an email or Google (the user's wish)   | Done. Google waits for the user's client ID and secret |
-| Extra | Questions, AI suggestions and costs (user's wish)    | Done on 25 December 2026                               |
-| Extra | Every Indian city, new look, photos (user's wish)    | Done on 27 December 2026                               |
-| Extra | Deeper suggestions, 106 places, hotels (user's wish) | Done on 27 December 2026                               |
-| 5     | APK, README, GitHub Actions, demo script             | README and APK done. The rest is next                  |
+| Phase | What                                                 | State                                                    |
+| ----- | ---------------------------------------------------- | -------------------------------------------------------- |
+| 1     | Route engine, data and tests, no screens             | Done on 25 December 2026                                 |
+| 2     | Search, Results, Route details and Explore screens   | Done on 25 December 2026                                 |
+| 3     | Saved trips, reminders, map, animations              | Done on 25 December 2026, except reminders               |
+| 4     | AI search with a small backend                       | Done on 25 December 2026                                 |
+| Extra | Accounts with an email or Google (the user's wish)   | Done. Google waits for the user's client ID and secret   |
+| Extra | Questions, AI suggestions and costs (user's wish)    | Done on 25 December 2026                                 |
+| Extra | Every Indian city, new look, photos (user's wish)    | Done on 27 December 2026                                 |
+| Extra | Deeper suggestions, 106 places, hotels (user's wish) | Done on 27 December 2026                                 |
+| Extra | Day plan, crowds, votes, Hindi, new password         | Done on 27 December 2026. Brevo waits for the user's key |
+| 5     | APK, README, GitHub Actions, demo script             | README and APK done. The rest is next                    |
 
 ## Decisions about the engine
 
@@ -74,6 +75,36 @@ app, the settings, the commands and where things are.
 - **The photo grows from the card into the page** with our own small effect (`photoMove.ts`). Expo 58 has
   a zoom like this only for iPhones, and Reanimated's shared elements are still behind a flag here.
 
+## Decisions about the day plan, the crowds and the vote
+
+- **The engine makes the day plan** (`src/engine/dayPlan.ts`), not the AI. It takes the sights from
+  `src/data/visits.ts` in their order, puts what the person likes first, and leaves out what is closed on that
+  weekday or in that month. The weekly closing days and their sources are in
+  [docs/closing-days.md](docs/closing-days.md).
+- **The times are rough on purpose.** Nobody knows yet which train it will be. A night bus leaves in the
+  evening before the first day, everything else at six in the morning.
+- **Rest comes first in the mountains.** High places start with a day of rest.
+- **How full a month is, is our own estimate** (`src/data/crowds.ts`), and the page says so. India
+  publishes visitors by month for very few places.
+- **The holidays of 2027** are from the list of the central government. Dates that follow the moon can
+  still move by a day.
+- **Live prices need a partner.** Amadeus closed its free service in July 2026. Travelpayouts gives the
+  lowest prices that people found lately, so the app calls them that and never "live". Without a token
+  the line is not there.
+- **Friends vote without an account.** The link has a long random name, and each phone keeps a secret for
+  its own vote. A vote and its names are deleted after 60 days.
+
+## Decisions about Hindi
+
+- **The English text is the key.** `t('Best time to go')` looks the text up in `src/i18n/hi/`, so the code
+  stays readable, and a missing text shows English. A test reads the code and all the data, and fails
+  when a text has no Hindi one.
+- **`Txt` translates by itself.** Only texts with a value in them need `t()`. A sentence with blanks is one
+  text, because Hindi has another order: "{month} में {city} से {days}".
+- **The Hindi texts load only for people who read them,** about 340 KB.
+- **The server speaks English,** and the app translates its messages. The AI writes its reasons in English,
+  so in Hindi the app shows its own reason.
+
 ## Decisions about the starting city
 
 - **The first page asks one thing: where are you now?** The user wants nothing else on it. There are 20
@@ -112,6 +143,8 @@ app, the settings, the commands and where things are.
   and the web use the system font.
 - **Large text needs taller lines on Android.** Android cuts the bottom of the g and the y when the line
   is too tight for Inter. `tight` in `src/components/Txt.tsx` takes care of it.
+- **On Android a style has the font and the weight,** although `Inter_700Bold` is bold already. Inter has
+  no Hindi letters. Android fills them in from its own font, and without the weight they are thin.
 
 ## Decisions about the Android app
 
@@ -150,6 +183,12 @@ app, the settings, the commands and where things are.
   milliseconds of computing time there. So the pages are made at build time (`web.output: static`), the
   app sends the places that fit and the server only checks them, and passwords are hashed with bcrypt
   in the database. An old scrypt hash is replaced when the person signs in.
+- **A code by email, not a link** (`/forgot`). A link would open the website, also for people who use the
+  Android app. The code has 6 digits, works for 15 minutes and for 5 tries. Brevo sends the email.
+- **When a phone can't say where it is,** `/api/near` takes the rough position from the internet connection.
+  Expo's hosting sends it with each request. It can be wrong, so the app asks "Are you near Jaipur?".
+- **The app waits 20 seconds for an answer** and then says that there is no connection. Android itself
+  waits for ever, and on a train a page would load without an end. The server needs 14 seconds at most.
 - **Limits are counted in the database**, because the host runs many small servers that share no memory:
   8 sign-in tries in 15 minutes per email, 20 AI answers an hour per person, and 30 new accounts an hour
   per network.
@@ -165,9 +204,12 @@ app, the settings, the commands and where things are.
 - Google sign-in was tested with a stand-in for Google, not with a real client ID.
 - Browsers that run without a person are refused by IRCTC and redBus, and Google Flights asked for a check
   after a few tries. So nobody has tested those three links from the app to the end.
-- No password reset and no email check. Both need a service that sends emails.
+- Emails are not checked at sign-up. A new password needs a Brevo key, which only the user can make. It was
+  tested without sending a real email.
+- Nobody who speaks Hindi at home has read the Hindi texts yet. Small towns, the names of the photos and
+  the reasons of the AI stay in English. There is no other language.
 - The free hosting blocks everyone for a short while after about 100 requests in a few seconds.
-- Nothing in the app knows how full a place is, or on which days it is closed.
+- The crowds are estimates, and only 22 sights have a checked closing day.
 - No running days: a train that runs 3 days a week looks daily.
 - No clock times: the engine adds 2 hours per change and does not know when a train leaves.
 - `LICENSE` came with Expo's template and still names Expo as the owner.

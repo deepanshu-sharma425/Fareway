@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 import type { Climate, Month, Place } from './types';
 
 export interface MonthWeather {
@@ -40,7 +42,11 @@ export function rainText(rain: number): string {
 
 /** "28° in the day, 19° at night, almost no rain" */
 export const weatherText = ({ high, low, rain }: MonthWeather, hasSnow = false) =>
-  `${high}° in the day, ${low}° at night, ${hasSnow ? 'and snow' : rainText(rain)}`;
+  t('{high}° in the day, {low}° at night, {rain}', {
+    high,
+    low,
+    rain: t(hasSnow ? 'and snow' : rainText(rain)),
+  });
 
 export const hasSnow = ({ snowMonths }: Place, month: Month) =>
   snowMonths?.includes(month) ?? false;

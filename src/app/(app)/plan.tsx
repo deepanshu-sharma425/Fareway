@@ -9,7 +9,7 @@ import { Field } from '@/components/Field';
 import { Options } from '@/components/Options';
 import { BackButton, Question, SignPage } from '@/components/Page';
 import { PhotoTiles } from '@/components/PhotoTiles';
-import { Sentence, Words } from '@/components/Sentence';
+import { Sentence } from '@/components/Sentence';
 import { Steps } from '@/components/Steps';
 import { TextLink } from '@/components/TextLink';
 import { PeopleBlank } from '@/components/TripBlanks';
@@ -19,6 +19,7 @@ import { PLACE_PHOTOS, SIGHTS } from '@/data/photos';
 import type { Photo } from '@/data/photos';
 import { formatRupees } from '@/engine/prosCons';
 import type { Interest, Month } from '@/engine/types';
+import { t } from '@/i18n';
 import type { AskSearch } from '@/lib/ask';
 import { countPlaces } from '@/lib/matches';
 import {
@@ -86,14 +87,18 @@ export default function PlanQuestions() {
         <>
           <BackButton />
           <Txt tone="soft" aria-hidden>
-            {step} of {STEPS}
+            {t('{step} of {count}', { step, count: STEPS })}
           </Txt>
         </>
       }
       foot={
         question.key === 'likes' && (
           <Button
-            label={likes.length > 0 ? `Next, ${likes.length} chosen` : 'Anything is fine'}
+            label={
+              likes.length > 0
+                ? t('Next, {count} chosen', { count: likes.length })
+                : 'Anything is fine'
+            }
             onPress={() => next({ likes })}
           />
         )
@@ -121,10 +126,13 @@ const days = DAYS.map((value) => ({ value, name: String(value) }));
 
 function DaysQuestion({ plan, onAnswer }: { plan: Plan; onAnswer: (days: number) => void }) {
   const title = 'How many days do you have?';
-  const from = findCity(plan.from)?.name;
+  const from = t(findCity(plan.from)?.name ?? '');
   return (
     <>
-      <Question title={title} note={`From ${from}. Count the days on the way too.`} />
+      <Question
+        title={title}
+        note={t('From {place}. Count the days on the way too.', { place: from })}
+      />
       <Options label={title} options={days} columns={4} large {...useAnswer(onAnswer)} />
       <Animated.View
         entering={FadeInDown.duration(420).delay(320).easing(ease)}
@@ -288,14 +296,23 @@ function BudgetQuestion({ plan, onAnswer }: { plan: Plan; onAnswer: (budget: num
     const amount = Number(text.replace(/[₹,\s]/g, ''));
     const { min, max } = BUDGET_RANGE;
     if (Number.isInteger(amount) && amount >= min && amount <= max) onAnswer(amount);
-    else setError(`Type an amount from ${formatRupees(min)} to ${formatRupees(max)}.`);
+    else {
+      setError(
+        t('Type an amount from {min} to {max}.', {
+          min: formatRupees(min),
+          max: formatRupees(max),
+        }),
+      );
+    }
   }
 
   return (
     <>
       <Question
         title={title}
-        note={`For the whole trip: travel, ${hotelText(plan.hotel)}, food and visa.`}
+        note={t('For the whole trip: travel, {hotel}, food and visa.', {
+          hotel: hotelText(plan.hotel),
+        })}
       />
       <Options
         label={title}
@@ -335,13 +352,17 @@ function LastQuestion({ plan }: { plan: Plan }) {
     <>
       <Question
         title="Anything else?"
-        note={`${planText(plan)}, in ${MONTH_NAMES[plan.month - 1]}, for ${formatRupees(plan.budget)} each.`}
+        note={t('{plan}, in {month}, for {budget} each.', {
+          plan: planText(plan),
+          month: t(MONTH_NAMES[plan.month - 1]),
+          budget: formatRupees(plan.budget),
+        })}
       />
       <Animated.View entering={FadeInDown.duration(420).delay(80).easing(ease)} style={styles.last}>
-        <Sentence>
-          <Words>For</Words>
-          <PeopleBlank selected={travellers} onSelect={setTravellers} />
-        </Sentence>
+        <Sentence
+          text="For {people}"
+          blanks={{ people: <PeopleBlank selected={travellers} onSelect={setTravellers} /> }}
+        />
         <Field
           label="Tell us more, or skip this"
           value={wish}

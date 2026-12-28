@@ -1,6 +1,7 @@
-import { Platform, Text } from 'react-native';
-import type { TextProps, TextStyle } from 'react-native';
+import { Platform, StyleSheet, Text } from 'react-native';
+import type { StyleProp, TextProps, TextStyle } from 'react-native';
 
+import { isHindi, t } from '@/i18n';
 import type { Look } from '@/theme';
 
 import { useLook } from './Look';
@@ -23,12 +24,13 @@ const SIZES = {
 
 type Weight = 'regular' | 'semibold' | 'bold';
 
+/** Inter has no Hindi letters. Android takes those from its own font, in the weight given here. */
 const WEIGHTS: Record<Weight, TextStyle> =
   Platform.OS === 'android'
     ? {
-        regular: { fontFamily: 'Inter_400Regular' },
-        semibold: { fontFamily: 'Inter_600SemiBold' },
-        bold: { fontFamily: 'Inter_700Bold' },
+        regular: { fontFamily: 'Inter_400Regular', fontWeight: '400' },
+        semibold: { fontFamily: 'Inter_600SemiBold', fontWeight: '600' },
+        bold: { fontFamily: 'Inter_700Bold', fontWeight: '700' },
       }
     : {
         regular: { fontWeight: '400' },
@@ -51,7 +53,20 @@ export const textStyle = (
   color: look[tone],
 });
 
-export function Txt({ size, weight, tone, style, ...props }: TextProps & TextLook) {
+/** Hindi letters hang from a line and have signs above and below, so they need more room. */
+export function roomForHindi<Style extends StyleProp<TextStyle>>(style: Style) {
+  if (!isHindi()) return style;
+  const { fontSize = 17, lineHeight = 0 } = StyleSheet.flatten(style) ?? {};
+  const room = { letterSpacing: 0, lineHeight: Math.max(lineHeight, Math.ceil(fontSize * 1.4)) };
+  return [style, room];
+}
+
+/** Shows its text in the language of the person. A text with a value in it needs t() before. */
+export function Txt({ size, weight, tone, style, children, ...props }: TextProps & TextLook) {
   const look = useLook();
-  return <Text style={[textStyle(look, { size, weight, tone }), style]} {...props} />;
+  return (
+    <Text style={roomForHindi([textStyle(look, { size, weight, tone }), style])} {...props}>
+      {typeof children === 'string' ? t(children) : children}
+    </Text>
+  );
 }

@@ -2,6 +2,7 @@ import { CITIES, findCity } from '@/data/network';
 import { distanceKm } from '@/engine/geo';
 import type { Spot } from '@/engine/geo';
 import type { Place } from '@/engine/types';
+import { t } from '@/i18n';
 
 /** Shown as answers on the first page. Every other city is one word away. */
 export const POPULAR: readonly Place[] = [
@@ -85,12 +86,41 @@ const OTHER_NAMES: Record<string, string> = {
   vizag: 'visakhapatnam',
 };
 
-/** "Port Blair" and "portblair" are the same. */
+/** The same in Hindi, where the usual name is in the Hindi texts. */
+const OTHER_HINDI_NAMES: Record<string, string> = {
+  इलाहाबाद: 'prayagraj',
+  उदगमंडलम: 'ooty',
+  एर्नाकुलम: 'kochi',
+  औरंगाबाद: 'aurangabad',
+  कलकत्ता: 'kolkata',
+  काशी: 'varanasi',
+  कोचीन: 'kochi',
+  गुड़गांव: 'gurugram',
+  त्रिवेंद्रम: 'thiruvananthapuram',
+  नाशिक: 'nashik',
+  पांडिचेरी: 'puducherry',
+  पूना: 'pune',
+  फैजाबाद: 'ayodhya',
+  बंगलौर: 'bengaluru',
+  बंबई: 'mumbai',
+  बड़ौदा: 'vadodara',
+  बनारस: 'varanasi',
+  बैंगलोर: 'bengaluru',
+  मद्रास: 'chennai',
+  विजाग: 'visakhapatnam',
+};
+
+/**
+ * "Port Blair" and "portblair" are the same. In Hindi many people leave out the dot below a letter,
+ * and write the sign of one nasal sound for the other.
+ */
 const plain = (text: string) =>
   text
     .normalize('NFD')
     .toLowerCase()
-    .replace(/[^a-z]/g, '');
+    .replace(/\u0901/g, '\u0902')
+    .replace(/[^a-z\u0902-\u093b\u093d-\u094d]/g, '');
+const isHindiText = (text: string) => /[\u0900-\u097f]/.test(text);
 
 const otherNames = new Map<string, string[]>();
 for (const [name, id] of Object.entries(OTHER_NAMES)) {
@@ -104,9 +134,19 @@ const names = CITIES.flatMap(({ place }) => [
   ...otherNamesOf(place.id).map((name) => ({ place, name })),
 ]);
 
+/** Cities by their Hindi names. The app has these names only while someone reads it in Hindi. */
+function hindiCities(isRight: (name: string) => boolean): Place[] {
+  const others = Object.entries(OTHER_HINDI_NAMES)
+    .filter(([name]) => isRight(plain(name)))
+    .flatMap(([, id]) => findCity(id) ?? []);
+  const cities = CITIES.map(({ place }) => place).filter(({ name }) => isRight(plain(t(name))));
+  return [...new Set([...cities, ...others])];
+}
+
 /** The city with exactly this name. When two share it, the larger one, or the one in this state. */
 export function findByName(text: string, state?: string): Place | null {
   const name = plain(text);
+  if (isHindiText(text)) return hindiCities((hindi) => hindi === name)[0] ?? null;
   const found = names.find(
     (item) => item.name === name && (!state || plain(item.place.state) === plain(state)),
   );
@@ -118,7 +158,9 @@ export function searchCities(text: string, limit = 6): Place[] {
   const start = plain(text);
   if (!start) return [];
   const exact = findByName(text);
-  const found = names.filter(({ name }) => name.startsWith(start)).map(({ place }) => place);
+  const found = isHindiText(text)
+    ? hindiCities((name) => name.startsWith(start))
+    : names.filter(({ name }) => name.startsWith(start)).map(({ place }) => place);
   return [...new Set([...(exact ? [exact] : []), ...found])].slice(0, limit);
 }
 
@@ -127,7 +169,9 @@ export function findDestinations(text: string, places: readonly Place[]): Place[
   const start = plain(text);
   const has = (name: string) =>
     name.split(' ').some((_, index, words) => plain(words.slice(index).join('')).startsWith(start));
-  return places.filter(({ id, name, state }) => [name, state, ...otherNamesOf(id)].some(has));
+  return places.filter(({ id, name, state }) =>
+    [name, state, t(name), t(state), ...otherNamesOf(id)].some(has),
+  );
 }
 
 /** Someone further than this from every city in the list is not in India. */
@@ -145,4 +189,5 @@ export function nearestCity(spot: Spot): { city: Place; km: number } {
 }
 
 /** Two cities are called Aurangabad, so the state is always there. */
-export const cityText = ({ name, state }: Place) => (name === state ? name : `${name}, ${state}`);
+export const cityText = ({ name, state }: Place) =>
+  name === state ? t(name) : `${t(name)}, ${t(state)}`;

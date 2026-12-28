@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { t } from '@/i18n';
 import { color, ease, GUTTER, WIDE } from '@/theme';
 
 import { OnPaper } from './Look';
@@ -47,7 +48,7 @@ export function Sheet({ open, title, onClose, children }: Props) {
     <Modal visible={mounted} transparent statusBarTranslucent onRequestClose={onClose}>
       <View style={[styles.fill, isWide ? styles.middle : styles.bottom]}>
         <Animated.View style={[styles.backdrop, backdropStyle]}>
-          <Pressable accessibilityLabel="Close" style={styles.fill} onPress={onClose} />
+          <Pressable accessibilityLabel={t('Close')} style={styles.fill} onPress={onClose} />
         </Animated.View>
         <Animated.View
           style={[

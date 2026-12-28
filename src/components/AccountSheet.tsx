@@ -3,11 +3,12 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
+import { messageOf } from '@/lib/api';
 import { useStart } from '@/lib/start';
-import { messageOf } from '@/saved/SavedTripsProvider';
 import { useSession } from '@/session/SessionProvider';
 import { looks } from '@/theme';
 
+import { LanguageLink } from './LanguageLink';
 import { Sheet } from './Sheet';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
@@ -60,6 +61,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
             </Txt>
           </Tap>
         )}
+        <LanguageLink />
         <Tap onPress={signOut} style={styles.action}>
           <Txt weight="semibold">Sign out</Txt>
         </Tap>

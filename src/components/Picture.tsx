@@ -1,8 +1,13 @@
 import { Image } from 'expo-image';
+import { useState } from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { StyleSheet, View } from 'react-native';
 
 import type { Photo } from '@/data/photos';
+
+/** The free host refuses files for a few seconds when many people open the app at once. */
+const MAX_TRIES = 3;
+const WAIT_MS = 3000;
 
 interface Props {
   photo: Photo;
@@ -14,9 +19,11 @@ interface Props {
 /** A photo that fills its box. Until it is there, the box has the main colour of the photo. */
 export function Picture({ photo, size = 'small', style }: Props) {
   const large = size === 'large' && photo.large;
+  const [failed, setFailed] = useState(0);
   return (
     <View style={[styles.box, { backgroundColor: photo.tint }, style]}>
       <Image
+        key={failed}
         source={large || photo.small}
         // The small one is often there already, from the card that opened the page.
         placeholder={large ? photo.small : null}
@@ -24,6 +31,9 @@ export function Picture({ photo, size = 'small', style }: Props) {
         // On the web expo-image forgets alt, but not this.
         accessibilityLabel={photo.alt}
         contentFit="cover"
+        onError={() => {
+          if (failed < MAX_TRIES) setTimeout(() => setFailed(failed + 1), WAIT_MS * 2 ** failed);
+        }}
         transition={260}
         style={styles.image}
       />

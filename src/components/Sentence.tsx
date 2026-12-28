@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { t } from '@/i18n';
 import { ease } from '@/theme';
 
 import { useLook } from './Look';
@@ -10,25 +11,35 @@ import { Options } from './Options';
 import type { Option } from './Options';
 import { Sheet } from './Sheet';
 import { Tap } from './Tap';
-import { textStyle, Txt } from './Txt';
-
-/** The search form is a sentence. The coloured words are the inputs. */
-export function Sentence({ children }: { children: ReactNode }) {
-  return <View style={styles.sentence}>{children}</View>;
-}
+import { roomForHindi, textStyle, Txt } from './Txt';
 
 export type SentenceSize = 'display' | 'title';
 
-interface WordsProps {
-  children: string;
+/**
+ * The search form is a sentence, and the coloured words are the inputs. The text says where they
+ * stand: "Goa for {days} in {month}". Another language can put them in another order.
+ */
+export function Sentence(props: {
+  text: string;
+  blanks: Readonly<Record<string, ReactNode>>;
   size?: SentenceSize;
-}
-
-export function Words({ children, size = 'display' }: WordsProps) {
+}) {
+  const { text, blanks, size = 'display' } = props;
   return (
-    <Txt size={size} weight="bold">
-      {children}
-    </Txt>
+    <View style={styles.sentence}>
+      {t(text)
+        .split(/\{(\w+)\}/)
+        .map((part, index) => {
+          // Every second part is the name of a blank.
+          if (index % 2 === 1) return <Fragment key={part}>{blanks[part]}</Fragment>;
+          const words = part.trim();
+          return words === '' ? null : (
+            <Txt key={words + index} size={size} weight="bold">
+              {words}
+            </Txt>
+          );
+        })}
+    </View>
   );
 }
 
@@ -81,13 +92,13 @@ export function BlankWord(props: {
   const { title, text, size = 'display', onPress } = props;
   const look = useLook();
   return (
-    <Tap onPress={onPress} accessibilityLabel={`${title} ${text}. Change`}>
+    <Tap onPress={onPress} accessibilityLabel={`${t(title)} ${t(text)}. ${t('Change')}`}>
       <Animated.Text
         key={text}
         entering={FadeInDown.duration(360).easing(ease)}
-        style={textStyle(look, { size, weight: 'bold', tone: 'accent' })}
+        style={roomForHindi(textStyle(look, { size, weight: 'bold', tone: 'accent' }))}
       >
-        {text}
+        {t(text)}
       </Animated.Text>
       <View style={[styles.underline, { backgroundColor: look.accent }]} />
     </Tap>

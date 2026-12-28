@@ -16,6 +16,7 @@ import Animated, {
 import type { SharedValue } from 'react-native-reanimated';
 
 import type { Photo } from '@/data/photos';
+import { useHome } from '@/session/SessionProvider';
 import { color, COLUMN, ease, GUTTER, WIDE, WIDE_COLUMN } from '@/theme';
 
 import { Arrow } from './Arrow';
@@ -26,11 +27,14 @@ import { Road } from './Road';
 import { Tap } from './Tap';
 import { tight, Txt } from './Txt';
 
-const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
-
 export function BackButton() {
+  const home = useHome();
   return (
-    <Tap accessibilityLabel="Back" onPress={goBack} style={styles.back}>
+    <Tap
+      accessibilityLabel="Back"
+      onPress={() => (router.canGoBack() ? router.back() : router.replace(home))}
+      style={styles.back}
+    >
       <Arrow to="left" />
     </Tap>
   );

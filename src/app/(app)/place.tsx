@@ -14,7 +14,8 @@ import { START_QUESTION } from '@/components/TripBlanks';
 import { Txt } from '@/components/Txt';
 import { findCity } from '@/data/network';
 import type { Place } from '@/engine/types';
-import { ApiError } from '@/lib/api';
+import { t } from '@/i18n';
+import { messageOf } from '@/lib/api';
 import { findByName, POPULAR, searchCities } from '@/lib/cities';
 import { PLACE_MAX_LENGTH } from '@/lib/place';
 import type { PlaceResult } from '@/lib/place';
@@ -71,7 +72,7 @@ export default function TypePlace() {
       if (current === question.current) setResult(found);
     } catch (error) {
       if (current !== question.current) return;
-      setProblem(error instanceof ApiError ? error.message : 'Something went wrong. Try again.');
+      setProblem(messageOf(error));
     }
     if (current === question.current) setIsAsking(false);
   }
@@ -106,8 +107,8 @@ export default function TypePlace() {
             large
             options={matches.map(({ id, name, state }) => ({
               value: id,
-              name,
-              detail: state === name ? undefined : state,
+              name: t(name),
+              detail: state === name ? undefined : t(state),
             }))}
             onSelect={(id) => {
               const city = findCity(id);
@@ -120,7 +121,12 @@ export default function TypePlace() {
         <Animated.View entering={FadeIn.duration(240)}>
           <Tap onPress={askAi} style={styles.ask}>
             <Txt weight="bold" tone="accent">
-              {matches.length > 0 ? 'None of these? ' : ''}Find “{typed}” with AI
+              {t(
+                matches.length > 0
+                  ? 'None of these? Find “{place}” with AI'
+                  : 'Find “{place}” with AI',
+                { place: typed },
+              )}
             </Txt>
           </Tap>
         </Animated.View>
@@ -137,7 +143,7 @@ export default function TypePlace() {
       <View accessibilityLiveRegion="polite" style={isAnswered && styles.answer}>
         {isAsking && (
           <Animated.View entering={FadeIn.duration(240)} style={styles.asking}>
-            <Txt>AI is looking for {typed}</Txt>
+            <Txt>{t('AI is looking for {place}', { place: typed })}</Txt>
             <TravelLine active={false} busy />
           </Animated.View>
         )}
@@ -152,8 +158,10 @@ function Answer({ result, onStart }: { result: PlaceResult; onStart: (city: Plac
   if (result.kind === 'abroad') {
     return (
       <Txt>
-        {result.name} is not in India. Fareway plans trips that start in India, so type a place in
-        India.
+        {t(
+          '{place} is not in India. Fareway plans trips that start in India, so type a place in India.',
+          { place: result.name },
+        )}
       </Txt>
     );
   }
@@ -163,7 +171,11 @@ function Answer({ result, onStart }: { result: PlaceResult; onStart: (city: Plac
   }
   return (
     <NearCity
-      text={result.name === city.name ? 'AI found' : `${result.name} is close to`}
+      text={
+        result.name === city.name
+          ? 'AI found {city}.'
+          : t('{place} is close to {city}.', { place: result.name })
+      }
       city={city}
       onStart={onStart}
     />

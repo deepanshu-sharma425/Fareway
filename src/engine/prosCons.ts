@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 import { CONFIG } from './config';
 import { statusInMonth } from './listRoutes';
 import type { Candidate } from './rank';
@@ -15,7 +17,7 @@ export const formatRupees = (rupees: number) => `₹${Math.round(rupees).toLocal
 
 const formatHours = (hours: number) => {
   const rounded = Math.max(1, Math.round(hours));
-  return `${rounded} ${rounded === 1 ? 'hour' : 'hours'}`;
+  return t(rounded === 1 ? '{count} hour' : '{count} hours', { count: rounded });
 };
 
 const monthBefore = (month: Month) => (month === 1 ? 12 : month - 1) as Month;
@@ -58,10 +60,10 @@ export function getCons(
 
   if (hasAltitudeRisk(route)) cons.push(ALTITUDE_NOTE);
   if (totals.roadHours > CONFIG.cons.longRoadHours) {
-    cons.push({ text: `Tiring: ${formatHours(totals.roadHours)} by road` });
+    cons.push({ text: t('Tiring: {hours} by road', { hours: formatHours(totals.roadHours) }) });
   }
   if (totals.changes >= CONFIG.cons.manyChanges) {
-    cons.push({ text: `${totals.changes} changes on the way` });
+    cons.push({ text: t('{count} changes on the way', { count: totals.changes }) });
   }
   if (mayNeedChange(legs)) cons.push({ text: 'It can need one more change on the way' });
   if (legs.some((leg) => leg.connection.mode === 'bus' && leg.connection.overnight)) {
@@ -87,10 +89,14 @@ function compareCon(route: Candidate, winners: Winners, routeCount: number): Not
   if (routeCount === 1) return { text: 'Only option this month' };
 
   const extraPrice = roundPrice(route.totals.price) - roundPrice(winners.cheapest.totals.price);
-  if (extraPrice > 0) return { text: `${formatRupees(extraPrice)} more than the cheapest` };
+  if (extraPrice > 0) {
+    return { text: t('{price} more than the cheapest', { price: formatRupees(extraPrice) }) };
+  }
 
   const extraHours = route.totals.hours - winners.fastest.totals.hours;
-  if (extraHours >= 1) return { text: `${formatHours(extraHours)} slower than the fastest` };
+  if (extraHours >= 1) {
+    return { text: t('{hours} slower than the fastest', { hours: formatHours(extraHours) }) };
+  }
 
   if (route.totals.tiredness > winners.comfiest.totals.tiredness) {
     return { text: 'More tiring than the most comfortable route' };
@@ -109,7 +115,8 @@ export function getPros(route: Candidate, winners: Winners): Note[] {
   const destination = legs[legs.length - 1].to;
   const arrivesHigh = destination.altitudeM > CONFIG.fastClimb.aboveM;
   if (arrivesHigh && !totals.fastClimb && !crossesHighPass(legs)) {
-    pros.push({ text: `Slow climb to ${destination.altitudeM.toLocaleString('en-IN')} m` });
+    const height = destination.altitudeM.toLocaleString('en-IN');
+    pros.push({ text: t('Slow climb to {height} m', { height }) });
   }
   if (legs.some((leg) => leg.connection.mode === 'train' && leg.connection.overnight)) {
     pros.push({ text: 'Saves a hotel night on the overnight train' });
@@ -119,10 +126,14 @@ export function getPros(route: Candidate, winners: Winners): Note[] {
 
 function comparePro(route: Candidate, winners: Winners): Note {
   const saved = roundPrice(winners.fastest.totals.price) - roundPrice(route.totals.price);
-  if (saved > 0) return { text: `${formatRupees(saved)} cheaper than the fastest` };
+  if (saved > 0) {
+    return { text: t('{price} cheaper than the fastest', { price: formatRupees(saved) }) };
+  }
 
   const hoursSaved = winners.cheapest.totals.hours - route.totals.hours;
-  if (hoursSaved >= 1) return { text: `${formatHours(hoursSaved)} faster than the cheapest` };
+  if (hoursSaved >= 1) {
+    return { text: t('{hours} faster than the cheapest', { hours: formatHours(hoursSaved) }) };
+  }
 
   if (route.totals.tiredness < winners.cheapest.totals.tiredness) {
     return { text: 'Less tiring than the cheapest' };

@@ -2,6 +2,9 @@ import * as Location from 'expo-location';
 
 import type { Spot } from '@/engine/geo';
 
+import { api } from './api';
+import { hasServer } from './server';
+
 const HOUR_MS = 60 * 60 * 1000;
 const GIVE_UP_MS = 15_000;
 
@@ -22,6 +25,18 @@ export async function locate(): Promise<Spot | 'denied' | 'failed'> {
     // Location is switched off, or the device can't tell.
     return 'failed';
   }
+}
+
+/**
+ * Where the internet connection seems to be. For phones without Google Play services, and computers
+ * that can't tell. It can be a few hundred kilometres off, so the app says that it may be wrong.
+ */
+export async function locateRoughly(): Promise<Spot | null> {
+  if (!hasServer) return null;
+  return api<{ spot: Spot | null }>('/api/near').then(
+    ({ spot }) => spot,
+    () => null,
+  );
 }
 
 async function findNow() {

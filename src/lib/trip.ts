@@ -1,5 +1,6 @@
 import { findCity, getNetwork, network } from '@/data/network';
 import type { Leg, Mode, Month, TripQuery } from '@/engine/types';
+import { t } from '@/i18n';
 
 export const MONTH_NAMES = [
   'January',
@@ -16,17 +17,20 @@ export const MONTH_NAMES = [
   'December',
 ] as const;
 
+/** Two places, two months or two prices. */
+export const rangeText = (from: string, to: string) => t('{from} to {to}', { from, to });
+
 /** [10, 11, 12, 1, 2] becomes "October to February", and [3, 9] "March, September". */
 export function monthsText(months: readonly Month[]): string {
   const has = (month: number) => months.includes((((month - 1 + 12) % 12) + 1) as Month);
-  const name = (month: number) => MONTH_NAMES[(month - 1 + 12) % 12];
-  if (months.length === 12) return 'every month';
+  const name = (month: number) => t(MONTH_NAMES[(month - 1 + 12) % 12]);
+  if (months.length === 12) return t('every month');
   return months
     .filter((month) => !has(month - 1))
     .map((start) => {
       let end: number = start;
       while (has(end + 1)) end += 1;
-      return end === start ? name(start) : `${name(start)} to ${name(end)}`;
+      return end === start ? name(start) : rangeText(name(start), name(end));
     })
     .join(', ');
 }
@@ -37,16 +41,18 @@ const DEFAULT_START = 'delhi';
 export const MAX_TRAVELLERS = 6;
 
 export const countText = (count: number, one: string, many = `${one}s`) =>
-  `${count} ${count === 1 ? one : many}`;
+  t(`{count} ${count === 1 ? one : many}`, { count });
 
 /** "beaches, snow and good food" */
 export const listText = (words: readonly string[]) =>
-  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+  words.length < 2
+    ? words.join('')
+    : t('{list} and {last}', { list: words.slice(0, -1).join(', '), last: words.at(-1)! });
 
 export const peopleText = (count: number) => countText(count, 'person', 'people');
 
 /** 14.5 becomes "14.5 h" and 14 becomes "14 h". */
-export const hoursText = (hours: number) => `${Math.round(hours * 10) / 10} h`;
+export const hoursText = (hours: number) => t('{count} h', { count: Math.round(hours * 10) / 10 });
 
 /** 3.46 becomes "3.5 days". Never less than zero. */
 export const daysText = (days: number) => countText(Math.max(0, Math.round(days * 10) / 10), 'day');
@@ -80,8 +86,8 @@ export const MODE_NAMES: Record<Mode, string> = {
   car: 'your own car',
 };
 
-/** "flight" or "train and bus". A short ride to the airport or the station does not count. */
-export function wayText(legs: readonly Leg[]): string {
+/** What the trip mostly is. A short ride to the airport or the station does not count. */
+export function modesOf(legs: readonly Leg[]): Mode[] {
   const total = legs.reduce((sum, { connection }) => sum + connection.hours, 0);
   const hoursBy = (mode: Mode) =>
     legs
@@ -89,9 +95,17 @@ export function wayText(legs: readonly Leg[]): string {
       .reduce((sum, { connection }) => sum + connection.hours, 0);
   return (Object.keys(MODE_NAMES) as Mode[])
     .filter((mode) => hoursBy(mode) >= total * 0.3)
-    .sort((a, b) => hoursBy(b) - hoursBy(a))
-    .map((mode) => MODE_NAMES[mode])
-    .join(' and ');
+    .sort((a, b) => hoursBy(b) - hoursBy(a));
+}
+
+/** "flight" or "train and bus" */
+export const wayText = (legs: readonly Leg[]) =>
+  listText(modesOf(legs).map((mode) => t(MODE_NAMES[mode])));
+
+/** "Economy flight", or "Economy flight from Lucknow" when the way starts in another city. */
+export function labelText(label: string): string {
+  const [way, city] = label.split(' from ');
+  return city ? t('{way} from {city}', { way: t(way), city: t(city) }) : t(way);
 }
 
 /** Values from a web address or from a request, so they can be anything. */

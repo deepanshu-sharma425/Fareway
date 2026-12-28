@@ -1,5 +1,7 @@
-import type { BudgetTrip } from './budget';
+import { t } from '@/i18n';
+
 import { isInSeason } from './budget';
+import type { BudgetTrip } from './budget';
 import { COMPANY_LIKES, levelOf } from './match';
 import type { Match, PartKind, Wishes } from './match';
 import { formatRupees } from './prosCons';
@@ -52,7 +54,7 @@ function listOffers(trip: BudgetTrip, interests: readonly Interest[], month: Mon
     .map((interest) => ({ what: offers[interest]?.[1], level: levelOf(trip, interest, month) }))
     .filter(({ what, level }) => what && level > 0)
     .sort((a, b) => b.level - a.level)
-    .map(({ what }) => what!);
+    .map(({ what }) => t(what!));
 }
 
 const allOf = ({ place }: BudgetTrip) => Object.keys(place.offers) as Interest[];
@@ -67,21 +69,28 @@ export function summaryOf(trip: BudgetTrip, { interests, company }: Wishes, mont
   const [first, second] = [
     ...new Set([...wanted, ...liked, ...listOffers(trip, allOf(trip), month)]),
   ];
-  if (!first) return trip.place.about;
-  return second ? `${capital(first)}, and ${second}.` : `${capital(first)}.`;
+  if (!first) return t(trip.place.about);
+  return second
+    ? t('{first}, and {second}.', { first: capital(first), second })
+    : t('{first}.', { first: capital(first) });
 }
 
 function wishText(trip: BudgetTrip, interests: readonly Interest[], month: Month): string {
   if (interests.length === 0) {
-    return `${listOffers(trip, allOf(trip), month).slice(0, 3).map(capital).join('. ')}.`;
+    return listOffers(trip, allOf(trip), month)
+      .slice(0, 3)
+      .map((what) => t('{first}.', { first: capital(what) }))
+      .join(' ');
   }
   return interests
     .map((interest) => {
-      const name = INTEREST_NAMES[interest];
+      const name = t(INTEREST_NAMES[interest]);
       if (interest === 'close') return '';
       const what = levelOf(trip, interest, month) > 0 && trip.place.offers[interest]?.[1];
-      if (what) return `${name}: ${what}.`;
-      return interest === 'snow' ? 'No snow in this month.' : `${name}: not much of it here.`;
+      if (what) return t('{name}: {what}.', { name, what: t(what) });
+      return interest === 'snow'
+        ? t('No snow in this month.')
+        : t('{name}: not much of it here.', { name });
     })
     .filter(Boolean)
     .join(' ');
@@ -90,26 +99,26 @@ function wishText(trip: BudgetTrip, interests: readonly Interest[], month: Month
 function companyText(trip: BudgetTrip, company: Company, month: Month): string {
   const { children, effort, altitudeM } = trip.place;
   if (company === 'family') {
-    return children ? `${capital(children)}.` : 'Nothing special for children that we know of.';
+    return children
+      ? t('{first}.', { first: capital(t(children)) })
+      : t('Nothing special for children that we know of.');
   }
   if (company === 'parents') {
-    const walking = {
-      1: 'Little walking',
-      2: 'Many steps or short hikes',
-      3: 'A long walk uphill',
-    }[effort];
+    const walking = t(
+      { 1: 'Little walking', 2: 'Many steps or short hikes', 3: 'A long walk uphill' }[effort],
+    );
     return altitudeM >= 2500
-      ? `${walking}, at ${altitudeM.toLocaleString('en-IN')} m.`
-      : `${walking}.`;
+      ? t('{walking}, at {height} m.', { walking, height: altitudeM.toLocaleString('en-IN') })
+      : t('{first}.', { first: walking });
   }
   const [first] = listOffers(trip, COMPANY_LIKES[company], month);
-  return first ? `${capital(first)}.` : 'Nothing special that we know of.';
+  return first ? t('{first}.', { first: capital(first) }) : t('Nothing special that we know of.');
 }
 
 function seasonNote(place: Place, wishes: Wishes, month: Month): string {
   if (isInSeason(place, month)) return '';
-  if (isSnowTrip(place, wishes, month)) return ' This is the season for snow.';
-  return ' Not the best time of the year.';
+  if (isSnowTrip(place, wishes, month)) return ` ${t('This is the season for snow.')}`;
+  return ` ${t('Not the best time of the year.')}`;
 }
 
 export function getReasons(
@@ -128,14 +137,18 @@ export function getReasons(
       text: wishText(trip, wishes.interests, month),
     },
     weather: {
-      title: `Weather in ${monthName}`,
+      title: t('Weather in {month}', { month: monthName }),
       text: weather
-        ? `${capital(weatherText(weather, hasSnow(place, month)))}.${seasonNote(place, wishes, month)}`
+        ? t('{first}.', { first: capital(weatherText(weather, hasSnow(place, month))) }) +
+          seasonNote(place, wishes, month)
         : '',
     },
     time: {
       title: 'Time',
-      text: `${rounded(Math.max(0, daysThere))} days there, and ${hours} hours each way.`,
+      text: t('{days} days there, and {hours} hours each way.', {
+        days: rounded(Math.max(0, daysThere)),
+        hours,
+      }),
     },
     company: {
       title: wishes.company ? COMPANY_NAMES[wishes.company] : '',
@@ -145,8 +158,11 @@ export function getReasons(
       title: 'Money',
       text:
         moneyLeft >= 0
-          ? `${formatRupees(moneyLeft)} of ${formatRupees(cost + moneyLeft)} left for shopping and surprises.`
-          : `${formatRupees(-moneyLeft)} more than you want to spend.`,
+          ? t('{left} of {budget} left for shopping and surprises.', {
+              left: formatRupees(moneyLeft),
+              budget: formatRupees(cost + moneyLeft),
+            })
+          : t('{price} more than you want to spend.', { price: formatRupees(-moneyLeft) }),
     },
     words: { title: '', text: '' },
   };

@@ -1,6 +1,7 @@
 import { Linking } from 'react-native';
 
 import type { Photo } from '@/data/photos';
+import { t } from '@/i18n';
 
 import { TextLink } from './TextLink';
 import { Txt } from './Txt';
@@ -10,7 +11,7 @@ export function PhotoCredits({ photos }: { photos: readonly Photo[] }) {
   return (
     <>
       <Txt size="small" tone="soft">
-        Photos by{' '}
+        {t('Photos by')}{' '}
         {photos.map(({ by, license, page }, index) => (
           <Txt
             key={page}

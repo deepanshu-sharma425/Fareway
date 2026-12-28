@@ -8,12 +8,13 @@ import { KindIcon } from '@/components/KindIcon';
 import { Page } from '@/components/Page';
 import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
 import { PlanSentence } from '@/components/PlanSentence';
-import { Blank, Sentence, Words } from '@/components/Sentence';
+import { Blank, Sentence } from '@/components/Sentence';
 import { Tabs } from '@/components/Tabs';
 import { Txt } from '@/components/Txt';
 import type { BudgetTrip } from '@/engine/budget';
 import { summaryOf } from '@/engine/reasons';
 import type { Interest } from '@/engine/types';
+import { t } from '@/i18n';
 import { findMatches } from '@/lib/matches';
 import { LIKES, needsText, readPlan } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
@@ -85,16 +86,23 @@ export default function Explore() {
       <Tabs tabs={hasOwn ? tabs : tabs.slice(1)} selected={kind} onSelect={setKind} />
       <View style={styles.count}>
         {trips.length > 1 ? (
-          <Sentence>
-            <Words size="title">{`${countText(trips.length, 'place')} in your budget,`}</Words>
-            <Blank
-              size="title"
-              title="Which places first?"
-              options={ORDERS.map((item) => ({ ...item, inSentence: item.name.toLowerCase() }))}
-              selected={order}
-              onSelect={setOrder}
-            />
-          </Sentence>
+          <Sentence
+            size="title"
+            text={t('{places} in your budget, {order}', {
+              places: countText(trips.length, 'place'),
+            })}
+            blanks={{
+              order: (
+                <Blank
+                  size="title"
+                  title="Which places first?"
+                  options={ORDERS.map((item) => ({ ...item, inSentence: item.name.toLowerCase() }))}
+                  selected={order}
+                  onSelect={setOrder}
+                />
+              ),
+            }}
+          />
         ) : (
           <Txt size="title">{countOf(trips.length, closest)}</Txt>
         )}
@@ -114,7 +122,7 @@ export default function Explore() {
         <View style={styles.more}>
           <Button
             quiet
-            label={`Show ${Math.min(STEP, hidden)} more`}
+            label={t('Show {count} more', { count: Math.min(STEP, hidden) })}
             onPress={() => setLimit(limit + STEP)}
           />
         </View>
@@ -127,9 +135,12 @@ export default function Explore() {
 }
 
 function countOf(count: number, closest: BudgetTrip | null): string {
-  if (count > 0) return `${countText(count, 'place')} in your budget`;
+  if (count > 0) return t('{places} in your budget', { places: countText(count, 'place') });
   if (!closest) return 'No place like this is open this month. Try another month.';
-  return `Nothing fits. ${closest.place.name} is the closest, but it needs ${needsText(closest)}.`;
+  return t('Nothing fits. {place} is the closest, but it needs {what}.', {
+    place: t(closest.place.name),
+    what: needsText(closest),
+  });
 }
 
 const styles = StyleSheet.create({

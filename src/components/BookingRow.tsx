@@ -8,19 +8,30 @@ import type { IconName } from './Icon';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
 
+interface Props {
+  icon: IconName;
+  text: string;
+  detail?: string;
+  link: BookingLink;
+}
+
 /** Opens the site that sells this ticket or room. */
-export function BookingRow(props: { icon: IconName; text: string; link: BookingLink }) {
-  const { icon, text, link } = props;
+export function BookingRow({ icon, text, detail, link }: Props) {
   return (
     <Tap
       accessibilityRole="link"
-      accessibilityLabel={`${text}, on ${link.site}`}
+      accessibilityLabel={[text, detail, link.site].filter(Boolean).join(', ')}
       onPress={() => Linking.openURL(link.url)}
       style={styles.row}
     >
       <Icon name={icon} />
       <View style={styles.texts}>
         <Txt>{text}</Txt>
+        {Boolean(detail) && (
+          <Txt size="small" tone="soft">
+            {detail}
+          </Txt>
+        )}
         <Txt size="small" weight="semibold" tone="accent">
           {link.site}
         </Txt>

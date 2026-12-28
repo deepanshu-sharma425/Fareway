@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { formatRupees } from '@/engine/prosCons';
 import type { Interest } from '@/engine/types';
+import { t } from '@/i18n';
 import { AREAS, BUDGETS, DAYS, HOTELS, LIKES, likesText, withValue } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
 import { countText } from '@/lib/trip';
@@ -10,7 +11,7 @@ import { countText } from '@/lib/trip';
 import { Button } from './Button';
 import { KindIcon } from './KindIcon';
 import { ChosenDot } from './Options';
-import { Blank, BlankWord, Sentence, Words } from './Sentence';
+import { Blank, BlankWord, Sentence } from './Sentence';
 import type { SentenceSize } from './Sentence';
 import { Sheet } from './Sheet';
 import { Tap } from './Tap';
@@ -25,11 +26,14 @@ interface Props {
   hideLikes?: boolean;
 }
 
+const GROUP_TEXT =
+  'With {budget} each for {days} {area} from {city} in {month} for {people} in {hotel}';
+const ALONE_TEXT = 'With {budget} for {days} {area} from {city} in {month} for {people} in {hotel}';
+
 /** All answers in one sentence. Every coloured word can change, and the page follows at once. */
 export function PlanSentence({ plan, onChange, size, hideLikes = false }: Props) {
-  return (
-    <Sentence>
-      <Words size={size}>With</Words>
+  const blanks = {
+    budget: (
       <Blank
         size={size}
         title="How much can each person spend?"
@@ -41,7 +45,8 @@ export function PlanSentence({ plan, onChange, size, hideLikes = false }: Props)
         selected={plan.budget}
         onSelect={(budget) => onChange({ budget })}
       />
-      <Words size={size}>{plan.travellers > 1 ? 'each for' : 'for'}</Words>
+    ),
+    days: (
       <Blank
         size={size}
         title="How many days?"
@@ -54,6 +59,8 @@ export function PlanSentence({ plan, onChange, size, hideLikes = false }: Props)
         selected={plan.days}
         onSelect={(days) => onChange({ days })}
       />
+    ),
+    area: (
       <Blank
         size={size}
         title="India or another country?"
@@ -61,17 +68,19 @@ export function PlanSentence({ plan, onChange, size, hideLikes = false }: Props)
         selected={plan.area}
         onSelect={(area) => onChange({ area })}
       />
-      <Words size={size}>from</Words>
-      <FromBlank size={size} city={plan.from} />
-      <Words size={size}>in</Words>
+    ),
+    city: <FromBlank size={size} city={plan.from} />,
+    month: (
       <MonthBlank size={size} selected={plan.month} onSelect={(month) => onChange({ month })} />
-      <Words size={size}>for</Words>
+    ),
+    people: (
       <PeopleBlank
         size={size}
         selected={plan.travellers}
         onSelect={(travellers) => onChange({ travellers })}
       />
-      <Words size={size}>in</Words>
+    ),
+    hotel: (
       <Blank
         size={size}
         title="What kind of hotel?"
@@ -79,14 +88,13 @@ export function PlanSentence({ plan, onChange, size, hideLikes = false }: Props)
         selected={plan.hotel}
         onSelect={(hotel) => onChange({ hotel })}
       />
-      {!hideLikes && (
-        <>
-          <Words size={size}>for</Words>
-          <LikesBlank size={size} selected={plan.likes} onSelect={(likes) => onChange({ likes })} />
-        </>
-      )}
-    </Sentence>
-  );
+    ),
+    likes: (
+      <LikesBlank size={size} selected={plan.likes} onSelect={(likes) => onChange({ likes })} />
+    ),
+  };
+  const text = plan.travellers > 1 ? GROUP_TEXT : ALONE_TEXT;
+  return <Sentence size={size} text={hideLikes ? text : `${text} for {likes}`} blanks={blanks} />;
 }
 
 function LikesBlank(props: {
@@ -112,7 +120,7 @@ function LikesBlank(props: {
         onPress={() => setOpen(true)}
       />
       <Sheet open={open} title={title} onClose={() => setOpen(false)}>
-        <View role="group" accessibilityLabel={title}>
+        <View role="group" accessibilityLabel={t(title)}>
           {LIKES.map(({ value, name }) => {
             const isSelected = selected.includes(value);
             return (

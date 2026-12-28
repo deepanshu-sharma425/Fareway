@@ -7,6 +7,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { t } from '@/i18n';
 import { color, ease } from '@/theme';
 
 import { useLook } from './Look';
@@ -34,7 +35,7 @@ export function Steps({ step, count }: { step: number; count: number }) {
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`Question ${step} of ${count}`}
+      accessibilityLabel={t('Question {step} of {count}', { step, count })}
       aria-valuemin={1}
       aria-valuemax={count}
       aria-valuenow={step}

@@ -15,8 +15,10 @@ import Animated, {
 import { PLACE_PHOTOS } from '@/data/photos';
 import { isInSeason } from '@/engine/budget';
 import type { BudgetTrip } from '@/engine/budget';
-import { isSnowTrip } from '@/engine/reasons';
+import { crowdIn } from '@/engine/crowds';
 import { formatRupees } from '@/engine/prosCons';
+import { isSnowTrip } from '@/engine/reasons';
+import { t } from '@/i18n';
 import { readWishes } from '@/lib/matches';
 import { planParams } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
@@ -32,7 +34,9 @@ import { Tap } from './Tap';
 import { Txt } from './Txt';
 
 export const moneyText = (moneyLeft: number) =>
-  moneyLeft >= 0 ? `${formatRupees(moneyLeft)} left` : `${formatRupees(-moneyLeft)} over`;
+  moneyLeft >= 0
+    ? t('{price} left', { price: formatRupees(moneyLeft) })
+    : t('{price} over', { price: formatRupees(-moneyLeft) });
 
 /** One place below the other on a phone, three next to each other on a computer. */
 export function PlaceGrid({ children }: { children: ReactNode }) {
@@ -47,19 +51,28 @@ interface Props {
   /** Why this place. */
   text: string;
   tag?: string | null;
+  /** Only for looking at. Someone without an account can't open the page of a trip. */
+  still?: boolean;
+  /** More below the card, such as a button to vote. */
+  children?: ReactNode;
 }
 
 /** One place that a person can afford: its photo, the price on a road sign, and the way there. */
-export function PlaceCard({ trip, plan, index, text, tag }: Props) {
+export function PlaceCard({ trip, plan, index, text, tag, still = false, children }: Props) {
   const isWide = useWindowDimensions().width >= WIDE;
   const { place, mode, cost, moneyLeft, daysThere, there } = trip;
-  const state = place.state === place.name ? '' : place.state;
-  const way = `${hoursText(there.totals.hours)} by ${wayText(there.legs)}`;
-  const stay = `${daysText(daysThere)} there`;
+  const name = t(place.name);
+  const state = place.state === place.name ? '' : t(place.state);
+  const way = t('{hours} by {way}', {
+    hours: hoursText(there.totals.hours),
+    way: wayText(there.legs),
+  });
+  const stay = t('{days} there', { days: daysText(daysThere) });
   const month = MONTH_NAMES[plan.month - 1];
-  const goodFor = isSnowTrip(place, readWishes(plan), plan.month)
-    ? 'snow'
-    : isInSeason(place, plan.month) && 'good';
+  const goodText = isSnowTrip(place, readWishes(plan), plan.month)
+    ? 'snow in {month}'
+    : isInSeason(place, plan.month) && 'good in {month}';
+  const isFull = crowdIn(place, plan.month) === 4 && t('very full');
 
   const near = useSharedValue(1);
   const zoom = useAnimatedStyle(() => ({ transform: [{ scale: near.get() }] }));
@@ -81,18 +94,24 @@ export function PlaceCard({ trip, plan, index, text, tag }: Props) {
       layout={LinearTransition.duration(420).easing(ease)}
       style={[styles.cell, isWide && styles.third]}
     >
-      <Link href={{ pathname: '/trip', params: { ...planParams(plan), to: place.id } }} asChild>
+      <Link
+        href={{ pathname: '/trip', params: { ...planParams(plan), to: place.id } }}
+        disabled={still}
+        asChild
+      >
         <Tap
-          accessibilityRole="link"
+          accessibilityRole={still ? 'text' : 'link'}
+          disabled={still}
           accessibilityLabel={[
-            tag,
-            place.name,
+            tag && t(tag),
+            name,
             state,
-            `${formatRupees(cost)} per person`,
+            t('{price} per person', { price: formatRupees(cost) }),
             moneyText(moneyLeft),
             way,
             stay,
-            goodFor && `${goodFor} in ${month}`,
+            goodText && t(goodText, { month: t(month) }),
+            isFull,
             text,
           ]
             .filter(Boolean)
@@ -133,7 +152,7 @@ export function PlaceCard({ trip, plan, index, text, tag }: Props) {
           </View>
           <View style={styles.line}>
             <Txt size="title" weight="bold" numberOfLines={1} style={styles.name}>
-              {place.name}
+              {name}
               {state !== '' && <Txt tone="soft">{`  ${state}`}</Txt>}
             </Txt>
             <Txt
@@ -148,13 +167,14 @@ export function PlaceCard({ trip, plan, index, text, tag }: Props) {
           <View style={styles.facts}>
             <Icon name={modeIcon(mode)} size={19} tint={looks.paper.soft} />
             <Txt size="small" tone="soft" style={styles.fact}>
-              {[way, stay, goodFor && `${goodFor} in ${month.slice(0, 3)}`]
+              {[way, stay, goodText && t(goodText, { month: t(month.slice(0, 3)) }), isFull]
                 .filter(Boolean)
                 .join(', ')}
             </Txt>
           </View>
         </Tap>
       </Link>
+      {children}
     </Animated.View>
   );
 }

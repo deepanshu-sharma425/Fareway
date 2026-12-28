@@ -4,7 +4,8 @@ import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
 
 import { isSameTrip } from '@/lib/savedTrip';
 import type { NewTrip } from '@/lib/savedTrip';
-import { messageOf, useSavedTrips } from '@/saved/SavedTripsProvider';
+import { messageOf } from '@/lib/api';
+import { useSavedTrips } from '@/saved/SavedTripsProvider';
 import { color, ease } from '@/theme';
 
 import { Tap } from './Tap';

@@ -2,8 +2,17 @@ import { hotelPerNight } from '@/engine/budget';
 import type { BudgetQuery } from '@/engine/budget';
 import { formatRupees } from '@/engine/prosCons';
 import type { Area, Company, HotelKind, Interest, Month } from '@/engine/types';
+import { t } from '@/i18n';
 
-import { countText, DESTINATIONS, listText, readChoice, readNumber, readTrip } from './trip';
+import {
+  countText,
+  DESTINATIONS,
+  listText,
+  rangeText,
+  readChoice,
+  readNumber,
+  readTrip,
+} from './trip';
 import type { Params } from './trip';
 
 /** What the questions ask for. null means that anything is fine. */
@@ -79,7 +88,7 @@ export const BUDGETS: Record<Area | 'both', readonly number[]> = {
 };
 
 const nameInSentence = <T>(options: readonly { value: T; inSentence: string }[], value: T) =>
-  options.find((option) => option.value === value)?.inSentence ?? '';
+  t(options.find((option) => option.value === value)?.inSentence ?? '');
 
 export const likesText = (likes: readonly Interest[]) =>
   listText(likes.map((like) => nameInSentence(LIKES, like)));
@@ -93,21 +102,24 @@ export function nightText(plan: Pick<Plan, 'area' | 'travellers'>, hotel: HotelK
     .map((place) => hotelPerNight(place, hotel, plan.travellers))
     .sort((a, b) => a - b);
   const at = (part: number) => Math.round(prices[Math.floor(prices.length * part)] / 50) * 50;
-  return `${formatRupees(at(0.25))} to ${formatRupees(at(0.75))}`;
+  return rangeText(formatRupees(at(0.25)), formatRupees(at(0.75)));
 }
 
 /** "5 days in India, for beaches and good food" */
 export const planText = ({ days, likes, area }: Pick<Plan, 'days' | 'likes' | 'area'>) =>
   [
     `${countText(days, 'day')} ${nameInSentence(AREAS, area)}`,
-    likes.length > 0 && `for ${likesText(likes)}`,
+    likes.length > 0 && t('for {likes}', { likes: likesText(likes) }),
   ]
     .filter(Boolean)
     .join(', ');
 
 /** What a trip that does not fit is missing: "more money and more days" */
 export const needsText = (trip: { overBudget: boolean; tooShort: boolean }) =>
-  [trip.overBudget && 'more money', trip.tooShort && 'more days'].filter(Boolean).join(' and ');
+  listText([
+    ...(trip.overBudget ? [t('more money')] : []),
+    ...(trip.tooShort ? [t('more days')] : []),
+  ]);
 
 /** A value that is not in the list, like ₹7,500 from the AI, gets its own place in it. */
 export const withValue = (values: readonly number[], value: number) =>

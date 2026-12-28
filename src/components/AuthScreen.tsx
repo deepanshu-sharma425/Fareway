@@ -13,6 +13,7 @@ import { COLUMN, ease, GUTTER, WIDE } from '@/theme';
 import { Button } from './Button';
 import { Field } from './Field';
 import { GoogleButton } from './GoogleButton';
+import { LanguageLink } from './LanguageLink';
 import { SignPage } from './Page';
 import { Road } from './Road';
 import { TextLink } from './TextLink';
@@ -195,6 +196,7 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
             {texts.other}
           </TextLink>
         </View>
+        <LanguageLink />
       </Animated.View>
     </SignPage>
   );

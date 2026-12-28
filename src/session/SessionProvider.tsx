@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import type { AccountForm, User } from '@/lib/account';
 import { api, ApiError } from '@/lib/api';
 import type { ApiOptions } from '@/lib/api';
+import { hasServer } from '@/lib/server';
 
 import { getReturnTo, openGoogle } from './google';
 import { load, save } from './storage';
@@ -41,6 +42,12 @@ export function useSession(): SessionContext {
   const value = use(Context);
   if (!value) throw new Error('useSession needs a <SessionProvider> above it');
   return value;
+}
+
+/** The first page. Without an account that is the sign-in page. */
+export function useHome(): '/' | '/sign-in' {
+  const { user } = useSession();
+  return user || !hasServer ? '/' : '/sign-in';
 }
 
 function readSession(text: string | null): Session | null {

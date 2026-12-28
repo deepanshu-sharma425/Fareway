@@ -1,7 +1,7 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState } from 'react';
 import type { ReactNode } from 'react';
 
-import { ApiError } from '@/lib/api';
+import { messageOf } from '@/lib/api';
 import type { NewTrip, SavedTrip } from '@/lib/savedTrip';
 import { useSession } from '@/session/SessionProvider';
 
@@ -22,9 +22,6 @@ export function useSavedTrips(): SavedTripsContext {
   if (!value) throw new Error('useSavedTrips needs a <SavedTripsProvider> above it');
   return value;
 }
-
-export const messageOf = (error: unknown) =>
-  error instanceof ApiError ? error.message : 'Something went wrong. Try again.';
 
 export function SavedTripsProvider({ children }: { children: ReactNode }) {
   const { request } = useSession();

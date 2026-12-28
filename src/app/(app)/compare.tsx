@@ -7,6 +7,7 @@ import { BackButton, Question, SignPage } from '@/components/Page';
 import { PhotoTiles } from '@/components/PhotoTiles';
 import { Txt } from '@/components/Txt';
 import { PLACE_PHOTOS } from '@/data/photos';
+import { t } from '@/i18n';
 import { findDestinations } from '@/lib/cities';
 import { useStart } from '@/lib/start';
 import { DESTINATIONS, MONTH_NAMES, thisMonth } from '@/lib/trip';
@@ -22,7 +23,7 @@ export default function Compare() {
   const places = text.trim() === '' ? all : findDestinations(text, all);
   const groups = [
     {
-      title: `At its best in ${MONTH_NAMES[month - 1]}`,
+      title: t('At its best in {month}', { month: t(MONTH_NAMES[month - 1]) }),
       places: places.filter(({ bestMonths }) => bestMonths.includes(month)),
     },
     {
@@ -36,7 +37,7 @@ export default function Compare() {
       <Question title="Where are you going?" />
       <View style={styles.search}>
         <Field
-          label={`${all.length} places. Type a name or a state`}
+          label={t('{count} places. Type a name or a state', { count: all.length })}
           value={text}
           onChangeText={setText}
           autoCorrect={false}

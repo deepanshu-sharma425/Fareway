@@ -13,7 +13,7 @@ import { t } from '@/i18n';
 import { useLanguage } from '@/i18n/language';
 import { checkNewPassword, checkSignIn, cleanCode, CODE_LENGTH } from '@/lib/account';
 import type { FormErrors } from '@/lib/account';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, messageOf } from '@/lib/api';
 import { useSession } from '@/session/SessionProvider';
 import { ease } from '@/theme';
 
@@ -50,10 +50,9 @@ export default function ForgotPassword() {
     try {
       await action();
     } catch (error) {
-      const known = error instanceof ApiError ? error : null;
-      setErrors(known?.errors ?? {});
-      const hasFieldErrors = Object.keys(known?.errors ?? {}).length > 0;
-      setMessage(hasFieldErrors ? '' : (known?.message ?? t('Something went wrong. Try again.')));
+      const found = error instanceof ApiError ? error.errors : {};
+      setErrors(found);
+      setMessage(Object.keys(found).length > 0 ? '' : messageOf(error));
     } finally {
       setBusy(false);
     }
@@ -67,7 +66,7 @@ export default function ForgotPassword() {
       setIsSent(true);
       if (isAgain) {
         setCode('');
-        setNews(t('A new code is on its way. The old one does not work any more.'));
+        setNews('A new code is on its way. The old one does not work any more.');
       }
     });
   };
@@ -89,13 +88,13 @@ export default function ForgotPassword() {
     <SignPage bar={<BackButton />}>
       <Question
         key={isSent ? 'code' : 'email'}
-        title={isSent ? t('Check your email') : t('Forgot your password?')}
+        title={isSent ? 'Check your email' : 'Forgot your password?'}
         note={
           isSent
             ? t('If {email} has an account, a code is there now. Look in the spam folder too.', {
                 email: email.trim(),
               })
-            : t('We send you a code, and you choose a new password.')
+            : 'We send you a code, and you choose a new password.'
         }
       />
       <Animated.View
@@ -106,7 +105,7 @@ export default function ForgotPassword() {
         {isSent ? (
           <>
             <Field
-              label={t('Code from the email')}
+              label="Code from the email"
               value={code}
               onChangeText={edit(setCode)}
               error={errors.code}
@@ -121,7 +120,7 @@ export default function ForgotPassword() {
             />
             <Field
               ref={passwordInput}
-              label={t('New password, 8 characters or more')}
+              label="New password, 8 characters or more"
               secret
               value={password}
               onChangeText={edit(setPassword)}
@@ -135,7 +134,7 @@ export default function ForgotPassword() {
           </>
         ) : (
           <Field
-            label={t('Email')}
+            label="Email"
             value={email}
             onChangeText={edit(setEmail)}
             error={errors.email}
@@ -154,7 +153,7 @@ export default function ForgotPassword() {
           </Animated.View>
         )}
         <Button
-          label={isSent ? t('Save and sign in') : t('Send the code')}
+          label={isSent ? 'Save and sign in' : 'Send the code'}
           onPress={isSent ? savePassword : () => sendCode(false)}
           busy={busy}
         />
@@ -162,7 +161,7 @@ export default function ForgotPassword() {
           <View style={styles.other}>
             <Tap onPress={() => sendCode(true)} disabled={busy} style={styles.link}>
               <Txt weight="semibold" tone="accent">
-                {t('Send a new code')}
+                Send a new code
               </Txt>
             </Tap>
             <Tap
@@ -174,7 +173,7 @@ export default function ForgotPassword() {
               style={styles.link}
             >
               <Txt weight="semibold" tone="accent">
-                {t('Change the email')}
+                Change the email
               </Txt>
             </Tap>
           </View>
@@ -182,7 +181,7 @@ export default function ForgotPassword() {
         {!isSent && (
           <Tap onPress={() => router.dismissTo('/sign-in')} style={styles.link}>
             <Txt weight="semibold" tone="accent">
-              {t('Back to sign in')}
+              Back to sign in
             </Txt>
           </Tap>
         )}

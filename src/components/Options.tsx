@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
+import { t } from '@/i18n';
 import { color, ease } from '@/theme';
 
 import { Arrow } from './Arrow';
@@ -36,8 +37,10 @@ export function Options<T extends string | number | null>(props: Props<T>) {
   const { label, options, selected, onSelect, columns = 1, large = false } = props;
   const look = useLook();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={styles.options}>
-      {options.map(({ value, name, detail, icon }, index) => {
+    <View accessibilityRole="radiogroup" accessibilityLabel={t(label)} style={styles.options}>
+      {options.map(({ value, icon, ...option }, index) => {
+        const name = t(option.name);
+        const detail = option.detail && t(option.detail);
         const isSelected = value === selected;
         return (
           <Animated.View

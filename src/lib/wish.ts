@@ -1,5 +1,6 @@
 import { hasWord } from '@/engine/match';
 import type { Company, Interest, Mode, Place } from '@/engine/types';
+import { t } from '@/i18n';
 
 import { otherNamesOf } from './cities';
 import { likesText } from './plan';
@@ -334,13 +335,15 @@ export function readWish(text: string): Wish {
 export function understoodText(text: string): string {
   const { likes, dislikes, words, avoid, wanted, without, isEasy, temperature } = readWish(text);
   return listText([
-    ...wanted.map(({ name }) => name),
+    ...wanted.map(({ name }) => t(name)),
     ...likes.map((like) => likesText([like])),
     ...words.map(({ typed }) => typed),
-    ...(temperature ? [`${temperature} weather`] : []),
-    ...(isEasy ? ['little walking'] : []),
-    ...dislikes.map((dislike) => `no ${likesText([dislike])}`),
-    ...(avoid.length > 1 ? [MODE_NAMES.car] : avoid.map((mode) => `no ${MODE_NAMES[mode]}s`)),
-    ...without.map(({ name }) => `not ${name}`),
+    ...(temperature ? [t(`${temperature} weather`)] : []),
+    ...(isEasy ? [t('little walking')] : []),
+    ...dislikes.map((dislike) => t('no {what}', { what: likesText([dislike]) })),
+    ...(avoid.length > 1
+      ? [t(MODE_NAMES.car)]
+      : avoid.map((mode) => t('no {what}', { what: t(`${MODE_NAMES[mode]}s`) }))),
+    ...without.map(({ name }) => t('not {place}', { place: t(name) })),
   ]);
 }

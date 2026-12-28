@@ -1,4 +1,5 @@
 import { cleanName } from '@/lib/group';
+import { newToken } from '@/server/db';
 import { asText, fail, getGroups, getVoteLimiter, readBody } from '@/server/http';
 
 /** The voter proves with a secret of their device that a vote is theirs. */
@@ -8,7 +9,9 @@ const GONE = 'This vote does not exist any more. Ask your friend for a new link.
 export async function GET(request: Request, { id }: { id: string }) {
   const voter = request.headers.get('x-voter') ?? '';
   const group = await getGroups().find(id, voter);
-  return group ? Response.json(group) : fail(404, GONE);
+  if (!group) return fail(404, GONE);
+  // A phone has no safe way to make up a secret by itself, so a new device gets one from here.
+  return Response.json(isSecret(voter) ? group : { ...group, voter: newToken() });
 }
 
 export async function POST(request: Request, { id }: { id: string }) {
