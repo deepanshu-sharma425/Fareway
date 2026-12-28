@@ -29,6 +29,8 @@ function titleOf(path: string): string | null {
       return t('Photos and data');
     case '/together':
       return t('Vote on a trip');
+    case '/about':
+      return t('What Fareway does');
     case '/privacy':
       return t('Privacy');
     case '/sign-in':

@@ -15,7 +15,7 @@ import { setTexts, t } from '../index';
 const TEXT_FIELDS = new Set(
   (
     'label title text name detail inSentence placeholder hint accessibilityLabel closedReason ' +
-    'message'
+    'message subtitle note'
   ).split(' '),
 );
 /** Not texts of the app: routes, icons and other values that share a name with these fields. */

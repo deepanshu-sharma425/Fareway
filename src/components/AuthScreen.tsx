@@ -199,7 +199,10 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
             {texts.other}
           </TextLink>
         </View>
-        <TextLink href="/privacy">Privacy</TextLink>
+        <View style={styles.pages}>
+          <TextLink href="/about">What Fareway does</TextLink>
+          <TextLink href="/privacy">Privacy</TextLink>
+        </View>
       </Animated.View>
     </SignPage>
   );
@@ -239,4 +242,5 @@ const styles = StyleSheet.create({
   forgot: { marginTop: -16, marginBottom: -12 },
   buttons: { gap: 12 },
   other: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  pages: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24 },
 });

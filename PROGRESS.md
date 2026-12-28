@@ -201,6 +201,8 @@ app, the settings, the commands and where things are.
   per network.
 - **`npm run deploy` picks the settings it sends.** Expo's own command sends all of `.env.local`, also
   the password of the Android key.
+- **`/about` says what Fareway does,** for people who land on the sign-in page. It is also the home page in
+  the Google console, because Google does not accept a page that only asks people to sign in.
 - **`/privacy` says only what the code does.** Google wants the page before everyone may sign in. A change in
   what the server stores, or a new service, needs a change there.
 - **`npm run google` does everything about Google except the clicks.** Only the owner of a Google account

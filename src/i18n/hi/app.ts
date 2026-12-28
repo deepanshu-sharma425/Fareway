@@ -637,6 +637,26 @@ export const app: Readonly<Record<string, string>> = {
   'Know the way, and what it costs.': 'रास्ता जानें, और उसका ख़र्च भी।',
   'Home page': 'पहला पन्ना',
 
+  // What Fareway does
+  'What Fareway does': 'Fareway क्या करता है',
+  'Fareway plans trips for travellers in India.':
+    'Fareway भारत के यात्रियों के लिए यात्राएँ प्लान करता है।',
+  'Where to go': 'कहाँ जाएँ',
+  'Say how many days you have, what you can spend and what you like. Fareway shows three trips that fit, in India or abroad, and says why.':
+    'बताइए कि आपके पास कितने दिन हैं, आप कितना ख़र्च कर सकते हैं और आपको क्या पसंद है। Fareway आपके लिए सही तीन यात्राएँ दिखाता है, भारत में या विदेश में, और बताता है कि क्यों।',
+  'It compares train, bus, flight and taxi for the whole way, and also tells you the bad parts, such as a night on a bus or a road that is closed in winter.':
+    'यह पूरे रास्ते के लिए ट्रेन, बस, फ़्लाइट और टैक्सी की तुलना करता है, और मुश्किल बातें भी बताता है, जैसे बस में रात या सर्दियों में बंद सड़क।',
+  'What it costs': 'कितना ख़र्च होगा',
+  'Travel, hotel, food and visa in one sum. Many prices are our own estimates, so check them before you book. Fareway sells nothing.':
+    'सफ़र, होटल, खाना और वीज़ा, सब एक रक़म में। कई दाम हमारे अपने अनुमान हैं, इसलिए बुक करने से पहले जाँच लें। Fareway कुछ नहीं बेचता।',
+  'Each day, and together': 'हर दिन, और साथ में',
+  'You get a plan for each day. Friends can vote on a trip through a link, without an account.':
+    'आपको हर दिन का प्लान मिलता है। दोस्त एक लिंक से यात्रा पर वोट दे सकते हैं, बिना खाते के।',
+  'Why you sign in': 'साइन इन क्यों',
+  'Your account keeps the trips that you save. If you sign in with Google, we get your name, your email address and the number of your Google account. We use them only for your account.':
+    'आपका खाता आपकी सेव की हुई यात्राएँ रखता है। Google से साइन इन करने पर हमें आपका नाम, आपका ईमेल और आपके Google खाते का नंबर मिलता है। हम इन्हें सिर्फ़ आपके खाते के लिए इस्तेमाल करते हैं।',
+  'What Fareway stores about you': 'Fareway आपके बारे में क्या रखता है',
+
   // Privacy
   Privacy: 'प्राइवेसी',
   'What Fareway stores about you, and how you delete it.':
@@ -646,6 +666,8 @@ export const app: Readonly<Record<string, string>> = {
     'आपका नाम, आपका ईमेल और आपके पासवर्ड की एक छाप। उससे कोई भी पासवर्ड नहीं पढ़ सकता।',
   'With Google we get your name, your email address and the number of your Google account. We never see your Google password.':
     'Google से हमें आपका नाम, आपका ईमेल और आपके Google खाते का नंबर मिलता है। आपका Google पासवर्ड हम कभी नहीं देखते।',
+  'We use what comes from Google only to sign you in and to show your name, also to friends when you start a vote. Only the services under “Who helps us” get it from us.':
+    'Google से मिली जानकारी सिर्फ़ आपको साइन इन कराने और आपका नाम दिखाने के काम आती है। जब आप वोट शुरू करते हैं, तब दोस्तों को भी आपका नाम दिखता है। यह जानकारी सिर्फ़ “कौन हमारी मदद करता है” वाली सेवाओं को मिलती है।',
   'The trips that you save.': 'जो यात्राएँ आप सेव करते हैं।',
   'The votes on a trip, with the names that people type. Everyone with the link can see them. They are deleted after 60 days.':
     'यात्रा पर दिए गए वोट, उन नामों के साथ जो लोग लिखते हैं। जिसके पास लिंक है, वह इन्हें देख सकता है। 60 दिन बाद ये मिटा दिए जाते हैं।',

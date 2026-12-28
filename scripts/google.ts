@@ -38,7 +38,7 @@ Google opens now. Do this once, with the Google account that should own the app:
 ${CALLBACKS.map((address) => `                     ${address}`).join('\n')}
  3. Press "Download JSON" and keep the file in Downloads.
  4. Under "Branding", fill in these two, and save:
-      Home page      ${origin}
+      Home page      ${origin}/about
       Privacy policy ${origin}/privacy
  5. Under "Audience", press "Publish app". Until then only you can sign in.
 

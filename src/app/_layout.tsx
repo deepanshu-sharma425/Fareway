@@ -99,6 +99,7 @@ function Screens() {
         </Stack.Protected>
         {/* Friends open this from a link, with or without an account. */}
         <Stack.Screen name="together" />
+        <Stack.Screen name="about" />
         <Stack.Screen name="privacy" />
       </Stack>
     </Fragment>

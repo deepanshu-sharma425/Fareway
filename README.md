@@ -138,7 +138,7 @@ http://localhost:8081/api/auth/google/callback
 ```
 
 Fareway asks Google only for the name and the email. A new Google project only lets in the test users that
-you add. To let in everyone, add the address of your site and of its `/privacy` page under **Branding** in
+you add. To let in everyone, add the addresses of your `/about` and `/privacy` pages under **Branding** in
 the Google console, and then press **Publish app** under **Audience**.
 
 ### Turn on emails for a forgotten password
@@ -199,7 +199,7 @@ keeps your account and trips.
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-2.1.1.apk`. You need
+This builds the app on your computer and puts it in `apk/fareway-2.1.2.apk`. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
@@ -209,7 +209,7 @@ already has the downloaded app, remove it first, because your build has its own 
 
 |                                                                                         The app opens here                                                                                          |                                                                    What a trip costs                                                                     |                                                            The ways to get there                                                            |
 | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the question Where are you now?, a switch for English and Hindi, a search, the location button and 20 cities" /> | <img src="docs/screenshots/android-trip.webp" width="220" alt="Fareway on Android: Goa for 5 days in January, with a photo, the cost and why it fits" /> | <img src="docs/screenshots/android-routes.webp" width="220" alt="Fareway on Android: the routes from Mumbai to Goa with price and hours" /> |
+| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the question Where are you now?, a switch for English and Hindi, a search, the location button and 20 cities" /> | <img src="docs/screenshots/android-trip.webp" width="220" alt="Fareway on Android: Goa for 6 days in January, with a photo, the cost and why it fits" /> | <img src="docs/screenshots/android-routes.webp" width="220" alt="Fareway on Android: the routes from Mumbai to Goa with price and hours" /> |
 
 ### The address of the server
 
