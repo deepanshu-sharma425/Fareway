@@ -1,0 +1,40 @@
+# Checks the code after every push and in every pull request. It needs no keys and sends nothing online.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A new push makes the check of the one before it useless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # One problem does not hide the others.
+      fail-fast: false
+      matrix:
+        include:
+          - name: Types, style and data
+            run: npm run typecheck && npm run lint && npm run format:check && npm run check:data -- all && npm run check:final
+          - name: Tests, first half
+            run: npm test -- --shard=1/2
+          - name: Tests, second half
+            run: npm test -- --shard=2/2
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: ${{ matrix.run }}

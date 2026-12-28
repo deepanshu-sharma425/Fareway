@@ -16,7 +16,7 @@ app, the settings, the commands and where things are.
 | Extra | Deeper suggestions, 106 places, hotels (user's wish) | Done on 27 December 2026                            |
 | Extra | Day plan, crowds, votes, Hindi, new password         | Done on 28 December 2026, with real emails by Brevo |
 | Extra | Updates inside the app, with a message (user's wish) | Done on 28 December 2026                            |
-| 5     | APK, README, GitHub Actions, demo script             | Done, except GitHub Actions                         |
+| 5     | APK, README, GitHub Actions, demo script             | Done on 28 December 2026                            |
 
 ## Decisions about the engine
 

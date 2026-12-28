@@ -477,6 +477,9 @@ docs/           Screenshots, the demo script, the comparison with other apps, an
 | `npm run route -- delhi leh 7 1`             | Best routes in the terminal: from, to, month, people               |
 | `npm run budget -- delhi 5000 3 10 mountain` | Best matches: from, budget, days, month, likes, hotel, who goes    |
 
+After every push, GitHub runs the tests and checks by itself and shows the
+[results](https://github.com/deepanshu-sharma425/Fareway/actions). They need no keys.
+
 ## Put it online
 
 The app is online at **[fareway.expo.app](https://fareway.expo.app)**, on
