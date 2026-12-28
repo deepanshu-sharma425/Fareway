@@ -130,6 +130,9 @@ app, the settings, the commands and where things are.
   question is a green Indian highway sign, and every result has the photo of the place above a sign. No
   pills, shadows or gradients. The dashed yellow line, the sentence you fill in and the travelling dot
   carry the design. Texts are short and in simple English.
+- **The top bar is small** (the user's wish, 28 December 2026): the logo in place of the name, and one
+  yellow circle with the first letter of the person. It opens the settings, and the language is there.
+  People without an account have no settings, so the sign-in and the vote page keep a short switch.
 - **Ideas from travel sites** (27 December 2026, looked at Holidify, Headout, Thrillophilia, Lonely
   Planet, Airbnb and Google Travel): large real photos, a price on every result, price and hours on the
   sort tabs, tabs with icons for the kind of place, things to see, the best months, and links to the
@@ -155,6 +158,8 @@ app, the settings, the commands and where things are.
   is too tight for Inter. `tight` in `src/components/Txt.tsx` takes care of it.
 - **On Android a style has the font and the weight,** although `Inter_700Bold` is bold already. Inter has
   no Hindi letters. Android fills them in from its own font, and without the weight they are thin.
+- **Bold is weight 600 on Android, never 700.** For 700 React Native looks for `Inter_700Bold_bold.ttf`,
+  does not find it, and shows Roboto. The first file of 2.2.0 had this mistake. An update repaired it.
 - **The Inter files are inside the Android app** (`expo-font` in `app.json`), so the first page does not wait
   for them. `src/fonts.android.ts` loads them only where they are missing, as in Expo Go.
 

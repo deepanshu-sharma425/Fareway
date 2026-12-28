@@ -8,6 +8,7 @@ import { useStart } from '@/lib/start';
 import { useSession } from '@/session/SessionProvider';
 import { looks } from '@/theme';
 
+import { Avatar } from './Avatar';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Sheet } from './Sheet';
 import { Tap } from './Tap';
@@ -42,11 +43,16 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   }
 
   return (
-    <Sheet open={open} title="Your account" onClose={close}>
-      <Txt size="title" weight="bold">
-        {user?.name}
-      </Txt>
-      <Txt tone="soft">{user?.email}</Txt>
+    <Sheet open={open} title="Settings" onClose={close}>
+      <View style={styles.person}>
+        <Avatar name={user?.name ?? ''} size={44} />
+        <View style={styles.names}>
+          <Txt weight="bold">{user?.name}</Txt>
+          <Txt tone="soft" numberOfLines={1}>
+            {user?.email}
+          </Txt>
+        </View>
+      </View>
 
       <View style={styles.actions}>
         <Tap accessibilityRole="link" onPress={() => openPage('/saved')} style={styles.action}>
@@ -103,7 +109,9 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
 }
 
 const styles = StyleSheet.create({
-  actions: { marginTop: 20, paddingTop: 8, borderTopWidth: 1, borderTopColor: looks.paper.line },
+  person: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 4 },
+  names: { flex: 1 },
+  actions: { marginTop: 16, paddingTop: 8, borderTopWidth: 1, borderTopColor: looks.paper.line },
   action: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
   language: { flexDirection: 'row', alignItems: 'center' },
   choice: { flexDirection: 'row', gap: 32 },

@@ -693,15 +693,16 @@ export const app: Readonly<Record<string, string>> = {
   'We show no ads, we do not follow you on other websites, and we sell no data.':
     'हम विज्ञापन नहीं दिखाते, दूसरी वेबसाइटों पर आपका पीछा नहीं करते, और डेटा नहीं बेचते।',
   'How you delete it': 'इसे कैसे मिटाएँ',
-  'Tap your name on the first page, then “Delete account”. That deletes your account, your saved trips and the votes that you started. A vote that you gave in a group of someone else stays there until the 60 days are over.':
-    'पहले पन्ने पर अपना नाम दबाएँ, फिर “खाता मिटाएँ”। इससे आपका खाता, आपकी सेव की हुई यात्राएँ और आपके शुरू किए वोट मिट जाते हैं। किसी और के ग्रुप में दिया आपका वोट 60 दिन पूरे होने तक वहीं रहता है।',
+  'Tap the yellow circle on the first page, then “Delete account”. That deletes your account, your saved trips and the votes that you started. A vote that you gave in a group of someone else stays there until the 60 days are over.':
+    'पहले पन्ने पर पीला गोला दबाएँ, फिर “खाता मिटाएँ”। इससे आपका खाता, आपकी सेव की हुई यात्राएँ और आपके शुरू किए वोट मिट जाते हैं। किसी और के ग्रुप में दिया आपका वोट 60 दिन पूरे होने तक वहीं रहता है।',
   Questions: 'सवाल',
   'Ask us on GitHub. Everyone can read it there, so do not write anything private.':
     'हमसे GitHub पर पूछें। वहाँ सब पढ़ सकते हैं, इसलिए कोई निजी बात न लिखें।',
   'Ask a question on GitHub': 'GitHub पर सवाल पूछें',
   'Last changed on 28 December 2026': 'आख़िरी बदलाव 28 दिसंबर 2026 को',
 
-  'Your account': 'आपका खाता',
+  'Account and settings': 'खाता और सेटिंग',
+  Settings: 'सेटिंग',
   'Find a route': 'रास्ता ढूँढें',
   Language: 'भाषा',
   'Sign in': 'साइन इन करें',

@@ -16,10 +16,11 @@ import { Button } from './Button';
 import { Field } from './Field';
 import { GoogleButton } from './GoogleButton';
 import { LanguageSwitch } from './LanguageSwitch';
+import { Logo } from './Logo';
 import { SignPage } from './Page';
 import { Road } from './Road';
 import { TextLink } from './TextLink';
-import { tight, Txt } from './Txt';
+import { Txt } from './Txt';
 
 const TEXTS = {
   'sign-in': {
@@ -141,7 +142,14 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   }
 
   return (
-    <SignPage bar={<LanguageSwitch />}>
+    <SignPage
+      bar={
+        <>
+          <Logo />
+          <LanguageSwitch short />
+        </>
+      }
+    >
       <Welcome />
       <Animated.View
         entering={FadeInDown.duration(500).delay(120).easing(ease)}
@@ -223,20 +231,13 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   );
 }
 
-/** The name of the app and a road across the whole window. */
+/** What the app is for, and a road across the whole window. */
 function Welcome() {
   const { width } = useWindowDimensions();
-  const isWide = width >= WIDE;
   return (
     <>
-      <Animated.View
-        entering={FadeInDown.duration(600).easing(ease)}
-        style={isWide ? styles.nameWide : styles.name}
-      >
-        <Txt weight="bold" style={isWide ? styles.brandWide : styles.brand}>
-          Fareway
-        </Txt>
-        <Txt size={isWide ? 'title' : 'body'} tone="soft">
+      <Animated.View entering={FadeInDown.duration(600).easing(ease)} style={styles.promise}>
+        <Txt size={width >= WIDE ? 'title' : 'body'} tone="soft">
           Know the way, and what it costs.
         </Txt>
       </Animated.View>
@@ -248,10 +249,7 @@ function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  name: { marginBottom: 20 },
-  nameWide: { marginBottom: 28 },
-  brand: { ...tight(56, 62), letterSpacing: -2 },
-  brandWide: { ...tight(128, 132), letterSpacing: -5 },
+  promise: { marginTop: 8, marginBottom: 16 },
   form: { width: '100%', maxWidth: 440, marginTop: 32, gap: 24 },
   fields: { gap: 20 },
   forgot: { marginTop: -16, marginBottom: -12 },

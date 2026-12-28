@@ -70,9 +70,9 @@ export default function Privacy() {
       </Part>
       <Part title="How you delete it">
         <Txt>
-          Tap your name on the first page, then “Delete account”. That deletes your account, your
-          saved trips and the votes that you started. A vote that you gave in a group of someone
-          else stays there until the 60 days are over.
+          Tap the yellow circle on the first page, then “Delete account”. That deletes your account,
+          your saved trips and the votes that you started. A vote that you gave in a group of
+          someone else stays there until the 60 days are over.
         </Txt>
       </Part>
       <Part title="Questions">

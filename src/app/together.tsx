@@ -89,10 +89,12 @@ export default function Together() {
   const { group, problem, vote } = useGroup(id);
   const { user } = useSession();
   const home = useHome();
+  // Friends can vote without an account, and then they have no settings.
+  const language = !user && <LanguageSwitch short />;
 
   if (!group) {
     return (
-      <Page title="Vote on a trip" action={<LanguageSwitch />}>
+      <Page title="Vote on a trip" action={language}>
         {problem ? <Txt>{problem}</Txt> : <TravelLine active={false} busy />}
         {problem !== '' && (
           <TextLink dismissTo href={home}>
@@ -113,7 +115,7 @@ export default function Together() {
         month: t(MONTH_NAMES[plan.month - 1]),
         budget: formatRupees(plan.budget),
       })}
-      action={<LanguageSwitch />}
+      action={language}
     >
       <Votes
         key={user?.id ?? ''}

@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   corner: {
-    minHeight: 56,
+    minHeight: 48,
     paddingLeft: GUTTER,
     paddingRight: 12,
     justifyContent: 'center',
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   columns: { flexDirection: 'row', gap: 64 },
   side: { width: 380 },
   bar: {
-    minHeight: 56,
+    minHeight: 48,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',

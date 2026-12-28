@@ -1,7 +1,7 @@
 /** @jest-environment node */
 import { randomBytes, scryptSync } from 'node:crypto';
 
-import { checkSignIn, checkSignUp } from '@/lib/account';
+import { checkSignIn, checkSignUp, initialOf } from '@/lib/account';
 
 import { createAccounts } from '../accounts';
 import type { Session } from '../accounts';
@@ -67,6 +67,16 @@ describe('form rules', () => {
     expect(checkSignUp(ASHA)).toEqual({});
     // An old short password must still get to the server.
     expect(checkSignIn({ email: 'a@b.in', password: 'short' })).toEqual({});
+  });
+
+  it('finds the letter that stands for a person', () => {
+    expect(['asha verma', ' Ravi', 'मीरा', '😀 Joy', ''].map(initialOf)).toEqual([
+      'A',
+      'R',
+      'म',
+      '😀',
+      '',
+    ]);
   });
 });
 

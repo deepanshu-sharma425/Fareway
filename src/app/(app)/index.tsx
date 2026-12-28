@@ -4,9 +4,11 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AccountSheet } from '@/components/AccountSheet';
+import { Avatar } from '@/components/Avatar';
 import { CityNames } from '@/components/CityNames';
 import { Icon } from '@/components/Icon';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
+import { Logo } from '@/components/Logo';
 import { useLook } from '@/components/Look';
 import { NearCity } from '@/components/NearCity';
 import { Question, SignPage } from '@/components/Page';
@@ -46,13 +48,9 @@ export default function Home() {
     <SignPage
       bar={
         <>
-          <Txt weight="bold" style={styles.brand}>
-            Fareway
-          </Txt>
-          <View style={styles.corner}>
-            <LanguageSwitch short />
-            {hasServer && <Account />}
-          </View>
+          <Logo />
+          {/* Without a server there are no accounts, and so no settings. */}
+          {hasServer ? <Account /> : <LanguageSwitch short />}
         </>
       }
     >
@@ -136,8 +134,12 @@ function Account() {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Tap onPress={() => setOpen(true)} accessibilityLabel="Your account" style={styles.account}>
-        <Txt numberOfLines={1}>{user?.name}</Txt>
+      <Tap
+        onPress={() => setOpen(true)}
+        accessibilityLabel="Account and settings"
+        style={styles.account}
+      >
+        <Avatar name={user?.name ?? ''} />
       </Tap>
       <AccountSheet open={open} onClose={() => setOpen(false)} />
     </>
@@ -145,9 +147,14 @@ function Account() {
 }
 
 const styles = StyleSheet.create({
-  brand: { fontSize: 22, lineHeight: 30, letterSpacing: -0.4 },
-  corner: { flexShrink: 1, flexDirection: 'row', gap: 20 },
-  account: { height: 48, flexShrink: 1, justifyContent: 'center' },
+  // Larger than the circle, so it is easy to tap. The circle still ends where the text ends.
+  account: {
+    width: 48,
+    height: 48,
+    marginRight: -6,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   other: { marginBottom: 16 },
   search: {
     height: 58,

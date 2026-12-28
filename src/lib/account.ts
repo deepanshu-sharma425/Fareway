@@ -6,6 +6,9 @@ export interface User {
   email: string;
 }
 
+/** One letter that stands for a person. */
+export const initialOf = (name: string) => Array.from(name.trim())[0]?.toUpperCase() ?? '';
+
 export interface AccountForm {
   name: string;
   email: string;

@@ -24,13 +24,18 @@ const SIZES = {
 
 type Weight = 'regular' | 'semibold' | 'bold';
 
-/** Inter has no Hindi letters. Android takes those from its own font, in the weight given here. */
+/**
+ * Inter has no Hindi letters. Android takes those from its own font, in the weight given here.
+ *
+ * Never 700 on Android: React Native then looks for a file with _bold at the end of its name, does
+ * not find one, and shows Roboto. Inter_700Bold is bold already.
+ */
 const WEIGHTS: Record<Weight, TextStyle> =
   Platform.OS === 'android'
     ? {
         regular: { fontFamily: 'Inter_400Regular', fontWeight: '400' },
         semibold: { fontFamily: 'Inter_600SemiBold', fontWeight: '600' },
-        bold: { fontFamily: 'Inter_700Bold', fontWeight: '700' },
+        bold: { fontFamily: 'Inter_700Bold', fontWeight: '600' },
       }
     : {
         regular: { fontWeight: '400' },
