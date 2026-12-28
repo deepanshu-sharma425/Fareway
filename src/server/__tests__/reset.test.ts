@@ -102,7 +102,7 @@ describe('the email', () => {
   };
 
   it('goes to Brevo with the key in a header', async () => {
-    const ask = jest.fn(async (..._args: Parameters<typeof fetch>) =>
+    const ask = jest.fn(async (_address: string | URL | Request, _options?: RequestInit) =>
       Response.json({ messageId: '1' }, { status: 201 }),
     );
     expect(await createMailer('secret', 'app@example.com', ask)(email)).toBe(true);
