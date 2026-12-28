@@ -253,6 +253,9 @@ need no new file: the app loads the update when it opens, and shows a message th
 taps "Later", they get it the next time they open the app. `npm run update` does only the part for the
 app.
 
+If the internet is slow and the upload stops, run the command again. Until it is done, the old version stays
+online.
+
 Some changes do not fit into an update: a new package with native code, a new Expo version, the icon or
 the name of the app, and most settings in `app.json`. The command notices that, sends nothing to the apps,
 and tells you to make a new file.
@@ -270,6 +273,10 @@ Only for the changes above.
 
 The app looks for a new release when it opens, and offers people the file. The number in the tag has to
 be the `version` from `app.json`.
+
+After an update, the file of the release is still the old one. New people get the update a moment after the
+first start. To give them the new version at once, run `npm run apk` without a new `version`, and replace
+the file in the release.
 
 The download link at the top of this page always leads to the newest release. Do not add the file to the
 code, because Git keeps every version of it for ever.
