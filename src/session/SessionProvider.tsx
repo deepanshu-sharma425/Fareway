@@ -8,7 +8,8 @@ import { api, ApiError } from '@/lib/api';
 import type { ApiOptions } from '@/lib/api';
 import { hasServer } from '@/lib/server';
 
-import { getReturnTo, openGoogle } from './google';
+import { openGoogle } from './google';
+import { takeVisit } from './googleVisit';
 import { load, save } from './storage';
 
 const KEY = 'fareway.session';
@@ -100,9 +101,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   );
 
   const startGoogle = useCallback(async () => {
-    const { url, secret } = await api<{ url: string; secret: string }>('/api/auth/google', {
-      body: { returnTo: getReturnTo() },
-    });
+    const { url, secret } = await takeVisit();
     await save(GOOGLE_KEY, secret);
     const cameBackTo = await openGoogle(url);
     if (cameBackTo === null) return;

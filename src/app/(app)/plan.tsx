@@ -1,5 +1,5 @@
 import { Redirect, router, useLocalSearchParams, useNavigation } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Keyboard, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
@@ -21,7 +21,7 @@ import { formatRupees } from '@/engine/prosCons';
 import type { Interest, Month } from '@/engine/types';
 import { t } from '@/i18n';
 import type { AskSearch } from '@/lib/ask';
-import { countPlaces } from '@/lib/matches';
+import { countPlaces, prepareMatches } from '@/lib/matches';
 import {
   AREAS,
   BUDGET_RANGE,
@@ -46,6 +46,8 @@ import { ease } from '@/theme';
 /** The first page of the app asks the first question: where are you now? */
 const STEPS = 9;
 const FIRST = 2;
+/** The month and the people are known from here on, and nothing else changes the routes. */
+const LIKES_STEP = 5;
 
 /**
  * One question on each page. An answer opens the next question as a new page, so the back button
@@ -57,6 +59,11 @@ export default function PlanQuestions() {
   const plan = readPlan(params);
   const step = readNumber(params.step, FIRST, STEPS, FIRST);
   const [likes, setLikes] = useState(plan.likes);
+  const { from, month, travellers } = plan;
+  useEffect(
+    () => (step < LIKES_STEP ? undefined : prepareMatches({ from, month, travellers })),
+    [step, from, month, travellers],
+  );
   // The plan would start in Delhi, and nobody said that.
   if (params.from !== plan.from) return <Redirect href="/" />;
 

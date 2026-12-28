@@ -15,12 +15,15 @@ app, the settings, the commands and where things are.
 | Extra | Every Indian city, new look, photos (user's wish)    | Done on 27 December 2026                            |
 | Extra | Deeper suggestions, 106 places, hotels (user's wish) | Done on 27 December 2026                            |
 | Extra | Day plan, crowds, votes, Hindi, new password         | Done on 28 December 2026, with real emails by Brevo |
+| Extra | Updates inside the app, with a message (user's wish) | Done on 28 December 2026                            |
 | 5     | APK, README, GitHub Actions, demo script             | README and APK done. The rest is next               |
 
 ## Decisions about the engine
 
 - **List every route.** The network is small, so the engine lists all routes of up to 4 legs and gives
   each one full totals. Dijkstra is used only to double-check the cheapest ticket.
+- **The trips for the likely answers are worked out early.** While the person answers the last questions,
+  `prepareMatches` does it in pieces of 6 milliseconds, so taps stay quick and the results open at once.
 - **Clearly worse routes are dropped** (added to the brief). The detour limit alone let in Delhi to
   Srinagar through Jaipur. A route goes away if another is at least 1.1 times better in price, hours
   and tiredness.
@@ -152,6 +155,8 @@ app, the settings, the commands and where things are.
   is too tight for Inter. `tight` in `src/components/Txt.tsx` takes care of it.
 - **On Android a style has the font and the weight,** although `Inter_700Bold` is bold already. Inter has
   no Hindi letters. Android fills them in from its own font, and without the weight they are thin.
+- **The Inter files are inside the Android app** (`expo-font` in `app.json`), so the first page does not wait
+  for them. `src/fonts.android.ts` loads them only where they are missing, as in Expo Go.
 
 ## Decisions about the Android app
 
@@ -165,6 +170,14 @@ app, the settings, the commands and where things are.
 - **`com.fareway.trips`** is the name Android knows the app by. It can't change later: a new name is a new
   app.
 - **32-bit phones are included**, because cheap phones in India often use a 32-bit Android.
+- **Updates come through Expo** (`expo-updates`, since 2.2.0). The app loads them while it opens, never waits
+  for them, and shows a message when one is ready. `src/components/UpdateSheet.tsx` shows it only on the
+  first page and the sign-in page, because a restart loses the answers on every other page.
+- **An update can only replace TypeScript and pictures.** `npm run apk` writes down the native parts of the
+  file, next to it in `apk/`. `npm run update` compares, and refuses when something native changed: the old
+  app would crash. Then people need a new file, and the app finds it as the newest release on GitHub.
+- **`version` in `app.json` is the version of the file.** Raise it only for a new file. Updates go to apps
+  with exactly this version.
 - **The build uses few processor cores on a computer with little memory.** C++ compilers would fill the
   8 GB of this Mac.
 
@@ -179,6 +192,9 @@ app, the settings, the commands and where things are.
   "hills" is not taken for a place, and "Himachal" searches the places we have there.
 - **One Google client for the web and phones.** The server talks to Google, so the secret stays there
   and the app needs no extra native package.
+- **Opening Google needs no database** (since 28 December 2026). It took about 3 seconds, now the server
+  answers at once: what it must remember goes with the person as a sealed text (`src/server/seal.ts`) that
+  only the server can open. The sign-in page asks for this address before the tap. Coming back is one query.
 - **Google wins a Gmail address.** Emails are not checked at sign-up, so someone could sign up with an
   address that is not theirs and wait for the owner. When the owner comes with Google, the account goes
   to them, and the old password and sessions stop working. For other mail providers Google does not
@@ -186,6 +202,8 @@ app, the settings, the commands and where things are.
 - **Accounts are in Postgres at Neon** (changed on 25 December 2026, before it was a SQLite file). The
   host needs no disk. Each query takes about 0.3 seconds from India to the database in Ohio, so the
   server asks for everything in as few queries as it can. Tests use PGlite.
+- **One query per action.** Signing up, signing in and saving a new password are one query each. The server
+  makes missing tables only when Postgres says that one is missing, not at every start.
 - **Online on Expo's free hosting** (since 25 December 2026), at fareway.expo.app. A request gets only 10
   milliseconds of computing time there. So the pages are made at build time (`web.output: static`), the
   app sends the places that fit and the server only checks them, and passwords are hashed with bcrypt

@@ -2,7 +2,16 @@
   "expo": {
     "name": "Fareway",
     "slug": "fareway",
-    "version": "2.1.2",
+    "version": "2.2.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/fdd067cc-0a3c-4545-b7a1-50db97866097",
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
+    },
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -12,7 +21,7 @@
     },
     "android": {
       "package": "com.fareway.trips",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "backgroundColor": "#0B5D3B",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -43,7 +52,18 @@
       ],
       "expo-status-bar",
       "expo-secure-store",
-      "expo-font",
+      [
+        "expo-font",
+        {
+          "android": {
+            "fonts": [
+              "node_modules/@expo-google-fonts/inter/400Regular/Inter_400Regular.ttf",
+              "node_modules/@expo-google-fonts/inter/600SemiBold/Inter_600SemiBold.ttf",
+              "node_modules/@expo-google-fonts/inter/700Bold/Inter_700Bold.ttf"
+            ]
+          }
+        }
+      ],
       [
         "expo-location",
         {

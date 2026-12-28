@@ -4,7 +4,7 @@ import type { GoogleProblem } from '@/lib/account';
 
 import type { Accounts, GoogleProfile, Session } from './accounts';
 import { hashToken, newToken } from './db';
-import type { Db } from './db';
+import { createSeal } from './seal';
 
 /**
  * Sign in with Google for the website and the phone apps, with one Google client.
@@ -15,6 +15,9 @@ import type { Db } from './db';
  * 3. finish    The app gives the code and its secret, and gets a session.
  *
  * Someone who sees the code on its way to the app can't use it without the secret.
+ *
+ * Only the last step needs the database. What the server has to remember between the steps travels
+ * with the browser, sealed. So Google opens at once, and one wait is left in place of six.
  */
 
 const AUTH_URL = 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -22,8 +25,8 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 
 const MINUTE_MS = 60 * 1000;
-/** Time to pick a Google account. */
-const VISIT_MS = 10 * MINUTE_MS;
+/** The app asks for the address before the tap, and then the person picks an account. */
+const VISIT_MS = 60 * MINUTE_MS;
 /** Time for the app to use the code. */
 const CODE_MS = 2 * MINUTE_MS;
 
@@ -49,14 +52,13 @@ function withParams(address: string, params: Record<string, string>): string {
 }
 
 interface Visit {
-  state: string;
+  secretHash: string;
   nonce: string;
   verifier: string;
-  return_to: string;
+  returnTo: string;
 }
 
 interface Options {
-  db: Db;
   accounts: Accounts;
   clientId: string;
   clientSecret: string;
@@ -65,7 +67,13 @@ interface Options {
 }
 
 export function createGoogleSignIn(options: Options) {
-  const { db, accounts, clientId, clientSecret, fetchFn = fetch, now = Date.now } = options;
+  const { accounts, clientId, clientSecret, fetchFn = fetch, now = Date.now } = options;
+  const visits = createSeal<Visit>(clientSecret, 'visit', now);
+  const codes = createSeal<{ profile: GoogleProfile; secretHash: string }>(
+    clientSecret,
+    'code',
+    now,
+  );
 
   /** Trades the code from Google for the profile. null when anything about the reply is wrong. */
   async function getProfile(
@@ -119,20 +127,14 @@ export function createGoogleSignIn(options: Options) {
 
   return {
     async begin(origin: string, returnTo: string): Promise<{ url: string; secret: string }> {
-      const [state, secret, nonce, verifier] = [newToken(), newToken(), newToken(), newToken()];
-      await db(
-        `WITH old AS (DELETE FROM google_visits WHERE expires_at < $7)
-         INSERT INTO google_visits (state, secret_hash, nonce, verifier, return_to, expires_at)
-         VALUES ($1, $2, $3, $4, $5, $6)`,
-        [state, hashToken(secret), nonce, verifier, returnTo, now() + VISIT_MS, now()],
-      );
-
+      const [secret, nonce, verifier] = [newToken(), newToken(), newToken()];
+      const visit = { secretHash: hashToken(secret), nonce, verifier, returnTo };
       const url = withParams(AUTH_URL, {
         response_type: 'code',
         client_id: clientId,
         redirect_uri: origin + CALLBACK_PATH,
         scope: 'openid email profile',
-        state,
+        state: await visits.pack(visit, VISIT_MS),
         nonce,
         code_challenge: createHash('sha256').update(verifier).digest('base64url'),
         code_challenge_method: 'S256',
@@ -143,17 +145,10 @@ export function createGoogleSignIn(options: Options) {
 
     /** Returns the address to send the browser to. */
     async callback(origin: string, params: URLSearchParams): Promise<string> {
-      const [visit] = await db<Visit>(
-        `SELECT state, nonce, verifier, return_to FROM google_visits
-         WHERE state = $1 AND user_id IS NULL AND expires_at > $2`,
-        [params.get('state') ?? '', now()],
-      );
+      const visit = await visits.open(params.get('state') ?? '');
       if (!visit) return withParams(`${origin}/google`, { error: 'failed' });
+      const stop = (error: GoogleProblem) => withParams(visit.returnTo, { error });
 
-      const stop = async (error: GoogleProblem) => {
-        await db('DELETE FROM google_visits WHERE state = $1', [visit.state]);
-        return withParams(visit.return_to, { error });
-      };
       const googleCode = params.get('code');
       if (!googleCode)
         return stop(params.get('error') === 'access_denied' ? 'cancelled' : 'failed');
@@ -163,26 +158,18 @@ export function createGoogleSignIn(options: Options) {
         return null;
       });
       if (!profile) return stop('failed');
-      const userId = await accounts.findOrAddGoogleUser(profile);
-      if (!userId) return stop('password');
-
-      const code = newToken();
-      await db(
-        'UPDATE google_visits SET user_id = $1, code_hash = $2, expires_at = $3 WHERE state = $4',
-        [userId, hashToken(code), now() + CODE_MS, visit.state],
-      );
-      return withParams(visit.return_to, { code });
+      const { secretHash, returnTo } = visit;
+      return withParams(returnTo, { code: await codes.pack({ profile, secretHash }, CODE_MS) });
     },
 
-    /** null when the code is wrong, used or too old, or the secret belongs to another visit. */
-    async finish(code: string, secret: string): Promise<Session | null> {
-      const [visit] = await db<{ user_id: string; secret_hash: string }>(
-        `DELETE FROM google_visits WHERE code_hash = $1 AND expires_at > $2
-         RETURNING user_id, secret_hash`,
-        [hashToken(code), now()],
-      );
-      if (!visit || visit.secret_hash !== hashToken(secret)) return null;
-      return accounts.startSession(visit.user_id);
+    /**
+     * null when the code is wrong, used or too old, or the secret belongs to another visit.
+     * 'password' when the email already has an account that Google can't open.
+     */
+    async finish(code: string, secret: string): Promise<Session | 'password' | null> {
+      const found = await codes.open(code);
+      if (!found || found.secretHash !== hashToken(secret)) return null;
+      return accounts.signInWithGoogle(found.profile, code);
     },
   };
 }

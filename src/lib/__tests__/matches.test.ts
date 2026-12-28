@@ -1,4 +1,12 @@
-import { countPlaces, findMatches, findOpenings, matchFor, planFor, readWishes } from '../matches';
+import {
+  countPlaces,
+  findMatches,
+  findOpenings,
+  matchFor,
+  planFor,
+  prepareMatches,
+  readWishes,
+} from '../matches';
 import { BUDGETS, planParams, readPlan } from '../plan';
 import type { Plan } from '../plan';
 
@@ -109,5 +117,38 @@ describe('one place', () => {
     const { best } = planFor(readPlan(planParams(query)), first.trip.place)!;
     expect(best.cost).toBe(first.trip.cost);
     expect(matchFor(query, best).score).toBeCloseTo(first.score);
+  });
+});
+
+describe('looking up the routes before they are needed', () => {
+  /** Runs everything that waits, and counts how often the work stopped for a moment. */
+  function finish() {
+    let pauses = 0;
+    while (jest.getTimerCount() > 0) {
+      jest.advanceTimersToNextTimer();
+      pauses += 1;
+    }
+    return pauses;
+  }
+  beforeEach(() => jest.useFakeTimers({ doNotFake: ['performance'] }));
+  afterEach(() => jest.useRealTimers());
+
+  it('works in small parts, and then every search is quick', () => {
+    const answers = { from: 'jaipur', month: 11, travellers: 3 };
+    prepareMatches(plan(answers));
+    expect(finish()).toBeGreaterThan(2);
+    const start = performance.now();
+    for (const hotel of ['budget', 'mid', 'expensive']) findMatches(plan({ ...answers, hotel }));
+    const quick = performance.now() - start;
+    const slowStart = performance.now();
+    findMatches(plan({ ...answers, month: 9 }));
+    expect(quick).toBeLessThan(performance.now() - slowStart);
+  });
+
+  it('stops when the person goes away', () => {
+    const stop = prepareMatches(plan({ from: 'kochi', month: 10 }));
+    jest.advanceTimersToNextTimer();
+    stop();
+    expect(finish()).toBe(0);
   });
 });

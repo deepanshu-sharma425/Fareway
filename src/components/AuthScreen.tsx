@@ -7,6 +7,8 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { checkSignIn, checkSignUp } from '@/lib/account';
 import type { AccountForm, FormErrors, GoogleProblem } from '@/lib/account';
 import { api, ApiError } from '@/lib/api';
+import { warmUpGoogle } from '@/session/google';
+import { prepareVisit } from '@/session/googleVisit';
 import { useSession } from '@/session/SessionProvider';
 import { COLUMN, ease, GUTTER, WIDE } from '@/theme';
 
@@ -43,21 +45,34 @@ const GOOGLE_PROBLEMS: Record<GoogleProblem, string> = {
   failed: 'Google sign-in did not work. Try again.',
 };
 
-/**
+/*
  * Google and emails need keys, and a copy of this app can be without them. Both show at once and go
  * away only when the server says no, so nothing moves under a finger while the answer is on its way.
+ * Without a connection a tap explains the problem.
  */
-function useIsReady(path: string) {
-  const [isReady, setIsReady] = useState(true);
+
+function useHasGoogle(isAway: boolean) {
+  const [hasGoogle, setHasGoogle] = useState(true);
   useEffect(() => {
-    api<{ ready: boolean }>(path).then(
-      ({ ready }) => setIsReady(ready || __DEV__),
-      () => {
-        // Without a connection a tap explains the problem.
-      },
+    // Someone who comes back from Google without an account can tap again.
+    if (isAway) return;
+    warmUpGoogle();
+    prepareVisit().catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 503) setHasGoogle(__DEV__);
+    });
+  }, [isAway]);
+  return hasGoogle;
+}
+
+function useCanReset() {
+  const [canReset, setCanReset] = useState(true);
+  useEffect(() => {
+    api<{ ready: boolean }>('/api/auth/forgot').then(
+      ({ ready }) => setCanReset(ready || __DEV__),
+      () => {},
     );
-  }, [path]);
-  return isReady;
+  }, []);
+  return canReset;
 }
 
 export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
@@ -65,13 +80,13 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   const isSignUp = mode === 'sign-up';
   const { signIn, signUp, startGoogle } = useSession();
   const params = useLocalSearchParams<{ google?: string }>();
-  const hasGoogle = useIsReady('/api/auth/google');
-  const canReset = useIsReady('/api/auth/forgot');
 
   const [form, setForm] = useState<AccountForm>({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState<FormErrors>({});
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState<'email' | 'google' | null>(null);
+  const hasGoogle = useHasGoogle(busy === 'google');
+  const canReset = useCanReset();
   const email = useRef<TextInputInstance>(null);
   const password = useRef<TextInputInstance>(null);
 

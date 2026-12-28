@@ -24,17 +24,6 @@ const TABLES = [
     expires_at BIGINT NOT NULL
   )`,
   'CREATE INDEX IF NOT EXISTS sessions_by_user ON sessions (user_id)',
-  // One visit to Google. user_id and code_hash are filled in when Google sends the person back.
-  `CREATE TABLE IF NOT EXISTS google_visits (
-    state TEXT PRIMARY KEY,
-    secret_hash TEXT NOT NULL,
-    nonce TEXT NOT NULL,
-    verifier TEXT NOT NULL,
-    return_to TEXT NOT NULL,
-    user_id TEXT REFERENCES users (id) ON DELETE CASCADE,
-    code_hash TEXT UNIQUE,
-    expires_at BIGINT NOT NULL
-  )`,
   // A code by email for someone who forgot the password. One for each person at a time.
   `CREATE TABLE IF NOT EXISTS resets (
     user_id TEXT PRIMARY KEY REFERENCES users (id) ON DELETE CASCADE,
@@ -80,17 +69,39 @@ const TABLES = [
 ];
 
 export async function createTables(db: Db): Promise<void> {
-  // One question in place of many, because the database can be far away.
-  const [found] = await db<{ ready: boolean }>(
-    `SELECT to_regclass('tries') IS NOT NULL
-       AND to_regclass('votes') IS NOT NULL AND to_regclass('resets') IS NOT NULL
-       AND EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pgcrypto') AS ready`,
-  );
-  if (found.ready) return;
   for (const table of TABLES) await db(table);
 }
 
-/** Connects to the Postgres database at this address. The tables are made on first use. */
+/** The names of Postgres for a missing table, column or function. */
+const MISSING = ['42P01', '42703', '42883'];
+
+/**
+ * Makes the tables when a statement needs one that is not there. Asking first would make every
+ * request of a new server wait, and the tables are only missing once.
+ */
+export function withTables(run: Db): Db {
+  let ready: Promise<void> | null = null;
+
+  return async (statement, values) => {
+    try {
+      return await run(statement, values);
+    } catch (error) {
+      if (!MISSING.includes((error as { code?: string }).code ?? '')) throw error;
+    }
+    ready ??= createTables(run)
+      // Two servers that make the same table at the same moment get in each other's way once.
+      .catch(() => createTables(run))
+      .catch((error: unknown) => {
+        // Try again with the next request.
+        ready = null;
+        throw error;
+      });
+    await ready;
+    return run(statement, values);
+  };
+}
+
+/** Connects to the Postgres database at this address. The tables are made when they are missing. */
 export function openDb(address: string): Db {
   const sql = neon(address);
   const run = (async (statement, values) => {
@@ -103,20 +114,7 @@ export function openDb(address: string): Db {
       return sql.query(statement, values);
     }
   }) as Db;
-  let ready: Promise<void> | null = null;
-
-  return async (statement, values) => {
-    ready ??= createTables(run)
-      // Two servers that make the same table at the same moment get in each other's way once.
-      .catch(() => createTables(run))
-      .catch((error: unknown) => {
-        // Try again with the next request.
-        ready = null;
-        throw error;
-      });
-    await ready;
-    return run(statement, values);
-  };
+  return withTables(run);
 }
 
 /** A random text that nobody can guess. */

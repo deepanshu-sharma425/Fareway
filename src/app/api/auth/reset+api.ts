@@ -1,3 +1,5 @@
+import { runTask } from 'expo-server';
+
 import { checkNewPassword, cleanCode, cleanEmail, CODE_LENGTH } from '@/lib/account';
 import { asText, fail, getAccounts, getSignInLimiter, readBody } from '@/server/http';
 
@@ -18,6 +20,7 @@ export async function POST(request: Request) {
     return fail(429, 'Too many tries. Wait 15 minutes, then try again.');
   const session = await getAccounts().finishReset(email, code, password);
   if (!session) return fail(400, WRONG);
-  await limiter.clear(email);
+  // The person does not wait for this.
+  runTask(() => limiter.clear(email));
   return Response.json(session);
 }

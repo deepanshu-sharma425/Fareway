@@ -48,6 +48,11 @@ export default function Privacy() {
       <Part title="Who helps us">
         <Txt>Expo runs the website and the server. Neon keeps the database.</Txt>
         <Txt>
+          Expo also sends updates to the Android app. For that the app gives it a random number, but
+          not your name. The app asks GitHub if there is a new version, and tells it nothing about
+          you.
+        </Txt>
+        <Txt>
           Groq runs the AI. It gets your answers about the trip and the words that you type, but not
           your name or your email address.
         </Txt>

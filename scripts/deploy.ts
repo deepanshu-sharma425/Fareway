@@ -1,4 +1,7 @@
-/** npm run deploy. Puts the website and its server online, on Expo's hosting. */
+/**
+ * npm run deploy. Puts the website and its server online, on Expo's hosting, and then sends the same
+ * version to the Android apps.
+ */
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -53,3 +56,7 @@ const flags = process.argv.slice(2);
 run([...EAS, 'deploy', '--prod', '--environment', 'production', '--non-interactive', ...flags], {
   env,
 });
+
+// After the server, because the new app can need something new from it.
+const { status } = spawnSync('npx', ['tsx', 'scripts/update.ts'], { cwd: ROOT, stdio: 'inherit' });
+if (status !== 0) console.log('\nThe website is online. The Android apps stay as they are.');

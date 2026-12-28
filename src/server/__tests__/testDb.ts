@@ -17,7 +17,7 @@ const POSTGRES = `
     try {
       port.postMessage({ rows: (await server.query(statement, values)).rows });
     } catch (error) {
-      port.postMessage({ problem: String(error) });
+      port.postMessage({ problem: String(error), code: error.code });
     }
   });
 `;
@@ -29,13 +29,13 @@ export async function openTestDb(): Promise<Db> {
   const db = (async (statement, values = []) => {
     const { port1, port2 } = new MessageChannel();
     postgres.postMessage({ port: port2, statement, values }, [port2]);
-    const [{ rows, problem }] = await once(port1, 'message');
+    const [{ rows, problem, code }] = await once(port1, 'message');
     port1.close();
-    if (problem) throw new Error(problem);
+    if (problem) throw Object.assign(new Error(problem), { code });
     return rows;
   }) as Db;
   await createTables(db);
-  await db('TRUNCATE users, sessions, google_visits, trips, groups, votes, resets, tries');
+  await db('TRUNCATE users, sessions, trips, groups, votes, resets, tries');
   return db;
 }
 

@@ -196,13 +196,17 @@ On a phone, use an email, or set `APP_ORIGIN` to an `https` address that leads t
 Fareway runs on Android 7 and newer, and the file has 47 MB. A new version installs over the old one and
 keeps your account and trips.
 
+You only do this once. From version 2.2.0 on, the app tells you on the first page when there is something
+new. Most updates are already on your phone by then and only need a tap on "Restart now". If one needs a
+new file, the button downloads it.
+
 ### Build it yourself
 
 ```bash
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-2.1.2.apk`. You need
+This builds the app on your computer and puts it in `apk/fareway-2.2.0.apk`. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
@@ -237,14 +241,34 @@ The first build makes a key, `android-key.p12`, and writes its password to `.env
 to a safe place, and do not share them. Android installs an update only when it is signed with the same
 key. If the key is lost, people have to remove the app before they can install a new version.
 
-### Publish a new version
+### Send an update to the app
+
+```bash
+npm run deploy
+```
+
+This puts the website and the server online, and then sends the new version to every Android app. People
+need no new file: the app loads the update when it opens, and shows a message that it is ready. If someone
+taps "Later", they get it the next time they open the app. `npm run update` does only the part for the
+app.
+
+Some changes do not fit into an update: a new package with native code, a new Expo version, the icon or
+the name of the app, and most settings in `app.json`. The command notices that, sends nothing to the apps,
+and tells you to make a new file.
+
+### Publish a new file
+
+Only for the changes above.
 
 1. In `app.json`, raise `version`, and raise `versionCode` by 1. Android installs only a file with the same
    or a higher `versionCode`.
 2. Run `npm run apk`, and try the file on a phone.
 3. Push your code. Then make a
    [new release](https://github.com/deepanshu-sharma425/Fareway/releases/new) on GitHub: type a tag such
-   as `v2.2.0`, write what is new, attach the file and publish it.
+   as `v2.3.0`, write what is new, attach the file and publish it.
+
+The app looks for a new release when it opens, and offers people the file. The number in the tag has to
+be the `version` from `app.json`.
 
 The download link at the top of this page always leads to the newest release. Do not add the file to the
 code, because Git keeps every version of it for ever.
@@ -427,7 +451,8 @@ docs/           Screenshots, the comparison with other apps, and the closing day
 | `npm run web`                                | Starts the app in the browser                                      |
 | `npm start`                                  | Starts the server and shows the QR code for a phone                |
 | `npm run apk`                                | Builds the Android app into `apk/`                                 |
-| `npm run deploy`                             | Puts the website and the server online                             |
+| `npm run deploy`                             | Puts the website and the server online, and updates the apps       |
+| `npm run update`                             | Only sends the new version to the Android apps                     |
 | `npm run google`                             | Switches on Google sign-in                                         |
 | `npm run brevo`                              | Switches on emails for a forgotten password                        |
 | `npm test`                                   | Tests for the engine and the server                                |
@@ -444,7 +469,7 @@ docs/           Screenshots, the comparison with other apps, and the closing day
 
 The app is online at **[fareway.expo.app](https://fareway.expo.app)**, on
 [Expo's hosting](https://docs.expo.dev/eas/hosting/introduction/). After a change, this puts the new
-version there:
+version there, and into the [Android apps](#send-an-update-to-the-app):
 
 ```bash
 npm run deploy
@@ -457,17 +482,19 @@ To host your own copy:
 
 1. Make a free account at [expo.dev](https://expo.dev/signup), and sign in with
    `npx eas-cli@latest login`.
-2. In `app.json`, take out `owner` and `projectId`, and change `origin` to the address you want:
-   `https://your-name.expo.app`.
-3. Run `npx eas-cli@latest init`.
+2. In `app.json`, take out `owner`, `projectId` and the `url` under `updates`, and change `origin` to the
+   address you want: `https://your-name.expo.app`.
+3. Run `npx eas-cli@latest init`, and then `npx eas-cli@latest update:configure`. Without it, your app would
+   get the updates of this one. In `src/lib/newApp.ts`, put the address of your own releases.
 4. The first time, run `npm run deploy -- --dev-domain your-name`. If the address says that nothing was
    found, wait a minute.
 5. For Google sign-in, run `npm run google`. It uses the address from `app.json`.
 
-The free plan has two limits. A request gets only 10 milliseconds of computing time, so the pages are
-made in advance, the database hashes the passwords, and the phone or browser does the route search. And
-after about 100 requests in a few seconds, the server answers nobody for a short while. That is enough
-for a small group of people. For more, Expo has paid plans.
+The free plan has three limits. It sends updates to at most 1,000 Android phones a month. A request to
+the server gets only 10 milliseconds of computing time, so the pages are made in advance, the database
+hashes the passwords, and the phone or browser does the route search. And after about 100 requests in a
+few seconds, the server answers nobody for a short while. That is enough for a small group of people. For
+more, Expo has paid plans.
 
 ## How far to trust the numbers
 

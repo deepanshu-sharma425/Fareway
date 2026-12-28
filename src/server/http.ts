@@ -40,7 +40,7 @@ export function getGoogle() {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
   if (!clientId || !clientSecret) return null;
-  return createGoogleSignIn({ db: getDb(), accounts: getAccounts(), clientId, clientSecret });
+  return createGoogleSignIn({ accounts: getAccounts(), clientId, clientSecret });
 }
 
 export const isDevelopment = () => process.env.NODE_ENV === 'development';

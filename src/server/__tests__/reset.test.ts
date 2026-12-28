@@ -77,12 +77,10 @@ describe('a forgotten password', () => {
 
   it('gives a password to someone who only used Google', async () => {
     const { accounts } = await setUp();
-    await accounts.findOrAddGoogleUser({
-      googleId: 'g1',
-      email: 'ravi@gmail.com',
-      name: 'Ravi',
-      ownsEmail: true,
-    });
+    await accounts.signInWithGoogle(
+      { googleId: 'g1', email: 'ravi@gmail.com', name: 'Ravi', ownsEmail: true },
+      'code',
+    );
     const { code } = (await accounts.startReset('ravi@gmail.com'))!;
     expect(await accounts.finishReset('ravi@gmail.com', code, 'new-mountain')).not.toBeNull();
     const session = await accounts.signIn({ email: 'ravi@gmail.com', password: 'new-mountain' });

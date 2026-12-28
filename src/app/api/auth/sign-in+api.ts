@@ -1,3 +1,5 @@
+import { runTask } from 'expo-server';
+
 import { checkSignIn, cleanEmail } from '@/lib/account';
 import { asText, fail, getAccounts, getSignInLimiter, readBody } from '@/server/http';
 
@@ -16,6 +18,7 @@ export async function POST(request: Request) {
   if (session === 'use-google')
     return fail(401, 'You use Google for this account. Tap the Google button.');
   if (!session) return fail(401, 'The email or password is wrong');
-  await limiter.clear(id);
+  // The person does not wait for this.
+  runTask(() => limiter.clear(id));
   return Response.json(session);
 }

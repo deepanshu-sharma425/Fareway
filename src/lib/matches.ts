@@ -1,5 +1,12 @@
 import { getNetwork } from '@/data/network';
-import { byCloseness, listCheapest, missingDays, planPlace, searchBudget } from '@/engine/budget';
+import {
+  byCloseness,
+  listCheapest,
+  missingDays,
+  planPlace,
+  prepareRides,
+  searchBudget,
+} from '@/engine/budget';
 import type { BudgetTrip, PlacePlan } from '@/engine/budget';
 import { matchTrip, meetsWishes, rankTrips } from '@/engine/match';
 import type { Match, Wishes } from '@/engine/match';
@@ -21,6 +28,29 @@ export function readWishes(plan: Plan): Wishes & { avoid: readonly Mode[] } {
     wanted: wanted.flatMap(({ places }) => places),
     without: without.flatMap(({ places }) => places),
   };
+}
+
+/** After the page has moved in. */
+const START_MS = 600;
+/** A part of the time between two pictures of an animation, so that taps still feel quick. */
+const WORK_MS = 6;
+const PAUSE_MS = 16;
+
+/**
+ * Looks up the routes to every place while the person answers the next questions. It takes a slow
+ * phone a second or more, and the page that needs it would stand still. Returns how to stop it.
+ */
+export function prepareMatches(query: Pick<Plan, 'from' | 'month' | 'travellers'>): () => void {
+  let timer = setTimeout(() => {
+    const places = prepareRides(getNetwork(query.from), query);
+    const work = () => {
+      const end = performance.now() + WORK_MS;
+      while (performance.now() < end) if (places.next().done) return;
+      timer = setTimeout(work, PAUSE_MS);
+    };
+    work();
+  }, START_MS);
+  return () => clearTimeout(timer);
 }
 
 export interface Found {

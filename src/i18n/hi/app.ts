@@ -681,6 +681,8 @@ export const app: Readonly<Record<string, string>> = {
   'Who helps us': 'कौन हमारी मदद करता है',
   'Expo runs the website and the server. Neon keeps the database.':
     'Expo वेबसाइट और सर्वर चलाता है। Neon डेटाबेस रखता है।',
+  'Expo also sends updates to the Android app. For that the app gives it a random number, but not your name. The app asks GitHub if there is a new version, and tells it nothing about you.':
+    'Expo Android ऐप को अपडेट भी भेजता है। इसके लिए ऐप उसे एक रैंडम नंबर देता है, पर आपका नाम नहीं। ऐप GitHub से पूछता है कि नया वर्शन आया है या नहीं, और उसे आपके बारे में कुछ नहीं बताता।',
   'Groq runs the AI. It gets your answers about the trip and the words that you type, but not your name or your email address.':
     'Groq AI चलाता है। उसे यात्रा के बारे में आपके जवाब और आपके लिखे शब्द मिलते हैं, लेकिन आपका नाम या ईमेल नहीं।',
   'Brevo sends the email when you forget your password. It gets your name and your email address.':
@@ -810,6 +812,17 @@ export const app: Readonly<Record<string, string>> = {
   'That is a lot of searches for one hour': 'एक घंटे के लिए बहुत सारी खोजें हो गईं',
   'The AI is busy': 'AI अभी व्यस्त है',
   'There is no such flight': 'ऐसी कोई फ़्लाइट नहीं है',
+
+  // A new version
+  'An update is ready': 'अपडेट तैयार है',
+  'The new version is already on your phone. It only needs a restart, which takes a few seconds.':
+    'नया वर्शन आपके फ़ोन में आ चुका है। बस ऐप को दोबारा खोलना है, इसमें कुछ ही सेकंड लगेंगे।',
+  'Restart now': 'अभी दोबारा खोलें',
+  Later: 'बाद में',
+  'There is a new Fareway': 'नया Fareway आ गया है',
+  'Download version {version} and open the file to install it. Your account and your saved trips stay.':
+    'वर्शन {version} डाउनलोड करें और फ़ाइल खोलकर इंस्टॉल करें। आपका खाता और सेव की हुई यात्राएँ बनी रहेंगी।',
+  Download: 'डाउनलोड करें',
 
   // Photos and data
   'Photos by': 'फ़ोटो:',

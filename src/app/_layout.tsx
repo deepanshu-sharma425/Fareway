@@ -9,6 +9,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { PageTitle } from '@/components/PageTitle';
 import { Txt } from '@/components/Txt';
+import { UpdateSheet } from '@/components/UpdateSheet';
 import { fonts } from '@/fonts';
 import { useLanguage, useSavedLanguage } from '@/i18n/language';
 import { hasServer } from '@/lib/server';
@@ -90,22 +91,25 @@ function Screens() {
   if (!isReady && !isInHtml) return <View style={styles.page} />;
 
   return (
-    // Every text is written again in the new language.
-    <Fragment key={language}>
-      <PageTitle />
-      <Stack screenOptions={{ headerShown: false, contentStyle: styles.page }}>
-        <Stack.Protected guard={canOpenApp}>
-          <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!canOpenApp}>
-          <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
-        </Stack.Protected>
-        {/* Friends open this from a link, with or without an account. */}
-        <Stack.Screen name="together" />
-        <Stack.Screen name="about" />
-        <Stack.Screen name="privacy" />
-      </Stack>
-    </Fragment>
+    <>
+      {/* Every text is written again in the new language. */}
+      <Fragment key={language}>
+        <PageTitle />
+        <Stack screenOptions={{ headerShown: false, contentStyle: styles.page }}>
+          <Stack.Protected guard={canOpenApp}>
+            <Stack.Screen name="(app)" options={{ animation: 'fade' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={!canOpenApp}>
+            <Stack.Screen name="(auth)" options={{ animation: 'fade' }} />
+          </Stack.Protected>
+          {/* Friends open this from a link, with or without an account. */}
+          <Stack.Screen name="together" />
+          <Stack.Screen name="about" />
+          <Stack.Screen name="privacy" />
+        </Stack>
+      </Fragment>
+      {isReady && <UpdateSheet />}
+    </>
   );
 }
 

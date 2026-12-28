@@ -16,6 +16,8 @@ import { parseEnv } from 'node:util';
 
 import { getConfig } from 'expo/config';
 
+import { exportAppCode, nativeNow, saveAppFile } from './appCode';
+
 const ROOT = resolve(__dirname, '..');
 const ANDROID = join(ROOT, 'android');
 const SETTINGS = join(ROOT, '.env.local');
@@ -80,7 +82,7 @@ function readKeyPassword(java: string): string {
   return password;
 }
 
-function main() {
+async function main() {
   const { exp } = getConfig(ROOT, { isPublicConfig: true, skipSDKVersionRequirement: true });
   const java = findFolder(
     'bin/keytool',
@@ -97,6 +99,7 @@ function main() {
     `The Android tools are missing. ${STUDIO}, or set ANDROID_HOME.`,
   );
   const env = { JAVA_HOME: java, ANDROID_HOME: sdk, NODE_ENV: 'production' };
+  const native = await nativeNow();
   const password = readKeyPassword(java);
 
   // The computer stays usable: other programs go first, and 8 GB of memory gets two workers.
@@ -136,6 +139,9 @@ function main() {
     { ...env, [PASSWORD]: password },
   );
 
+  // npm run update compares with this.
+  saveAppFile(exp.version ?? '', { native, code: exportAppCode() });
+
   console.log(`\nReady: ${relative(ROOT, apk)} (${Math.round(statSync(apk).size / 1e6)} MB)`);
   console.log('Copy it to an Android phone and open it there.');
   if (!exp.extra?.router?.origin) {
@@ -146,9 +152,7 @@ function main() {
   }
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error: unknown) => {
   console.error(error instanceof Error ? error.message : error);
   process.exitCode = 1;
-}
+});

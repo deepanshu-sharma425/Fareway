@@ -1,5 +1,5 @@
 import { CONFIG } from './config';
-import { distanceKm, routeDistanceKm } from './geo';
+import { distanceKm } from './geo';
 import type { Connection, Leg, Month, Place, Route } from './types';
 
 export type MonthStatus = 'open' | 'risky' | 'closed';
@@ -34,6 +34,14 @@ function kmOf({ connection, from, to }: Leg): number {
   const km = legKm.get(connection) ?? distanceKm(from, to);
   legKm.set(connection, km);
   return km;
+}
+
+/** A leg that can be part of a route to the end, with what the search asks about it. */
+interface Step {
+  leg: Leg;
+  km: number;
+  /** In a straight line from there to the end. */
+  kmLeft: number;
 }
 
 interface Limits {
@@ -104,24 +112,41 @@ export function listRoutes(
     end ??= legs.find(({ to }) => to.id === endId)?.to;
     if (end) break;
   }
-  const isTooFar = ({ to }: Leg, km: number) => {
-    if (maxKm === Infinity || !end) return false;
-    const left = kmToEnd.get(to.id) ?? distanceKm(to, end);
-    kmToEnd.set(to.id, left);
-    return km + left > maxKm;
+  const kmLeftFrom = (place: Place) => {
+    if (maxKm === Infinity || !end) return 0;
+    const left = kmToEnd.get(place.id) ?? distanceKm(place, end);
+    kmToEnd.set(place.id, left);
+    return left;
+  };
+
+  // The search comes through the same city thousands of times, and most legs that leave a big city
+  // can not lead to the end with the legs that are left. So the useful ones are picked once, for
+  // each number of legs.
+  const known = new Map<number, Map<string, Step[]>>();
+  const stepsFrom = (placeId: string, legsLeft: number): Step[] => {
+    const forLegs = known.get(legsLeft) ?? new Map<string, Step[]>();
+    known.set(legsLeft, forLegs);
+    const found = forLegs.get(placeId);
+    if (found) return found;
+    const steps: Step[] = [];
+    for (const leg of graph.get(placeId) ?? []) {
+      // A car goes door to door, so it must be the whole trip.
+      const isWholeTrip = placeId === startId && leg.to.id === endId;
+      if (leg.connection.mode === 'car' && !isWholeTrip) continue;
+      if (1 + (legsToEnd.get(leg.to.id) ?? Infinity) > legsLeft) continue;
+      const km = kmOf(leg);
+      const kmLeft = kmLeftFrom(leg.to);
+      if (km + kmLeft <= maxKm) steps.push({ leg, km, kmLeft });
+    }
+    forLegs.set(placeId, steps);
+    return steps;
   };
 
   const explore = (placeId: string, kmSoFar: number) => {
-    for (const leg of graph.get(placeId) ?? []) {
-      if (visited.has(leg.to.id)) continue;
-      const legsLeft = legsToEnd.get(leg.to.id) ?? Infinity;
-      if (path.length + 1 + legsLeft > maxLegs) continue;
-      const km = kmSoFar + kmOf(leg);
-      if (isTooFar(leg, km)) continue;
-
-      // A car goes door to door, so it must be the whole trip.
-      const isWholeTrip = path.length === 0 && leg.to.id === endId;
-      if (leg.connection.mode === 'car' && !isWholeTrip) continue;
+    for (const step of stepsFrom(placeId, maxLegs - path.length)) {
+      const { leg } = step;
+      const km = kmSoFar + step.km;
+      if (km + step.kmLeft > maxKm || visited.has(leg.to.id)) continue;
 
       path.push(leg);
       if (leg.to.id === endId) {
@@ -159,7 +184,10 @@ export function listSensibleRoutes(
 /** Remove routes that go far out of the way. If all of them do, keep the least indirect one. */
 export function dropDetours(routes: readonly Route[], start: Place, end: Place): Route[] {
   const limit = longestKm(start, end);
-  const measured = routes.map((route) => ({ route, km: routeDistanceKm(route) }));
+  const measured = routes.map((route) => ({
+    route,
+    km: route.reduce((sum, leg) => sum + kmOf(leg), 0),
+  }));
   const direct = measured.filter(({ km }) => km <= limit);
   if (direct.length > 0) return direct.map(({ route }) => route);
 

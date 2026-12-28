@@ -33,6 +33,14 @@ const isOldPassword = (password: string, salt: string, hash: string) =>
     );
   });
 
+/**
+ * Starts a session for `person`, the part of the statement before it. The database is far away, and
+ * every statement takes a quarter of a second, so this is never a statement of its own.
+ */
+const ADD_SESSION = `
+  old AS (DELETE FROM sessions WHERE expires_at < $3),
+  added AS (INSERT INTO sessions (token_hash, user_id, expires_at) SELECT $1, id, $2 FROM person)`;
+
 interface UserRow extends User {
   salt: string | null;
   hash: string | null;
@@ -61,70 +69,71 @@ export function createAccounts(db: Db, now = Date.now) {
     return user;
   }
 
-  /** One statement, because the database can be far away. */
-  async function startSession(userId: string): Promise<Session> {
+  const sessionValues = (token: string) => [hashToken(token), now() + SESSION_DAYS * DAY_MS, now()];
+
+  /**
+   * Finds, adds or changes a person, and starts a session for them in the same statement.
+   *
+   * `person` is SQL that returns an id, a name and an email. Its values are $4, $5 and so on. When it
+   * returns no row, nobody signs in. `before` is more SQL for the same statement.
+   */
+  async function startSession(
+    person: string,
+    values: unknown[],
+    before = '',
+  ): Promise<Session | null> {
     const token = newToken();
     const [user] = await db<User>(
-      `WITH old AS (DELETE FROM sessions WHERE expires_at < $4),
-            added AS (INSERT INTO sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3))
-       SELECT id, name, email FROM users WHERE id = $2`,
-      [hashToken(token), userId, now() + SESSION_DAYS * DAY_MS, now()],
+      `WITH ${before} person AS (${person}), ${ADD_SESSION} SELECT id, name, email FROM person`,
+      [...sessionValues(token), ...values],
     );
-    return { token, user };
+    return user ? { token, user } : null;
   }
 
-  /** Returns the new id, or null when the email already has an account. */
-  async function addUser(user: {
-    name: string;
-    email: string;
-    password?: string;
-    googleId?: string;
-  }): Promise<string | null> {
-    const added = await db<{ id: string }>(
-      // Without a password $4 is NULL, and so is the hash.
+  /** null when the email already has an account. */
+  const addUser = (user: { name: string; email: string; password?: string; googleId?: string }) =>
+    startSession(
+      // Without a password $7 is NULL, and so is the hash.
       `INSERT INTO users (id, name, email, hash, google_id, created_at)
-       VALUES ($1, $2, $3, crypt($4, ${NEW_SALT}), $5, $6) ON CONFLICT DO NOTHING RETURNING id`,
+       VALUES ($4, $5, $6, crypt($7, ${NEW_SALT}), $8, $3) ON CONFLICT DO NOTHING
+       RETURNING id, name, email`,
       [
         randomUUID(),
         user.name.trim(),
         cleanEmail(user.email),
         user.password === undefined ? null : shorten(user.password),
         user.googleId ?? null,
-        now(),
       ],
     );
-    return added[0]?.id ?? null;
-  }
 
   return {
-    startSession,
-
     /** null when the email already has an account. */
-    async signUp(form: AccountForm): Promise<Session | null> {
-      const id = await addUser(form);
-      return id ? startSession(id) : null;
-    },
+    signUp: (form: AccountForm): Promise<Session | null> => addUser(form),
 
     /** null when the email or the password is wrong. It does not say which one. */
     async signIn(form: Omit<AccountForm, 'name'>): Promise<Session | 'use-google' | null> {
       const password = shorten(form.password);
+      const token = newToken();
       // Hashes even without a user, so the reply time does not show which emails have an account.
-      const [user] = await db<{ id: string | null; salt: string; hash: string; tried: string }>(
-        `SELECT id, salt, hash,
-           crypt($2, CASE WHEN hash LIKE '$2%' THEN hash ELSE ${NEW_SALT} END) AS tried
-         FROM (SELECT 1) AS one LEFT JOIN users ON email = $1`,
-        [cleanEmail(form.email), password],
+      const [user] = await db<UserRow & { tried: string }>(
+        `WITH found AS (
+           SELECT id, name, email, salt, hash,
+             crypt($5, CASE WHEN hash LIKE '$2%' THEN hash ELSE ${NEW_SALT} END) AS tried
+           FROM (SELECT 1) AS one LEFT JOIN users ON email = $4),
+         person AS (SELECT id FROM found WHERE salt IS NULL AND tried = hash), ${ADD_SESSION}
+         SELECT * FROM found`,
+        [...sessionValues(token), cleanEmail(form.email), password],
       );
-      if (!user.id) return null;
-      if (!user.hash) return 'use-google';
-      if (user.salt) {
-        if (!(await isOldPassword(form.password, user.salt, user.hash))) return null;
-        await db(`UPDATE users SET salt = NULL, hash = crypt($2, ${NEW_SALT}) WHERE id = $1`, [
-          user.id,
-          password,
-        ]);
-      } else if (user.tried !== user.hash) return null;
-      return startSession(user.id);
+      const { id, name, email, salt, hash, tried } = user;
+      if (!id) return null;
+      if (!hash) return 'use-google';
+      if (!salt) return tried === hash ? { token, user: { id, name, email } } : null;
+      if (!(await isOldPassword(form.password, salt, hash))) return null;
+      return startSession(
+        `UPDATE users SET salt = NULL, hash = crypt($5, ${NEW_SALT}) WHERE id = $4
+         RETURNING id, name, email`,
+        [id, password],
+      );
     },
 
     /** A new code for someone who forgot the password. null when nobody has this email. */
@@ -154,37 +163,52 @@ export function createAccounts(db: Db, now = Date.now) {
         [cleanEmail(email), now(), CODE_TRIES],
       );
       if (!reset || hashToken(`${reset.user_id}:${code}`) !== reset.code_hash) return null;
-      const [changed] = await db<{ id: string }>(
-        `WITH used AS (DELETE FROM resets WHERE user_id = $1 AND code_hash = $2 RETURNING user_id),
-              closed AS (DELETE FROM sessions WHERE user_id = (SELECT user_id FROM used))
-         UPDATE users SET salt = NULL, hash = crypt($3, ${NEW_SALT})
-         WHERE id = (SELECT user_id FROM used) RETURNING id`,
+      return startSession(
+        `UPDATE users SET salt = NULL, hash = crypt($6, ${NEW_SALT})
+         WHERE id = (SELECT user_id FROM used) RETURNING id, name, email`,
         [reset.user_id, reset.code_hash, shorten(password)],
+        `used AS (DELETE FROM resets WHERE user_id = $4 AND code_hash = $5 RETURNING user_id),
+         closed AS (DELETE FROM sessions WHERE user_id = (SELECT user_id FROM used)),`,
       );
-      return changed ? startSession(changed.id) : null;
     },
 
-    /** Returns the user id, or null when the email belongs to an account we can't hand over. */
-    async findOrAddGoogleUser(profile: GoogleProfile): Promise<string | null> {
+    /**
+     * 'password' when the email belongs to an account that we can't hand over, and null when this
+     * code was used before.
+     */
+    async signInWithGoogle(
+      profile: GoogleProfile,
+      code: string,
+    ): Promise<Session | 'password' | null> {
       const { googleId, email, name, ownsEmail } = profile;
-      const [known] = await db<{ id: string }>('SELECT id FROM users WHERE google_id = $1', [
-        googleId,
-      ]);
-      if (known) return known.id;
+      const token = newToken();
+      const [first] = await db<User & { is_new_code: boolean }>(
+        `WITH used AS (INSERT INTO tries (id, count, ends_at) VALUES ($4, 1, $5)
+                       ON CONFLICT DO NOTHING RETURNING id),
+         person AS (SELECT id, name, email FROM users
+                    WHERE google_id = $6 AND EXISTS (SELECT 1 FROM used)), ${ADD_SESSION}
+         SELECT EXISTS (SELECT 1 FROM used) AS is_new_code, person.*
+         FROM (SELECT 1) AS one LEFT JOIN person ON TRUE`,
+        [...sessionValues(token), hashToken(`google:${code}`), now() + DAY_MS, googleId],
+      );
+      if (!first.is_new_code) return null;
+      if (first.id) return { token, user: { id: first.id, name: first.name, email: first.email } };
 
-      const sameEmail = await findUser(email);
-      if (!sameEmail) return addUser({ name, email, googleId });
-      if (!ownsEmail || sameEmail.google_id) return null;
+      const added = await addUser({ name, email, googleId });
+      if (added) return added;
 
       // We never checked who made the password account, but Google knows whose email this is. The
       // password and the open sessions go, so a stranger who signed up first is locked out.
-      const [moved] = await db<{ id: string }>(
-        `WITH closed AS (DELETE FROM sessions WHERE user_id = $2)
-         UPDATE users SET google_id = $1, salt = NULL, hash = NULL
-         WHERE id = $2 AND google_id IS NULL RETURNING id`,
-        [googleId, sameEmail.id],
-      );
-      return moved?.id ?? null;
+      const moved =
+        ownsEmail &&
+        (await startSession(
+          `UPDATE users SET google_id = $5, salt = NULL, hash = NULL
+           WHERE email = $4 AND google_id IS NULL RETURNING id, name, email`,
+          [cleanEmail(email), googleId],
+          `closed AS (DELETE FROM sessions WHERE user_id =
+             (SELECT id FROM users WHERE email = $4 AND google_id IS NULL)),`,
+        ));
+      return moved || 'password';
     },
 
     async signOut(token: string): Promise<void> {

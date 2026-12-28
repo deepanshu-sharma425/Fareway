@@ -81,25 +81,32 @@ export function climbsTooFast(route: Route, nights: readonly NightStay[]): boole
   });
 }
 
+/** One search asks this for thousands of routes, so it goes over the legs only once. */
 export function getTotals(route: Route, travellers: number): RouteTotals {
   const { night, tiredness } = CONFIG;
-  const prices = route.map((leg) => pricePerPerson(leg, travellers));
-  const ticketMin = prices.reduce((sum, price) => sum + price.min, 0);
-  const ticketMax = prices.reduce((sum, price) => sum + price.max, 0);
+  let ticketMin = 0;
+  let ticketMax = 0;
+  let travelHours = 0;
+  let waitingHours = 0;
+  let roadHours = 0;
+  let seatTiredness = 0;
+  route.forEach((leg, index) => {
+    const { hours, comfort } = leg.connection;
+    const price = pricePerPerson(leg, travellers);
+    ticketMin += price.min;
+    ticketMax += price.max;
+    travelHours += hours;
+    waitingHours += waitingBefore(route, index);
+    if (isRoad(leg)) roadHours += hours;
+    seatTiredness += hours * (tiredness.comfortBase - comfort);
+  });
 
   const nights = findNights(route);
   const priceMin = ticketMin + nights.length * night.priceMin;
   const priceMax = ticketMax + nights.length * night.priceMax;
 
   const changes = route.length - 1;
-  const travelHours = route.reduce((sum, leg) => sum + leg.connection.hours, 0);
-  const waitingHours = route.reduce((sum, _, index) => sum + waitingBefore(route, index), 0);
   const fastClimb = climbsTooFast(route, nights);
-
-  const seatTiredness = route.reduce(
-    (sum, { connection }) => sum + connection.hours * (tiredness.comfortBase - connection.comfort),
-    0,
-  );
 
   return {
     price: (priceMin + priceMax) / 2,
@@ -108,7 +115,7 @@ export function getTotals(route: Route, travellers: number): RouteTotals {
     ticketPrice: (ticketMin + ticketMax) / 2,
     hours: travelHours + waitingHours + nights.length * night.hours,
     waitingHours,
-    roadHours: route.filter(isRoad).reduce((sum, leg) => sum + leg.connection.hours, 0),
+    roadHours,
     changes,
     nights,
     fastClimb,
