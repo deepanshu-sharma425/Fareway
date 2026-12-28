@@ -4,11 +4,12 @@ Fareway plans trips from India by flight, train, bus, taxi and car. It asks wher
 and money you have, who goes with you and what you like. Then it suggests three places, with the reasons,
 the whole cost and the best way to get there. It is one code base for the web, Android and iPhone.
 
-**Try it: [fareway.expo.app](https://fareway.expo.app)**
+**Try it: [fareway.expo.app](https://fareway.expo.app)**, or
+**[download the Android app](https://github.com/deepanshu-sharma425/Fareway/releases/latest)**
 
-|                                                                                    Say where you are                                                                                     |                                                                 Answer eight short questions                                                                 |                                                               Get three places                                                               |
-| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/home.webp" width="250" alt="The first page, a green road sign with one question: Where are you now? Below it, a search, the location button and 20 cities" /> | <img src="docs/screenshots/question.webp" width="250" alt="Question 5 of 9: What do you like? Photos to choose from, such as mountains, beaches and snow" /> | <img src="docs/screenshots/picks.webp" width="250" alt="The best trip picked by AI, with a photo, the price, the money left and a reason" /> |
+|                                                                                                         Say where you are                                                                                                          |                                                                 Answer eight short questions                                                                 |                                                               Get three places                                                               |
+| :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :----------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/home.webp" width="250" alt="The first page, a green road sign with one question: Where are you now? Above it, a switch for English and Hindi. Below it, a search, the location button and 20 cities" /> | <img src="docs/screenshots/question.webp" width="250" alt="Question 5 of 9: What do you like? Photos to choose from, such as mountains, beaches and snow" /> | <img src="docs/screenshots/picks.webp" width="250" alt="The best trip picked by AI, with a photo, the price, the money left and a reason" /> |
 
 |                                                         See what it costs                                                         |                                                                  Compare the routes                                                                   |                                                        See every step                                                         |
 | :-------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------: |
@@ -156,10 +157,14 @@ is printed in the terminal of `npm run web`.
 
 ### Turn on flight prices
 
-Optional. With a free token from [Travelpayouts](https://www.travelpayouts.com/developers/api), a trip by
-plane also shows the lowest price that somebody found lately for those days. Put the token in
-`.env.local`, after `TRAVELPAYOUTS_TOKEN=`, and run `npm run deploy`. Without it, the app shows only its
-own estimates.
+Optional. With a free token from Travelpayouts, a trip by flight also shows the lowest price that somebody
+found lately for those days. Without it, the app shows only its own estimates.
+
+1. Sign up at [Travelpayouts](https://www.travelpayouts.com) and join its Aviasales program.
+2. Copy the token from **Profile**, **API token**.
+   [Their help page](https://support.travelpayouts.com/hc/en-us/articles/13024069738386-Where-to-find-API-token)
+   shows where it is.
+3. Put it in `.env.local`, after `TRAVELPAYOUTS_TOKEN=`, and run `npm run deploy`.
 
 ### Open it on a phone while you work on it
 
@@ -175,22 +180,32 @@ On a phone, use an email, or set `APP_ORIGIN` to an `https` address that leads t
 
 ## Android app
 
+1. On your phone, open the
+   [newest release](https://github.com/deepanshu-sharma425/Fareway/releases/latest) and tap the file
+   that ends in `.apk`.
+2. Open the file. Android asks once if your browser may install other apps. Google Play Protect may also
+   offer to scan it first, because it is not from the Play Store.
+
+Fareway runs on Android 7 and newer, and the file has 47 MB. A new version installs over the old one and
+keeps your account and trips.
+
+### Build it yourself
+
 ```bash
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-2.1.0.apk`, a file of 47 MB. You need
+This builds the app on your computer and puts it in `apk/fareway-2.1.0.apk`. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.
 
-To install it, copy the file to an Android phone and open it there. Android asks once if the app you
-open it with, such as Files or Chrome, may install other apps. Google Play Protect may also offer to
-scan it first, because it is not from the Play Store. Fareway runs on Android 7 and newer.
+To install it, copy the file to an Android phone and open it there. If that phone
+already has the downloaded app, remove it first, because your build has its own signing key.
 
-|                                                                         The app opens here                                                                          |                                                                    What a trip costs                                                                     |                                                            The ways to get there                                                            |
-| :-----------------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: |
-| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the question Where are you now?, a search, the location button and 20 cities" /> | <img src="docs/screenshots/android-trip.webp" width="220" alt="Fareway on Android: Goa for 5 days in January, with a photo, the cost and why it fits" /> | <img src="docs/screenshots/android-routes.webp" width="220" alt="Fareway on Android: the routes from Mumbai to Goa with price and hours" /> |
+|                                                                                         The app opens here                                                                                          |                                                                    What a trip costs                                                                     |                                                            The ways to get there                                                            |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/android-home.webp" width="220" alt="Fareway on Android: the question Where are you now?, a switch for English and Hindi, a search, the location button and 20 cities" /> | <img src="docs/screenshots/android-trip.webp" width="220" alt="Fareway on Android: Goa for 5 days in January, with a photo, the cost and why it fits" /> | <img src="docs/screenshots/android-routes.webp" width="220" alt="Fareway on Android: the routes from Mumbai to Goa with price and hours" /> |
 
 ### The address of the server
 
@@ -214,6 +229,18 @@ list.
 The first build makes a key, `android-key.p12`, and writes its password to `.env.local`. Copy both files
 to a safe place, and do not share them. Android installs an update only when it is signed with the same
 key. If the key is lost, people have to remove the app before they can install a new version.
+
+### Publish a new version
+
+1. In `app.json`, raise `version`, and raise `versionCode` by 1. Android installs only a file with the same
+   or a higher `versionCode`.
+2. Run `npm run apk`, and try the file on a phone.
+3. Push your code. Then make a
+   [new release](https://github.com/deepanshu-sharma425/Fareway/releases/new) on GitHub: type a tag such
+   as `v2.2.0`, write what is new, attach the file and publish it.
+
+The download link at the top of this page always leads to the newest release. Do not add the file to the
+code, because Git keeps every version of it for ever.
 
 ### Share it with other people
 
