@@ -1,6 +1,8 @@
 import { StyleSheet } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { radius } from '@/theme';
+
 import { OnPaper } from './Look';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
@@ -36,14 +38,14 @@ export function GoogleButton({ onPress, busy }: { onPress: () => void; busy: boo
 
 const styles = StyleSheet.create({
   button: {
-    height: 58,
+    height: 56,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
     borderWidth: 1,
     borderColor: '#747775',
-    borderRadius: 8,
+    borderRadius: radius.tile,
     backgroundColor: '#FFFFFF',
   },
 });

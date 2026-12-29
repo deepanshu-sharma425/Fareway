@@ -2,15 +2,22 @@ import { StyleSheet, View } from 'react-native';
 
 import { t } from '@/i18n';
 import { LANGUAGES, setLanguage, useLanguage } from '@/i18n/language';
+import { radius } from '@/theme';
 
+import { useLook } from './Look';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
 
 /** Each language in its own letters, so people find theirs who can't read the other one. */
 export function LanguageSwitch({ short = false }: { short?: boolean }) {
   const language = useLanguage();
+  const look = useLook();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={t('Language')} style={styles.both}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={t('Language')}
+      style={[styles.both, { backgroundColor: look.surface }]}
+    >
       {LANGUAGES.map(({ value, name, shortName }) => {
         const isSelected = value === language;
         return (
@@ -19,14 +26,15 @@ export function LanguageSwitch({ short = false }: { short?: boolean }) {
             accessibilityRole="radio"
             accessibilityLabel={name}
             aria-checked={isSelected}
+            hitSlop={{ top: 6, bottom: 6 }}
             onPress={() => {
               setLanguage(value).catch(() => {
                 // The Hindi texts did not arrive. The app stays as it is.
               });
             }}
-            style={styles.one}
+            style={[styles.one, isSelected && { backgroundColor: look.button }]}
           >
-            <Txt weight={isSelected ? 'bold' : 'regular'} tone={isSelected ? 'accent' : 'soft'}>
+            <Txt size="small" weight="bold" tone={isSelected ? 'onButton' : 'ink'}>
               {short ? shortName : name}
             </Txt>
           </Tap>
@@ -36,10 +44,14 @@ export function LanguageSwitch({ short = false }: { short?: boolean }) {
   );
 }
 
-const PADDING = 9;
-
 const styles = StyleSheet.create({
-  // The words end where the text of the page ends, not the space around them.
-  both: { flexDirection: 'row', marginLeft: 'auto', marginRight: -PADDING },
-  one: { height: 48, paddingHorizontal: PADDING, justifyContent: 'center' },
+  both: { marginLeft: 'auto', padding: 3, flexDirection: 'row', borderRadius: radius.control },
+  one: {
+    height: 34,
+    minWidth: 44,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 11,
+  },
 });

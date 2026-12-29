@@ -1,4 +1,5 @@
 import { findCity, getNetwork, network } from '@/data/network';
+import { formatRupees } from '@/engine/prosCons';
 import type { Leg, Mode, Month, TripQuery } from '@/engine/types';
 import { t } from '@/i18n';
 
@@ -19,6 +20,12 @@ export const MONTH_NAMES = [
 
 /** Two places, two months or two prices. */
 export const rangeText = (from: string, to: string) => t('{from} to {to}', { from, to });
+
+/** "₹1,000 to ₹1,700", but only "₹1,839" when both are the same. */
+export function priceText(min: number, max: number): string {
+  const [low, high] = [formatRupees(min), formatRupees(max)];
+  return low === high ? low : rangeText(low, high);
+}
 
 /** [10, 11, 12, 1, 2] becomes "October to February", and [3, 9] "March, September". */
 export function monthsText(months: readonly Month[]): string {

@@ -3,12 +3,12 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { ChoiceChip } from '@/components/Chip';
 import { EstimateNote } from '@/components/EstimateNote';
 import { KindIcon } from '@/components/KindIcon';
 import { Page } from '@/components/Page';
 import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
-import { PlanSentence } from '@/components/PlanSentence';
-import { Blank, Sentence } from '@/components/Sentence';
+import { PlanChips } from '@/components/PlanChips';
 import { Tabs } from '@/components/Tabs';
 import { Txt } from '@/components/Txt';
 import type { BudgetTrip } from '@/engine/budget';
@@ -20,12 +20,13 @@ import { LIKES, needsText, readPlan } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
 import { useChangedStart } from '@/lib/start';
 import { countText } from '@/lib/trip';
+import { color } from '@/theme';
 
 type Order = 'match' | 'price' | 'time';
 const ORDERS = [
-  { value: 'match', name: 'Best match first' },
-  { value: 'price', name: 'Lowest price first' },
-  { value: 'time', name: 'Shortest way first' },
+  { value: 'match', name: 'Best match first', inSentence: 'Best match', icon: 'heart' },
+  { value: 'price', name: 'Lowest price first', inSentence: 'Lowest price', icon: 'wallet' },
+  { value: 'time', name: 'Shortest way first', inSentence: 'Shortest way', icon: 'clock' },
 ] as const;
 
 /** They come from the engine with the best match first. */
@@ -47,7 +48,9 @@ const tabs = [
 ].map(({ value, name }) => ({
   value: value as Kind,
   name,
-  icon: <KindIcon kind={value as Kind} />,
+  icon: (isOn: boolean) => (
+    <KindIcon kind={value as Kind} size={24} tint={isOn ? color.white : undefined} />
+  ),
 }));
 
 export default function Explore() {
@@ -75,8 +78,9 @@ export default function Explore() {
 
   return (
     <Page
+      title={t('Places in budget')}
       head={
-        <PlanSentence
+        <PlanChips
           hideLikes
           plan={plan}
           onChange={(part) => setAnswers((old) => ({ ...old, ...part }))}
@@ -85,26 +89,16 @@ export default function Explore() {
     >
       <Tabs tabs={hasOwn ? tabs : tabs.slice(1)} selected={kind} onSelect={setKind} />
       <View style={styles.count}>
-        {trips.length > 1 ? (
-          <Sentence
-            size="title"
-            text={t('{places} in your budget, {order}', {
-              places: countText(trips.length, 'place'),
-            })}
-            blanks={{
-              order: (
-                <Blank
-                  size="title"
-                  title="Which places first?"
-                  options={ORDERS.map((item) => ({ ...item, inSentence: item.name.toLowerCase() }))}
-                  selected={order}
-                  onSelect={setOrder}
-                />
-              ),
-            }}
+        <Txt accessibilityLiveRegion="polite" weight="bold" style={styles.countText}>
+          {countOf(trips.length, closest)}
+        </Txt>
+        {trips.length > 1 && (
+          <ChoiceChip
+            title="Which places first?"
+            options={ORDERS}
+            selected={order}
+            onSelect={setOrder}
           />
-        ) : (
-          <Txt size="title">{countOf(trips.length, closest)}</Txt>
         )}
       </View>
       <PlaceGrid>
@@ -114,6 +108,7 @@ export default function Explore() {
             trip={trip}
             plan={plan}
             index={index}
+            compact
             text={summaryOf(trip, wishes, plan.month)}
           />
         ))}
@@ -146,5 +141,12 @@ function countOf(count: number, closest: BudgetTrip | null): string {
 const styles = StyleSheet.create({
   more: { marginTop: 40 },
   note: { marginTop: 32 },
-  count: { marginVertical: 24 },
+  count: {
+    marginVertical: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  countText: { flexShrink: 1 },
 });

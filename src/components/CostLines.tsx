@@ -9,11 +9,14 @@ import Animated, {
 
 import { formatRupees } from '@/engine/prosCons';
 import { t } from '@/i18n';
-import { color, ease } from '@/theme';
+import { color, ease, looks } from '@/theme';
 
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
 import { Txt } from './Txt';
 
 export interface CostLine {
+  icon: IconName;
   name: string;
   /** How the amount is made up, like "4 nights". */
   detail: string;
@@ -25,20 +28,26 @@ export function CostLines({ lines }: { lines: readonly CostLine[] }) {
   const largest = Math.max(...lines.map(({ amount }) => amount), 1);
   return (
     <View style={styles.lines}>
-      {lines.map(({ name, detail, amount }, index) => (
+      {lines.map(({ icon, name, detail, amount }, index) => (
         <View
           key={name}
           accessible
           accessibilityLabel={`${t(name)}, ${t(detail)}, ${formatRupees(amount)}`}
+          style={styles.line}
         >
-          <View style={styles.texts}>
-            <Txt style={styles.name}>
-              {t(name)}
-              <Txt tone="soft"> {t(detail)}</Txt>
-            </Txt>
-            <Txt style={styles.amount}>{formatRupees(amount)}</Txt>
+          <Icon name={icon} tint={looks.paper.soft} />
+          <View style={styles.inside}>
+            <View style={styles.texts}>
+              <Txt weight="semibold" style={styles.name}>
+                {t(name)}
+                <Txt size="small" tone="soft">{`  ${t(detail)}`}</Txt>
+              </Txt>
+              <Txt weight="semibold" style={styles.amount}>
+                {formatRupees(amount)}
+              </Txt>
+            </View>
+            <Share share={amount / largest} delay={index * 60} />
           </View>
-          <Share share={amount / largest} delay={index * 60} />
         </View>
       ))}
     </View>
@@ -55,15 +64,11 @@ function Share({ share, delay }: { share: number; delay: number }) {
 }
 
 const styles = StyleSheet.create({
-  lines: { gap: 14 },
+  lines: { gap: 16 },
+  line: { flexDirection: 'row', gap: 14 },
+  inside: { flex: 1 },
   texts: { flexDirection: 'row', justifyContent: 'space-between', gap: 16 },
   name: { flexShrink: 1 },
   amount: { fontVariant: ['tabular-nums'] },
-  share: {
-    height: 6,
-    marginTop: 4,
-    backgroundColor: color.green,
-    borderTopRightRadius: 3,
-    borderBottomRightRadius: 3,
-  },
+  share: { height: 6, marginTop: 5, borderRadius: 3, backgroundColor: color.green },
 });

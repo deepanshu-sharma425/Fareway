@@ -1,18 +1,21 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { BookingRow } from '@/components/BookingRow';
-import { modeIcon } from '@/components/Icon';
+import { Button } from '@/components/Button';
+import { Facts } from '@/components/Facts';
+import { Icon, modeIcon } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { Columns, Page } from '@/components/Page';
 import { SaveButton } from '@/components/SaveButton';
 import { Tap } from '@/components/Tap';
 import { legDelay, StopDot, Track } from '@/components/Track';
 import { Txt } from '@/components/Txt';
 import { getNetwork } from '@/data/network';
-import { PLACE_PHOTOS } from '@/data/photos';
-import { formatRupees, mayNeedChange } from '@/engine/prosCons';
+import { PLACE_PHOTOS, SIGHTS } from '@/data/photos';
+import { mayNeedChange } from '@/engine/prosCons';
 import { searchTrip } from '@/engine/searchTrip';
 import { pricePerPerson } from '@/engine/totals';
 import type { Leg, Note, Place } from '@/engine/types';
@@ -21,20 +24,17 @@ import { ticketLink } from '@/lib/booking';
 import { hasServer } from '@/lib/server';
 import {
   countText,
+  DESTINATIONS,
   hoursText,
   labelText,
   MONTH_NAMES,
   peopleText,
+  priceText,
   rangeText,
   readTrip,
   routeId,
 } from '@/lib/trip';
-import { ease, looks, WIDE } from '@/theme';
-
-const range = (min: number, max: number) =>
-  Math.round(min) === Math.round(max)
-    ? formatRupees(min)
-    : rangeText(formatRupees(min), formatRupees(max));
+import { ease, looks, radius, WIDE } from '@/theme';
 
 const isLink = (source: string) => /^https:\/\//.test(source);
 
@@ -50,23 +50,54 @@ export default function RouteDetails() {
   }, [from, to, month, travellers, params.id]);
 
   if (!route) {
-    return <Page title="Route not found" subtitle="Go back and pick a route from the list." />;
+    const goal = DESTINATIONS.find(({ id }) => id === to)?.name ?? '';
+    return (
+      <Page title="Route not found" subtitle="Go back and pick a route from the list.">
+        <Button
+          label={t('Compare all routes to {place}', { place: t(goal) })}
+          onPress={() =>
+            router.replace({ pathname: '/routes', params: { from, to, month, travellers } })
+          }
+        />
+      </Page>
+    );
   }
 
   const { legs, totals, pros, cons } = route;
-  const facts = [
-    t('About {hours}', { hours: hoursText(totals.hours) }),
-    ...(totals.changes > 0 ? [countText(totals.changes, 'change')] : []),
-    ...(totals.changes === 0 && !mayNeedChange(legs) ? [t('no changes')] : []),
-    ...(totals.nights.length > 0 ? [countText(totals.nights.length, 'night stay')] : []),
-  ].join(', ');
+  const { changes, nights } = totals;
+  const facts = (
+    <Facts
+      facts={[
+        { icon: 'clock', value: hoursText(totals.hours), about: t('one way') },
+        ...(changes > 0 || !mayNeedChange(legs)
+          ? [
+              {
+                icon: modeIcon(legs[0].connection.mode),
+                value: String(changes),
+                about: t(changes === 1 ? 'change' : 'changes'),
+              },
+            ]
+          : []),
+        ...(nights.length > 0
+          ? [
+              {
+                icon: 'hotel' as const,
+                value: String(nights.length),
+                about: t(nights.length === 1 ? 'night stay' : 'night stays'),
+              },
+            ]
+          : []),
+      ]}
+    />
+  );
 
   const timeline = (
     <>
+      {facts}
       {travellers > 1 && (
         <Txt tone="soft" style={styles.group}>
           {t('{price} for {people}', {
-            price: range(totals.priceMin * travellers, totals.priceMax * travellers),
+            price: priceText(totals.priceMin * travellers, totals.priceMax * travellers),
             people: peopleText(travellers),
           })}
         </Txt>
@@ -88,8 +119,8 @@ export default function RouteDetails() {
 
   const advice = (
     <>
-      <Notes title="Good" notes={pros} delay={200} />
-      <Notes title="Keep in mind" notes={cons} delay={280} />
+      <Notes title="Good" icon="check" notes={pros} delay={200} />
+      <Notes title="Keep in mind" icon="alert" notes={cons} delay={280} />
       {legs.some((leg) => ticketLink(leg)) && (
         <Animated.View
           entering={FadeInDown.duration(420).delay(360).easing(ease)}
@@ -98,7 +129,7 @@ export default function RouteDetails() {
           <Txt accessibilityRole="header" size="title" weight="bold">
             Book it
           </Txt>
-          <View>
+          <View style={styles.booking}>
             {legs.map((leg) => {
               const link = ticketLink(leg);
               return (
@@ -126,9 +157,12 @@ export default function RouteDetails() {
 
   return (
     <Page
-      title={range(totals.priceMin, totals.priceMax)}
-      subtitle={t('Estimate per person. {facts}.', { facts })}
-      photo={PLACE_PHOTOS[to]}
+      title={priceText(totals.priceMin, totals.priceMax)}
+      subtitle={[
+        rangeText(t(legs[0].from.name), t(legs[legs.length - 1].to.name)),
+        t('estimate per person'),
+      ].join(' · ')}
+      photos={[PLACE_PHOTOS[to], ...SIGHTS[to].map(({ photo }) => photo)]}
       action={
         hasServer && <SaveButton trip={{ from, to, month, travellers, route: routeId(legs) }} />
       }
@@ -180,9 +214,14 @@ function TimelineLeg(props: { leg: Leg; index: number; travellers: number; night
           entering={FadeInDown.duration(420).delay(legDelay(index)).easing(ease)}
           style={styles.leg}
         >
-          <Txt>{labelText(connection.label)}</Txt>
+          <View style={styles.way}>
+            <Icon name={modeIcon(connection.mode)} tint={looks.paper.accent} />
+            <Txt weight="semibold" style={styles.wayName}>
+              {labelText(connection.label)}
+            </Txt>
+          </View>
           <Txt tone="soft" style={styles.tabular}>
-            {hoursText(connection.hours)}, {range(price.min, price.max)}
+            {hoursText(connection.hours)}, {priceText(price.min, price.max)}
           </Txt>
           {nights > 0 && (
             <Txt tone="soft">
@@ -211,7 +250,9 @@ function TimelineLeg(props: { leg: Leg; index: number; travellers: number; night
   );
 }
 
-function Notes({ title, notes, delay }: { title: string; notes: readonly Note[]; delay: number }) {
+function Notes(props: { title: string; icon: IconName; notes: readonly Note[]; delay: number }) {
+  const { title, icon, notes, delay } = props;
+  const isGood = icon === 'check';
   return (
     <Animated.View
       entering={FadeInDown.duration(420).delay(delay).easing(ease)}
@@ -221,23 +262,50 @@ function Notes({ title, notes, delay }: { title: string; notes: readonly Note[];
         {title}
       </Txt>
       {notes.map(({ text, detail }) => (
-        <Txt key={text}>
-          {t(text)}
-          {detail && <Txt tone="soft">. {t(detail)}</Txt>}
-        </Txt>
+        <View key={text} style={styles.note}>
+          <View style={[styles.noteIcon, !isGood && styles.careful]}>
+            <Icon name={icon} size={16} tint={isGood ? looks.paper.accent : looks.paper.ink} />
+          </View>
+          <Txt style={styles.wayName}>
+            {t(text)}
+            {detail && <Txt tone="soft">. {t(detail)}</Txt>}
+          </Txt>
+        </View>
       ))}
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  group: { marginBottom: 12 },
+  group: { marginTop: 16 },
   tabular: { fontVariant: ['tabular-nums'] },
-  timeline: { marginTop: 12, marginBottom: 12 },
+  timeline: { marginTop: 24, marginBottom: 12 },
   line: { flexDirection: 'row', gap: 16 },
   rail: { width: 9, height: 24, justifyContent: 'center' },
   railTall: { height: 'auto', marginVertical: -7 },
-  leg: { flex: 1, paddingTop: 4, paddingBottom: 24, gap: 2 },
+  leg: {
+    flex: 1,
+    marginTop: 10,
+    marginBottom: 24,
+    padding: 16,
+    gap: 2,
+    borderRadius: radius.tile,
+    backgroundColor: looks.paper.surface,
+  },
+  way: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  wayName: { flexShrink: 1 },
   source: { alignSelf: 'flex-start' },
-  notes: { paddingVertical: 20, gap: 6, borderTopWidth: 1, borderTopColor: looks.paper.line },
+  notes: { marginTop: 28, gap: 12 },
+  note: { flexDirection: 'row', gap: 12 },
+  noteIcon: {
+    width: 28,
+    height: 28,
+    marginTop: -1,
+    borderRadius: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: looks.paper.chosen,
+  },
+  careful: { backgroundColor: '#FFF1C2' },
+  booking: { gap: 10 },
 });

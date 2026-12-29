@@ -5,14 +5,17 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { AskBar } from '@/components/AskBar';
 import { Button } from '@/components/Button';
+import { COMPANY_ICONS, HOTEL_ICONS, seasonOf } from '@/components/drawings';
 import { Field } from '@/components/Field';
+import { Icon } from '@/components/Icon';
+import { useLook } from '@/components/Look';
 import { Options } from '@/components/Options';
 import { Question, SignPage, WayBack } from '@/components/Page';
 import { PhotoTiles } from '@/components/PhotoTiles';
-import { Sentence } from '@/components/Sentence';
+import { Stepper } from '@/components/Stepper';
 import { Steps } from '@/components/Steps';
+import { Tap } from '@/components/Tap';
 import { TextLink } from '@/components/TextLink';
-import { PeopleBlank } from '@/components/TripBlanks';
 import { Txt } from '@/components/Txt';
 import { findCity } from '@/data/network';
 import { PLACE_PHOTOS, SIGHTS } from '@/data/photos';
@@ -40,8 +43,8 @@ import {
 import type { Plan } from '@/lib/plan';
 import { hasServer } from '@/lib/server';
 import { setStart } from '@/lib/start';
-import { countText, MONTH_NAMES, readNumber, thisMonth } from '@/lib/trip';
-import { ease } from '@/theme';
+import { countText, MAX_TRAVELLERS, MONTH_NAMES, readNumber, thisMonth } from '@/lib/trip';
+import { ease, radius } from '@/theme';
 
 /** The first page of the app asks the first question: where are you now? */
 const STEPS = 9;
@@ -93,8 +96,9 @@ export default function PlanQuestions() {
       bar={
         <>
           <WayBack />
-          <Txt tone="soft" aria-hidden>
-            {t('{step} of {count}', { step, count: STEPS })}
+          <Steps step={step} count={STEPS} />
+          <Txt size="small" weight="semibold" aria-hidden style={styles.step}>
+            {`${step}/${STEPS}`}
           </Txt>
         </>
       }
@@ -111,7 +115,6 @@ export default function PlanQuestions() {
         )
       }
     >
-      <Steps step={step} count={STEPS} />
       {question}
     </SignPage>
   );
@@ -194,14 +197,22 @@ function MonthQuestion({ onAnswer }: { onAnswer: (month: Month) => void }) {
       <Question title={title} note="The weather decides a lot, so pick the month first." />
       <Options
         label={title}
-        options={months.map((value) => ({ value, name: MONTH_NAMES[value - 1] }))}
-        columns={2}
+        options={months.map((value) => ({
+          value,
+          name: MONTH_NAMES[value - 1].slice(0, 3),
+          fullName: MONTH_NAMES[value - 1],
+          detail: seasonOf(value).name,
+          icon: seasonOf(value).icon,
+        }))}
+        columns={3}
         large
         {...useAnswer(onAnswer)}
       />
     </>
   );
 }
+
+const companies = COMPANIES.map((company) => ({ ...company, icon: COMPANY_ICONS[company.value] }));
 
 function CompanyQuestion({ onAnswer }: { onAnswer: (answer: Partial<Plan>) => void }) {
   const title = 'Who is going?';
@@ -214,7 +225,7 @@ function CompanyQuestion({ onAnswer }: { onAnswer: (answer: Partial<Plan>) => vo
   return (
     <>
       <Question title={title} />
-      <Options label={title} options={COMPANIES} large {...answer} />
+      <Options label={title} options={companies} large {...answer} />
     </>
   );
 }
@@ -260,12 +271,20 @@ function LikesQuestion(props: {
   );
 }
 
+const AREA_PHOTOS = [PLACE_PHOTOS.agra, PLACE_PHOTOS.bali, PLACE_PHOTOS.udaipur];
+const areas = AREAS.map(({ name }, index) => ({ value: name, name, photo: AREA_PHOTOS[index] }));
+
 function AreaQuestion({ onAnswer }: { onAnswer: (area: Plan['area']) => void }) {
   const title = 'India or another country?';
   return (
     <>
       <Question title={title} />
-      <Options label={title} options={AREAS} large {...useAnswer(onAnswer)} />
+      <PhotoTiles
+        isWide
+        label={title}
+        options={areas}
+        onSelect={(name) => onAnswer(AREAS.find((area) => area.name === name)?.value ?? null)}
+      />
     </>
   );
 }
@@ -281,7 +300,12 @@ function HotelQuestion(props: { plan: Plan; onAnswer: (hotel: Plan['hotel']) => 
       />
       <Options
         label={title}
-        options={HOTELS.map(({ value, name }) => ({ value, name, detail: nightText(plan, value) }))}
+        options={HOTELS.map(({ value, name }) => ({
+          value,
+          name,
+          detail: nightText(plan, value),
+          icon: HOTEL_ICONS[value],
+        }))}
         large
         {...useAnswer(onAnswer)}
       />
@@ -327,6 +351,7 @@ function BudgetQuestion({ plan, onAnswer }: { plan: Plan; onAnswer: (budget: num
           value,
           name: formatRupees(value),
           detail: counts[index] > 0 ? countText(counts[index], 'place') : 'too little',
+          share: counts[index] / Math.max(1, ...counts),
         }))}
         columns={2}
         large
@@ -366,17 +391,27 @@ function LastQuestion({ plan }: { plan: Plan }) {
         })}
       />
       <Animated.View entering={FadeInDown.duration(420).delay(80).easing(ease)} style={styles.last}>
-        <Sentence
-          text="For {people}"
-          blanks={{ people: <PeopleBlank selected={travellers} onSelect={setTravellers} /> }}
+        <Stepper
+          label="How many people?"
+          value={travellers}
+          min={1}
+          max={MAX_TRAVELLERS}
+          onChange={setTravellers}
         />
-        <Field
-          label="Tell us more, or skip this"
-          value={wish}
-          onChangeText={setWish}
-          placeholder="Tigers, no flights, not Goa"
-          maxLength={WISH_MAX_LENGTH}
-        />
+        <View>
+          <Field
+            label="Tell us more, or skip this"
+            value={wish}
+            onChangeText={setWish}
+            placeholder="Tigers, no flights, not Goa"
+            maxLength={WISH_MAX_LENGTH}
+          />
+          <View style={styles.wishes}>
+            {WISHES.map((idea) => (
+              <Idea key={idea} text={idea} wish={wish} onChange={setWish} />
+            ))}
+          </View>
+        </View>
         <Button
           label="Find my trip"
           onPress={() =>
@@ -391,7 +426,63 @@ function LastQuestion({ plan }: { plan: Plan }) {
   );
 }
 
+/** The app understands all of these without the AI too. */
+const WISHES = [
+  'No flights',
+  'No crowds',
+  'Not much walking',
+  'Cool weather',
+  'Trekking',
+  'Tigers',
+];
+
+/** A tap writes the words, and one more takes them out again. */
+function Idea(props: { text: string; wish: string; onChange: (wish: string) => void }) {
+  const { text, wish, onChange } = props;
+  const look = useLook();
+  const words = t(text);
+  const parts = wish
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const isIn = parts.some((part) => part.toLowerCase() === words.toLowerCase());
+  return (
+    <Tap
+      accessibilityRole="checkbox"
+      accessibilityLabel={text}
+      aria-checked={isIn}
+      onPress={() =>
+        onChange(
+          (isIn
+            ? parts.filter((part) => part.toLowerCase() !== words.toLowerCase())
+            : [...parts, words]
+          )
+            .join(', ')
+            .slice(0, WISH_MAX_LENGTH),
+        )
+      }
+      style={[styles.idea, { backgroundColor: isIn ? look.button : look.surface }]}
+    >
+      <Icon name={isIn ? 'check' : 'plus'} size={17} tint={isIn ? look.onButton : look.accent} />
+      <Txt size="small" weight="semibold" tone={isIn ? 'onButton' : 'ink'}>
+        {text}
+      </Txt>
+    </Tap>
+  );
+}
+
 const styles = StyleSheet.create({
+  step: { fontVariant: ['tabular-nums'] },
   other: { marginTop: 32, gap: 12 },
-  last: { marginTop: 8, gap: 32 },
+  last: { marginTop: 8, gap: 24 },
+  wishes: { marginTop: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  idea: {
+    height: 42,
+    paddingLeft: 12,
+    paddingRight: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: radius.control,
+  },
 });

@@ -28,12 +28,8 @@ export const app: Readonly<Record<string, string>> = {
   '{count} more days': '{count} और दिन',
   '{count} night': '{count} रात',
   '{count} nights': '{count} रातें',
-  '{count} night stay': 'रास्ते में {count} रात ठहरना',
-  '{count} night stays': 'रास्ते में {count} रातें ठहरना',
   '{count} vote': '{count} वोट',
   '{count} votes': '{count} वोट',
-  '{count} change': '{count} बार बदलना',
-  '{count} changes': '{count} बार बदलना',
   '{count} hour': '{count} घंटा',
   '{count} hours': '{count} घंटे',
   '{count} h': '{count} घंटे',
@@ -227,7 +223,6 @@ export const app: Readonly<Record<string, string>> = {
   'Another amount in rupees': 'रुपये में कोई और रक़म',
   'Anything else?': 'और कुछ?',
   '{plan}, in {month}, for {budget} each.': '{plan}, {month} में, हर व्यक्ति {budget}।',
-  'For {people}': '{people} के लिए',
   'for {likes}': 'पसंद: {likes}',
   'Tell us more, or skip this': 'और बताएँ, या इसे छोड़ दें',
   'Tigers, no flights, not Goa': 'बाघ देखने हैं, फ़्लाइट नहीं, गोवा नहीं',
@@ -238,16 +233,6 @@ export const app: Readonly<Record<string, string>> = {
   Search: 'खोजें',
 
   // The plan as one sentence
-  'With {budget} each for {days} {area} from {city} in {month} for {people} in {hotel}':
-    '{month} में {city} से {days} {area} {people} के लिए {hotel} में, हर व्यक्ति का बजट {budget}',
-  'With {budget} for {days} {area} from {city} in {month} for {people} in {hotel}':
-    '{month} में {city} से {days} {area} {people} के लिए {hotel} में, बजट {budget}',
-  'With {budget} each for {days} {area} from {city} in {month} for {people} in {hotel} for {likes}':
-    '{month} में {city} से {days} {area} {people} के लिए {hotel} में, हर व्यक्ति का बजट {budget} और पसंद {likes}',
-  'With {budget} for {days} {area} from {city} in {month} for {people} in {hotel} for {likes}':
-    '{month} में {city} से {days} {area} {people} के लिए {hotel} में, बजट {budget} और पसंद {likes}',
-  'From {city} to {place} in {month} for {people}': '{month} में {city} से {place} तक {people} के लिए',
-  '{place} for {days} in {month}': '{month} में {days} के लिए {place}',
   anything: 'कुछ भी',
   Anything: 'कुछ भी',
   Change: 'बदलें',
@@ -322,13 +307,9 @@ export const app: Readonly<Record<string, string>> = {
 
   // The list of places
   'Best match first': 'सबसे मेल खाती पहले',
-  'best match first': 'सबसे मेल खाती पहले',
   'Lowest price first': 'सबसे कम दाम पहले',
-  'lowest price first': 'सबसे कम दाम पहले',
   'Shortest way first': 'सबसे छोटा रास्ता पहले',
-  'shortest way first': 'सबसे छोटा रास्ता पहले',
   'Your wishes': 'आपकी पसंद',
-  '{places} in your budget, {order}': 'आपके बजट में {places}, {order}',
   '{places} in your budget': 'आपके बजट में {places}',
   'Which places first?': 'कौन सी जगहें पहले?',
   'Show {count} more': '{count} और दिखाएँ',
@@ -337,7 +318,6 @@ export const app: Readonly<Record<string, string>> = {
   'Nothing fits. {place} is the closest, but it needs {what}.':
     'कुछ मेल नहीं खाता। {place} सबसे क़रीब है, पर उसके लिए {what} चाहिए।',
   'At its best in {month}': '{month} में सबसे अच्छी',
-  'Better in other months': 'दूसरे महीनों में बेहतर',
   'Where are you going?': 'आप कहाँ जा रहे हैं?',
   '{count} places. Type a name or a state': '{count} जगहें। नाम या राज्य लिखें',
   'Fareway does not know this place yet. Try one close to it.':
@@ -364,8 +344,6 @@ export const app: Readonly<Record<string, string>> = {
     'पट्टियाँ दिखाती हैं कि हर महीने कितनी भीड़ होती है। यह हमारा अपना अनुमान है।',
 
   // One trip
-  'Starting {day}': 'शुरुआत {day}',
-  'on any day': 'किसी भी दिन',
   'Which day do you start?': 'आप किस दिन निकलेंगे?',
   'Remind me': 'याद दिलाएँ',
   'Reminder for {title}. You start on {day}': '{title} की याद। आप {day} को निकलेंगे',
@@ -423,9 +401,6 @@ export const app: Readonly<Record<string, string>> = {
     '{month} सबसे अच्छा महीना नहीं है। बेहतर: {months}।',
   'Good to know': 'काम की बात',
   'Compare all routes to {place}': '{place} के सभी रास्तों की तुलना करें',
-  '{left} left from {budget} each': 'हर व्यक्ति के {budget} में से {left} बचेंगे',
-  '{more} over your budget of {budget} each': 'हर व्यक्ति के {budget} के बजट से {more} ज़्यादा',
-  'Per person. {price} for {people}': 'हर व्यक्ति के लिए। {people} के लिए {price}',
   '{hours} each way, {days} there': 'एक तरफ़ {hours}, वहाँ {days}',
   'no time in {place}': '{place} में बिल्कुल समय नहीं',
   'only {days} in {place}': '{place} में सिर्फ़ {days}',
@@ -547,15 +522,12 @@ export const app: Readonly<Record<string, string>> = {
   'Change at {places}.': '{places} पर बदलें।',
   'Route not found': 'रास्ता नहीं मिला',
   'Go back and pick a route from the list.': 'वापस जाएँ और सूची से रास्ता चुनें।',
-  'About {hours}': 'क़रीब {hours}',
-  'no changes': 'बिना बदले',
   '{price} for {people}': '{people} के लिए {price}',
   Good: 'अच्छी बातें',
   'Keep in mind': 'ध्यान रखें',
   'Book it': 'बुक करें',
   'Fareway sells nothing. Prices for {month} can change, so check them on these sites.':
     'Fareway कुछ नहीं बेचता। {month} के दाम बदल सकते हैं, इसलिए इन साइटों पर देख लें।',
-  'Estimate per person. {facts}.': 'हर व्यक्ति का अनुमान। {facts}।',
   '{height} m': '{height} मीटर',
   'Includes time for {nights} in a hotel': 'इसमें होटल में {nights} ठहरने का समय भी है',
   'See where this fare is from': 'देखें कि यह किराया कहाँ से है',
@@ -612,12 +584,9 @@ export const app: Readonly<Record<string, string>> = {
 
   // Saved trips
   'Try again': 'फिर कोशिश करें',
-  'Nothing here yet. Open a route and tap Save to keep it.':
-    'अभी यहाँ कुछ नहीं है। कोई रास्ता खोलें और उसे रखने के लिए सेव दबाएँ।',
   'This route is not in Fareway any more.': 'यह रास्ता अब Fareway में नहीं है।',
   Remove: 'हटाएँ',
-  Save: 'सेव करें',
-  Saved: 'सेव है',
+  Saved: 'सेव',
   'Save this route': 'यह रास्ता सेव करें',
   'Saved. Tap to remove': 'सेव है। हटाने के लिए दबाएँ',
   'This trip can not be saved': 'यह यात्रा सेव नहीं हो सकती',
@@ -724,7 +693,6 @@ export const app: Readonly<Record<string, string>> = {
 
   'Account and settings': 'खाता और सेटिंग',
   Settings: 'सेटिंग',
-  'Find a route': 'रास्ता ढूँढें',
   Language: 'भाषा',
   'Sign in': 'साइन इन करें',
   'Sign up': 'खाता बनाएँ',
@@ -864,4 +832,57 @@ export const app: Readonly<Record<string, string>> = {
   'The climate tables of Wikipedia, CC BY-SA 4.0': 'Wikipedia की मौसम तालिकाएँ, CC BY-SA 4.0',
   'OpenStreetMap contributors, ODbL': 'OpenStreetMap contributors, ODbL',
   'Lucide, ISC License': 'Lucide, ISC License',
+
+  // The bar with the main pages
+  Plan: 'योजना',
+  Explore: 'घूमें',
+
+  // Looking around
+  'Where to?': 'कहाँ जाना है?',
+  'Goa, Kerala, Himachal': 'गोवा, केरल, हिमाचल',
+  All: 'सब',
+  'Good now': 'अभी अच्छा',
+  'See all': 'सब देखें',
+  'All {count}': 'सभी {count}',
+
+  // Small buttons and short facts
+  'Choosing your trips': 'आपकी यात्राएँ चुन रहे हैं',
+  'Lowest price': 'सबसे कम दाम',
+  'Shortest way': 'सबसे छोटा रास्ता',
+  'From {place}': '{place} से',
+  'Pick the start day': 'शुरू का दिन चुनें',
+  'Starts {day}': '{day} से शुरू',
+  'each way': 'एक तरफ़',
+  'one way': 'एक तरफ़',
+  'at the place': 'वहाँ पर',
+  'in {month}': '{month} में',
+  'in {days}': '{days} में',
+  'of {budget} each': 'हर व्यक्ति के {budget} में से',
+  'estimate per person': 'हर व्यक्ति का अनुमान',
+  change: 'बार बदलना',
+  changes: 'बार बदलना',
+  'night stay': 'रात ठहरना',
+  'night stays': 'रातें ठहरना',
+  'Which routes first?': 'पहले कौन से रास्ते?',
+  'One less': 'एक कम',
+  'One more': 'एक और',
+  Winter: 'सर्दी',
+  Summer: 'गर्मी',
+  Monsoon: 'बरसात',
+  Autumn: 'पतझड़',
+
+  // Ideas for the last question. The app reads them in Hindi too.
+  'No flights': 'फ़्लाइट नहीं',
+  'No crowds': 'भीड़ नहीं',
+  'Not much walking': 'कम पैदल चलना',
+  'Cool weather': 'ठंडी जगह',
+  Trekking: 'ट्रेकिंग',
+  Tigers: 'बाघ',
+
+  // Saved trips
+  Today: 'आज',
+  'Nothing saved yet': 'अभी कुछ सेव नहीं है',
+  'Open a route and tap the heart. It stays here, on all your devices.':
+    'कोई रास्ता खोलें और दिल पर टैप करें। वह यहाँ रहेगा, आपके हर फ़ोन और कंप्यूटर पर।',
+  'Look at places': 'जगहें देखें',
 };

@@ -9,8 +9,10 @@ import { t } from '@/i18n';
 import { addDays, dayText, holidaysIn, hourText, WEEKDAYS, weekdayOf } from '@/lib/dates';
 import type { Day } from '@/lib/dates';
 import { rangeText } from '@/lib/trip';
-import { ease, looks } from '@/theme';
+import { color, ease, looks } from '@/theme';
 
+import { Icon, modeIcon } from './Icon';
+import type { IconName } from './Icon';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
 
@@ -19,6 +21,13 @@ const SLOT_NAMES: Record<SlotTime, string> = {
   afternoon: 'Afternoon',
   day: 'All day',
   evening: 'Evening',
+};
+
+const SLOT_ICONS: Record<SlotTime, IconName> = {
+  morning: 'sunrise',
+  afternoon: 'sun',
+  day: 'sun',
+  evening: 'moon',
 };
 
 /** So many days show at once. The rest comes after a tap. */
@@ -86,22 +95,39 @@ export function DayList({ plan, trip, from, start }: Props) {
           }
           style={styles.day}
         >
-          <Title days={days} start={start} />
-          {rowsOf(days[0], trip, from).map(({ time, text, detail }) => (
-            <View key={time + text} style={styles.row}>
-              <Txt size="small" tone="soft" style={styles.time}>
-                {time}
-              </Txt>
-              <Txt style={styles.text}>
-                {text}
-                {detail !== '' && (
-                  <Txt size="small" tone="soft">
-                    {`  ${detail}`}
-                  </Txt>
-                )}
-              </Txt>
+          <View style={styles.rail}>
+            <View style={styles.number}>
+              {days[0].number === 0 ? (
+                <Icon name="moon" size={17} tint={color.white} />
+              ) : (
+                <Txt size="small" weight="bold" allowFontScaling={false} style={styles.onNumber}>
+                  {numberOf(days)}
+                </Txt>
+              )}
             </View>
-          ))}
+            {index < shown.length - 1 && <View style={styles.road} />}
+          </View>
+          <View style={styles.inside}>
+            <Title days={days} start={start} />
+            {rowsOf(days[0], trip, from).map(({ icon, time, text, detail }) => (
+              <View key={time + text} style={styles.row}>
+                <View style={styles.icon}>
+                  <Icon name={icon} size={19} tint={looks.paper.soft} />
+                </View>
+                <View style={styles.text}>
+                  <Txt size="small" tone="soft">
+                    {time}
+                  </Txt>
+                  <Txt>{text}</Txt>
+                  {detail !== '' && (
+                    <Txt size="small" tone="soft">
+                      {detail}
+                    </Txt>
+                  )}
+                </View>
+              </View>
+            ))}
+          </View>
         </Animated.View>
       ))}
       {shown.length < groups.length && (
@@ -113,6 +139,12 @@ export function DayList({ plan, trip, from, start }: Props) {
       )}
     </View>
   );
+}
+
+/** The number in the circle. */
+function numberOf(days: readonly PlannedDay[]): string {
+  const [first, last] = [days[0].number, days[days.length - 1].number];
+  return first === last ? String(first) : `${first}–${last}`;
 }
 
 function Title({ days, start }: { days: readonly PlannedDay[]; start: Day | null }) {
@@ -142,37 +174,58 @@ function Title({ days, start }: { days: readonly PlannedDay[]; start: Day | null
 
 /** Everything of one day in the order in which it happens. */
 function rowsOf(day: PlannedDay, trip: BudgetTrip, from: string) {
-  const at = (hour: number | undefined, text: string) =>
+  const wayIcon = modeIcon(trip.mode);
+  const at = (hour: number | undefined, icon: IconName, text: string) =>
     hour === undefined
       ? []
-      : [{ time: t('about {time}', { time: hourText(hour) }), text, detail: '' }];
+      : [{ icon, time: t('about {time}', { time: hourText(hour) }), text, detail: '' }];
   const place = t(trip.place.name);
   const rows = [
-    ...at(day.leavesAt, t('Leave {place}', { place: from })),
-    ...at(day.arrivesAt, t('Arrive in {place}', { place })),
+    ...at(day.leavesAt, wayIcon, t('Leave {place}', { place: from })),
+    ...at(day.arrivesAt, 'pin', t('Arrive in {place}', { place })),
     ...day.slots.map((slot) => ({
+      icon: SLOT_ICONS[slot.when],
       time: t(SLOT_NAMES[slot.when]),
       text: slotText(slot),
       detail: slot.visit && slot.visit !== 'rest' ? closedText(slot.visit) : '',
     })),
-    ...at(day.leavesBackAt, t('Start back')),
-    ...at(day.homeAt, t('Home')),
+    ...at(day.leavesBackAt, wayIcon, t('Start back')),
+    ...at(day.homeAt, 'home', t('Home')),
   ];
   // Only a long train or bus ride leaves a day without anything else.
-  return rows.length > 0 ? rows : [{ time: t('All day'), text: t('On the way'), detail: '' }];
+  return rows.length > 0
+    ? rows
+    : [{ icon: wayIcon, time: t('All day'), text: t('On the way'), detail: '' }];
 }
 
+const NUMBER = 34;
+
 const styles = StyleSheet.create({
-  day: {
-    paddingVertical: 14,
-    gap: 6,
-    borderBottomWidth: 1,
-    borderBottomColor: looks.paper.line,
+  day: { flexDirection: 'row', gap: 14 },
+  rail: { width: NUMBER, alignItems: 'center' },
+  number: {
+    minWidth: NUMBER,
+    height: NUMBER,
+    paddingHorizontal: 5,
+    borderRadius: NUMBER / 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: color.green,
   },
-  title: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 12 },
+  onNumber: { color: color.white, fontVariant: ['tabular-nums'] },
+  // It leads from one day to the next.
+  road: { flex: 1, width: 2, backgroundColor: looks.paper.line },
+  inside: { flex: 1, paddingBottom: 26, gap: 12 },
+  title: {
+    minHeight: NUMBER,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
   date: { flexShrink: 1, textAlign: 'right' },
-  row: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
-  time: { width: 88 },
+  row: { flexDirection: 'row', gap: 12 },
+  icon: { width: 20, paddingTop: 2, alignItems: 'center' },
   text: { flex: 1 },
-  more: { minHeight: 52, justifyContent: 'center', alignSelf: 'flex-start' },
+  more: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
 });

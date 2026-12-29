@@ -13,11 +13,13 @@ interface Props {
   photo: Photo;
   /** large is for a photo as wide as the page. */
   size?: 'small' | 'large';
+  /** For a box that grows. The phone would load the photo again for each new size. */
+  isGrowing?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
 /** A photo that fills its box. Until it is there, the box has the main colour of the photo. */
-export function Picture({ photo, size = 'small', style }: Props) {
+export function Picture({ photo, size = 'small', isGrowing = false, style }: Props) {
   const large = size === 'large' && photo.large;
   const [failed, setFailed] = useState(0);
   return (
@@ -34,7 +36,8 @@ export function Picture({ photo, size = 'small', style }: Props) {
         onError={() => {
           if (failed < MAX_TRIES) setTimeout(() => setFailed(failed + 1), WAIT_MS * 2 ** failed);
         }}
-        transition={260}
+        allowDownscaling={!isGrowing}
+        transition={isGrowing ? 0 : 260}
         style={styles.image}
       />
     </View>

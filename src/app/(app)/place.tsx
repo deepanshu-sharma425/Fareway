@@ -5,12 +5,13 @@ import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { CityNames } from '@/components/CityNames';
 import { Field } from '@/components/Field';
+import { Icon } from '@/components/Icon';
 import { NearCity } from '@/components/NearCity';
 import { Options } from '@/components/Options';
 import { Question, SignPage, WayBack } from '@/components/Page';
 import { Tap } from '@/components/Tap';
 import { TravelLine } from '@/components/TravelLine';
-import { START_QUESTION } from '@/components/TripBlanks';
+import { START_QUESTION } from '@/components/PlanChips';
 import { Txt } from '@/components/Txt';
 import { findCity } from '@/data/network';
 import type { Place } from '@/engine/types';
@@ -21,6 +22,7 @@ import { PLACE_MAX_LENGTH } from '@/lib/place';
 import type { PlaceResult } from '@/lib/place';
 import { hasServer } from '@/lib/server';
 import { setStart, useStart } from '@/lib/start';
+import { thisMonth } from '@/lib/trip';
 import { useSession } from '@/session/SessionProvider';
 
 /** An AI needs a few letters to work with. */
@@ -29,7 +31,11 @@ const MIN_LENGTH = 3;
 /** Every town in our list comes up while the person types. For any other place, the AI helps. */
 export default function TypePlace() {
   /** Set when another page asked for the city. That page opens again after the answer. */
-  const { change } = useLocalSearchParams<{ change?: string }>();
+  const { change, to } = useLocalSearchParams<{
+    change?: string;
+    /** A place that the person wants to go to. The ways there open after the answer. */
+    to?: string;
+  }>();
   const navigation = useNavigation();
   const start = useStart();
   const { request } = useSession();
@@ -56,7 +62,12 @@ export default function TypePlace() {
     if (!navigation.isFocused()) return;
     setStart(city.id);
     if (change && router.canGoBack()) router.back();
-    else router.replace({ pathname: '/plan', params: { from: city.id } });
+    else if (to) {
+      router.replace({
+        pathname: '/routes',
+        params: { from: city.id, to, month: thisMonth(), travellers: 1 },
+      });
+    } else router.replace({ pathname: '/plan', params: { from: city.id } });
   }
 
   async function askAi() {
@@ -89,6 +100,7 @@ export default function TypePlace() {
       <Question title={START_QUESTION} />
       <Field
         label="City, town or village in India"
+        icon={<Icon name="search" />}
         autoFocus
         value={text}
         onChangeText={edit}
@@ -109,6 +121,7 @@ export default function TypePlace() {
               value: id,
               name: t(name),
               detail: state === name ? undefined : t(state),
+              icon: 'pin' as const,
             }))}
             onSelect={(id) => {
               const city = findCity(id);
@@ -134,7 +147,7 @@ export default function TypePlace() {
       {!isAnswered && !canAsk && typed.length >= MIN_LENGTH && matches.length === 0 && (
         <Txt style={styles.answer}>We do not know this place. Type the nearest city.</Txt>
       )}
-      {change && typed === '' && (
+      {(change || to) && typed === '' && (
         <View style={styles.matches}>
           <CityNames label={START_QUESTION} cities={POPULAR} selected={start} onSelect={choose} />
         </View>
@@ -183,7 +196,7 @@ function Answer({ result, onStart }: { result: PlaceResult; onStart: (city: Plac
 }
 
 const styles = StyleSheet.create({
-  matches: { marginTop: 8 },
+  matches: { marginTop: 20 },
   ask: { minHeight: 56, justifyContent: 'center' },
   asking: { gap: 16 },
   answer: { marginTop: 24 },

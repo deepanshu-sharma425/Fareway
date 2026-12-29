@@ -9,9 +9,20 @@ import Animated, {
 
 import type { Reason } from '@/engine/reasons';
 import { t } from '@/i18n';
-import { color, ease, looks } from '@/theme';
+import { color, ease, looks, radius } from '@/theme';
 
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
 import { Txt } from './Txt';
+
+const ICONS: Record<Reason['kind'], IconName> = {
+  wishes: 'heart',
+  words: 'search',
+  weather: 'sun',
+  time: 'clock',
+  company: 'users',
+  money: 'wallet',
+};
 
 /** In words too, so nobody has to read the length of a line. */
 const wordFor = (score: number) =>
@@ -26,15 +37,23 @@ export function Reasons({ reasons }: { reasons: readonly Reason[] }) {
           key={kind}
           accessible
           accessibilityLabel={`${t(title)}, ${t(wordFor(score))}. ${text}`}
+          style={styles.reason}
         >
-          <View style={styles.titles}>
-            <Txt weight="bold">{title}</Txt>
-            <Txt size="small" tone={score < 0.35 ? 'red' : 'soft'}>
-              {wordFor(score)}
-            </Txt>
+          <View style={styles.icon}>
+            <Icon name={ICONS[kind]} size={21} tint={looks.paper.accent} />
           </View>
-          <Line score={score} delay={index * 70} />
-          <Txt style={styles.text}>{text}</Txt>
+          <View style={styles.texts}>
+            <View style={styles.titles}>
+              <Txt weight="bold">{title}</Txt>
+              <Txt size="small" weight="semibold" tone={score < 0.35 ? 'red' : 'accent'}>
+                {wordFor(score)}
+              </Txt>
+            </View>
+            <Txt size="small" tone="soft">
+              {text}
+            </Txt>
+            <Line score={score} delay={index * 70} />
+          </View>
         </View>
       ))}
     </View>
@@ -55,9 +74,29 @@ function Line({ score, delay }: { score: number; delay: number }) {
 }
 
 const styles = StyleSheet.create({
-  reasons: { gap: 18 },
-  titles: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  track: { height: 4, marginTop: 4, backgroundColor: looks.paper.line },
-  line: { height: 4, backgroundColor: color.green },
-  text: { marginTop: 6 },
+  reasons: { gap: 20 },
+  reason: { flexDirection: 'row', gap: 14 },
+  icon: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: looks.paper.surface,
+  },
+  texts: { flex: 1 },
+  titles: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'baseline',
+    gap: 12,
+  },
+  track: {
+    height: 5,
+    marginTop: 8,
+    borderRadius: 2.5,
+    overflow: 'hidden',
+    backgroundColor: looks.paper.line,
+  },
+  line: { height: 5, borderRadius: 2.5, backgroundColor: color.green },
 });

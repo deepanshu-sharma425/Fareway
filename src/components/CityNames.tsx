@@ -3,9 +3,10 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import type { Place } from '@/engine/types';
 import { t } from '@/i18n';
-import { ease } from '@/theme';
+import { ease, radius } from '@/theme';
 
-import { ChosenDot } from './Options';
+import { Icon } from './Icon';
+import { useLook } from './Look';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
 
@@ -17,8 +18,9 @@ interface Props {
   onSelect: (city: Place) => void;
 }
 
-/** Many short answers: the names run on like words in a text, so they all fit on one page. */
+/** Many short answers as small buttons, so they all fit on one page. */
 export function CityNames({ label, cities, selected, onSelect }: Props) {
+  const look = useLook();
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={t(label)} style={styles.names}>
       {cities.map((city, index) => {
@@ -27,19 +29,20 @@ export function CityNames({ label, cities, selected, onSelect }: Props) {
           <Animated.View
             key={city.id}
             entering={FadeInDown.duration(420)
-              .delay(120 + index * 24)
+              .delay(120 + index * 20)
               .easing(ease)}
           >
             <Tap
               accessibilityRole="radio"
+              accessibilityLabel={city.name}
               aria-checked={isSelected}
               onPress={() => onSelect(city)}
-              style={styles.name}
+              style={[styles.name, { backgroundColor: isSelected ? look.button : look.surface }]}
             >
-              <Txt weight="bold" tone={isSelected ? 'accent' : 'ink'} style={styles.text}>
+              {isSelected && <Icon name="pin" size={18} tint={look.onButton} />}
+              <Txt weight="semibold" tone={isSelected ? 'onButton' : 'ink'}>
                 {city.name}
               </Txt>
-              {isSelected && <ChosenDot />}
             </Tap>
           </Animated.View>
         );
@@ -49,7 +52,13 @@ export function CityNames({ label, cities, selected, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  names: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 22 },
-  name: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  text: { fontSize: 25, lineHeight: 32, letterSpacing: -0.4 },
+  names: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  name: {
+    height: 46,
+    paddingHorizontal: 16,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderRadius: radius.control,
+  },
 });

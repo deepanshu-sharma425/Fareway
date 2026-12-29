@@ -17,6 +17,7 @@ app, the settings, the commands and where things are.
 | Extra | Day plan, crowds, votes, Hindi, new password         | Done on 28 December 2026, with real emails by Brevo |
 | Extra | Updates inside the app, with a message (user's wish) | Done on 28 December 2026                            |
 | 5     | APK, README, GitHub Actions, demo script             | Done on 28 December 2026                            |
+| Extra | New look with tabs and photos first (user's wish)    | Done on 29 December 2026                            |
 
 ## Decisions about the engine
 
@@ -103,7 +104,7 @@ app, the settings, the commands and where things are.
   stays readable, and a missing text shows English. A test reads the code and all the data, and fails
   when a text has no Hindi one.
 - **`Txt` translates by itself.** Only texts with a value in them need `t()`. A sentence with blanks is one
-  text, because Hindi has another order: "{month} में {city} से {days}".
+  text, because Hindi has another order: "{place} के सभी रास्तों की तुलना करें".
 - **The Hindi texts load only for people who read them,** about 340 KB.
 - **The server speaks English,** and the app translates its messages. The AI writes its reasons in English,
   so in Hindi the app shows its own reason.
@@ -126,13 +127,30 @@ app, the settings, the commands and where things are.
 
 ## Decisions about the app
 
-- **Look.** The user wants it minimal, with animations, and not like something an AI made. So every
-  question is a green Indian highway sign, and every result has the photo of the place above a sign. No
-  pills, shadows or gradients. The dashed yellow line, the sentence you fill in and the travelling dot
-  carry the design. Texts are short and in simple English.
+- **Look.** The user wants it minimal, with animations, and not like something an AI made. Everything
+  that asks something is a green Indian highway sign with yellow, and every result lies on white paper
+  below a real photo. The dashed yellow line, the line with stops and the travelling dot carry the design.
+  Texts are short and in simple English.
+- **A bigger look on 29 December 2026** (the user's wish, with ideas from other apps). It replaces the
+  older rule of no round corners and no shadows:
+  - **Three tabs** (`TabBar`): Plan, Explore and Saved. At the bottom of a phone, near the thumb, as most
+    travel apps have them, and in the top bar on a computer. Only the three main pages show them.
+  - **Photos first.** The photos of a place turn like pages (`Gallery`), and a computer shows three at
+    once. The first page and the sign-in page show a place that is good this month, a new one each day
+    (`src/lib/cover.ts`). The first page still asks only one question.
+  - **Answers are tiles with a drawing** (`Options`), and later small buttons in one row (`Chip`). They replace
+    the long sentence with coloured words, which took many lines above the results.
+  - **The price and Book it stay at the bottom of a trip** on a phone, and the bar at the top stays too, with
+    the way back.
+  - **The parts of a trip have drawings:** three facts, a bar for the budget, and a line through the days.
+  - **While the AI chooses,** photos of the places that it chooses from go by.
+  - The round corners, the shadow and the heights of the bars are in `src/theme.ts`.
+- **All of it came as an update inside the app.** It needed no new native parts, so gradients are
+  `backgroundImage` and swipes are scroll views.
 - **The top bar is small** (the user's wish, 28 December 2026): the logo in place of the name, and one
   yellow circle with the first letter of the person. It opens the settings, and the language is there.
   People without an account have no settings, so the sign-in and the vote page keep a short switch.
+- **Explore works without a starting city.** The app asks for it when someone taps a place, and never guesses.
 - **Ideas from travel sites** (27 December 2026, looked at Holidify, Headout, Thrillophilia, Lonely
   Planet, Airbnb and Google Travel): large real photos, a price on every result, price and hours on the
   sort tabs, tabs with icons for the kind of place, things to see, the best months, and links to the

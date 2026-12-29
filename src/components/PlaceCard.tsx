@@ -23,13 +23,16 @@ import { readWishes } from '@/lib/matches';
 import { planParams } from '@/lib/plan';
 import type { Plan } from '@/lib/plan';
 import { daysText, hoursText, MONTH_NAMES, wayText } from '@/lib/trip';
-import { color, ease, looks, WIDE } from '@/theme';
+import { color, ease, looks, radius, WIDE } from '@/theme';
 
 import { Count } from './Count';
+import { weatherIcon } from './drawings';
 import { Icon, modeIcon } from './Icon';
+import type { IconName } from './Icon';
 import { OnSign } from './Look';
 import { leaveFrom } from './photoMove';
 import { Picture } from './Picture';
+import { Shade } from './Shade';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
 
@@ -43,6 +46,24 @@ export function PlaceGrid({ children }: { children: ReactNode }) {
   return <View style={styles.grid}>{children}</View>;
 }
 
+/** What a trip has left from the budget, on a ground of its own. */
+export function MoneyTag({ moneyLeft }: { moneyLeft: number }) {
+  const isFine = moneyLeft >= 0;
+  return (
+    <View style={[styles.money, !isFine && styles.moneyOver]}>
+      <Txt
+        size="small"
+        weight="bold"
+        tone={isFine ? 'accent' : 'red'}
+        numberOfLines={1}
+        style={styles.tabular}
+      >
+        {moneyText(moneyLeft)}
+      </Txt>
+    </View>
+  );
+}
+
 interface Props {
   trip: BudgetTrip;
   plan: Plan;
@@ -51,14 +72,17 @@ interface Props {
   /** Why this place. */
   text: string;
   tag?: string | null;
+  /** Half as wide and without the reason, for a long list. */
+  compact?: boolean;
   /** Only for looking at. Someone without an account can't open the page of a trip. */
   still?: boolean;
   /** More below the card, such as a button to vote. */
   children?: ReactNode;
 }
 
-/** One place that a person can afford: its photo, the price on a road sign, and the way there. */
-export function PlaceCard({ trip, plan, index, text, tag, still = false, children }: Props) {
+/** One place that a person can afford: its photo with the price on it, and the way there. */
+export function PlaceCard(props: Props) {
+  const { trip, plan, index, text, tag, compact = false, still = false, children } = props;
   const isWide = useWindowDimensions().width >= WIDE;
   const { place, mode, cost, moneyLeft, daysThere, there } = trip;
   const name = t(place.name);
@@ -92,7 +116,11 @@ export function PlaceCard({ trip, plan, index, text, tag, still = false, childre
         .easing(ease)}
       exiting={FadeOut.duration(160)}
       layout={LinearTransition.duration(420).easing(ease)}
-      style={[styles.cell, isWide && styles.third]}
+      style={[
+        styles.cell,
+        compact && styles.half,
+        isWide && (compact ? styles.quarter : styles.third),
+      ]}
     >
       <Link
         href={{ pathname: '/trip', params: { ...planParams(plan), to: place.id } }}
@@ -120,10 +148,11 @@ export function PlaceCard({ trip, plan, index, text, tag, still = false, childre
           onHoverIn={() => zoomTo(1.05)}
           onHoverOut={() => zoomTo(1)}
         >
-          <View ref={photoRef} style={styles.photo}>
+          <View ref={photoRef} style={[styles.photo, compact && styles.square]}>
             <Animated.View style={[StyleSheet.absoluteFill, zoom]}>
               <Picture photo={PLACE_PHOTOS[place.id]} style={StyleSheet.absoluteFill} />
             </Animated.View>
+            <Shade at="bottom" size="70%" />
             {tag && (
               <Animated.View
                 key={tag}
@@ -136,42 +165,48 @@ export function PlaceCard({ trip, plan, index, text, tag, still = false, childre
               </Animated.View>
             )}
             <OnSign>
-              <View style={styles.price}>
-                <Count
-                  value={cost}
-                  format={formatRupees}
-                  size="title"
-                  weight="bold"
-                  style={styles.tabular}
-                />
-                <Txt size="small" tone="soft">
-                  per person
-                </Txt>
+              <View style={[styles.onPhoto, compact && styles.stacked]}>
+                <View style={styles.names}>
+                  <Txt
+                    size={compact ? 'body' : 'title'}
+                    weight="bold"
+                    numberOfLines={compact ? 1 : 2}
+                    style={!compact && styles.name}
+                  >
+                    {name}
+                  </Txt>
+                  {!compact && state !== '' && (
+                    <Txt size="small" numberOfLines={1}>
+                      {state}
+                    </Txt>
+                  )}
+                </View>
+                <View style={!compact && styles.price}>
+                  <Count
+                    value={cost}
+                    format={formatRupees}
+                    size={compact ? 'body' : 'title'}
+                    weight="bold"
+                    style={styles.tabular}
+                  />
+                  {!compact && <Txt size="small">per person</Txt>}
+                </View>
               </View>
             </OnSign>
           </View>
-          <View style={styles.line}>
-            <Txt size="title" weight="bold" numberOfLines={1} style={styles.name}>
-              {name}
-              {state !== '' && <Txt tone="soft">{`  ${state}`}</Txt>}
-            </Txt>
-            <Txt
-              weight="semibold"
-              tone={moneyLeft >= 0 ? 'accent' : 'red'}
-              style={[styles.tabular, styles.money]}
-            >
-              {moneyText(moneyLeft)}
-            </Txt>
-          </View>
-          <Txt style={styles.text}>{text}</Txt>
           <View style={styles.facts}>
-            <Icon name={modeIcon(mode)} size={19} tint={looks.paper.soft} />
-            <Txt size="small" tone="soft" style={styles.fact}>
-              {[way, stay, goodText && t(goodText, { month: t(month.slice(0, 3)) }), isFull]
-                .filter(Boolean)
-                .join(', ')}
-            </Txt>
+            <Fact icon={modeIcon(mode)} text={compact ? hoursText(there.totals.hours) : way} />
+            {!compact && <Fact icon="calendar" text={stay} />}
+            {!compact && isFull && <Fact icon="users" text={isFull} />}
+            {!compact && goodText && (
+              <Fact
+                icon={weatherIcon(place, plan.month)}
+                text={t(goodText, { month: t(month.slice(0, 3)) })}
+              />
+            )}
+            <MoneyTag moneyLeft={moneyLeft} />
           </View>
+          {!compact && <Txt style={styles.text}>{text}</Txt>}
         </Tap>
       </Link>
       {children}
@@ -179,42 +214,71 @@ export function PlaceCard({ trip, plan, index, text, tag, still = false, childre
   );
 }
 
+const Fact = ({ icon, text }: { icon: IconName; text: string }) => (
+  <View style={styles.fact}>
+    <Icon name={icon} size={17} tint={looks.paper.soft} />
+    <Txt size="small" tone="soft">
+      {text}
+    </Txt>
+  </View>
+);
+
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -14, rowGap: 36 },
-  cell: { width: '100%', paddingHorizontal: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -8, rowGap: 32 },
+  cell: { width: '100%', paddingHorizontal: 8 },
+  half: { width: '50%', marginBottom: -8 },
   third: { width: '33.333%' },
-  photo: { aspectRatio: 3 / 2, overflow: 'hidden' },
+  quarter: { width: '25%' },
+  photo: {
+    aspectRatio: 4 / 3,
+    overflow: 'hidden',
+    justifyContent: 'flex-end',
+    borderRadius: radius.photo,
+  },
+  square: { aspectRatio: 0.9 },
   tag: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    paddingVertical: 5,
+    top: 14,
+    left: 14,
+    paddingVertical: 4,
     paddingHorizontal: 12,
+    borderRadius: radius.tag,
     backgroundColor: color.yellow,
   },
-  price: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    paddingTop: 7,
-    paddingBottom: 5,
-    paddingHorizontal: 12,
+  onPhoto: {
+    paddingHorizontal: 18,
+    paddingBottom: 14,
     flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: 7,
-    backgroundColor: color.green,
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: 16,
   },
-  line: {
+  stacked: {
+    paddingHorizontal: 14,
+    paddingBottom: 11,
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 0,
+  },
+  names: { flexShrink: 1 },
+  name: { fontSize: 26, lineHeight: 32 },
+  price: { flexShrink: 0, alignItems: 'flex-end' },
+  tabular: { fontVariant: ['tabular-nums'] },
+  money: {
+    paddingVertical: 3,
+    paddingHorizontal: 9,
+    borderRadius: radius.tag,
+    backgroundColor: looks.paper.chosen,
+  },
+  moneyOver: { backgroundColor: '#FBE9E7' },
+  facts: {
     marginTop: 12,
     flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    gap: 12,
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: 14,
+    rowGap: 8,
   },
-  name: { flexShrink: 1 },
-  tabular: { fontVariant: ['tabular-nums'] },
-  money: { flexShrink: 0 },
-  text: { marginTop: 2 },
-  facts: { marginTop: 8, flexDirection: 'row', gap: 8 },
-  fact: { flexShrink: 1 },
+  fact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  text: { marginTop: 8 },
 });

@@ -4,11 +4,12 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { messageOf } from '@/lib/api';
-import { useStart } from '@/lib/start';
 import { useSession } from '@/session/SessionProvider';
-import { looks } from '@/theme';
+import { looks, radius } from '@/theme';
 
 import { Avatar } from './Avatar';
+import { Icon } from './Icon';
+import type { IconName } from './Icon';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Sheet } from './Sheet';
 import { Tap } from './Tap';
@@ -16,7 +17,6 @@ import { Txt } from './Txt';
 
 export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, signOut, deleteAccount } = useSession();
-  const start = useStart();
   const [isSure, setIsSure] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
@@ -27,7 +27,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
     onClose();
   }
 
-  function openPage(path: '/saved' | '/compare' | '/privacy') {
+  function openPage(path: '/about' | '/privacy') {
     close();
     router.push(path);
   }
@@ -45,40 +45,26 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Sheet open={open} title="Settings" onClose={close}>
       <View style={styles.person}>
-        <Avatar name={user?.name ?? ''} size={44} />
+        <Avatar name={user?.name ?? ''} size={52} />
         <View style={styles.names}>
           <Txt weight="bold">{user?.name}</Txt>
-          <Txt tone="soft" numberOfLines={1}>
+          <Txt size="small" tone="soft" numberOfLines={1}>
             {user?.email}
           </Txt>
         </View>
       </View>
 
-      <View style={styles.actions}>
-        <Tap accessibilityRole="link" onPress={() => openPage('/saved')} style={styles.action}>
-          <Txt weight="semibold" tone="accent">
-            Saved trips
-          </Txt>
-        </Tap>
-        {start && (
-          <Tap accessibilityRole="link" onPress={() => openPage('/compare')} style={styles.action}>
-            <Txt weight="semibold" tone="accent">
-              Find a route
-            </Txt>
-          </Tap>
-        )}
-        <View style={styles.language}>
+      <View style={styles.rows}>
+        <View style={styles.row}>
+          <Icon name="languages" tint={looks.paper.accent} />
           <Txt weight="semibold">Language</Txt>
           <LanguageSwitch />
         </View>
-        <Tap accessibilityRole="link" onPress={() => openPage('/privacy')} style={styles.action}>
-          <Txt weight="semibold">Privacy</Txt>
-        </Tap>
-        <Tap onPress={signOut} style={styles.action}>
-          <Txt weight="semibold">Sign out</Txt>
-        </Tap>
+        <Row icon="info" name="What Fareway does" isLink onPress={() => openPage('/about')} />
+        <Row icon="shield" name="Privacy" isLink onPress={() => openPage('/privacy')} />
+        <Row icon="signOut" name="Sign out" onPress={signOut} />
         {isSure ? (
-          <Animated.View entering={FadeIn.duration(240)}>
+          <Animated.View entering={FadeIn.duration(240)} style={styles.sure}>
             <Txt>This deletes your account and your saved trips. You can not undo it.</Txt>
             <View style={styles.choice}>
               <Tap onPress={remove} disabled={busy} aria-busy={busy} style={styles.action}>
@@ -97,22 +83,55 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
             )}
           </Animated.View>
         ) : (
-          <Tap onPress={() => setIsSure(true)} style={styles.action}>
-            <Txt weight="semibold" tone="red">
-              Delete account
-            </Txt>
-          </Tap>
+          <Row icon="trash" name="Delete account" isRed onPress={() => setIsSure(true)} />
         )}
       </View>
     </Sheet>
   );
 }
 
+interface RowProps {
+  icon: IconName;
+  name: string;
+  /** Opens a page. */
+  isLink?: boolean;
+  isRed?: boolean;
+  onPress: () => void;
+}
+
+function Row({ icon, name, isLink = false, isRed = false, onPress }: RowProps) {
+  const { accent, red, soft } = looks.paper;
+  return (
+    <Tap accessibilityRole={isLink ? 'link' : 'button'} onPress={onPress} style={styles.row}>
+      <Icon name={icon} tint={isRed ? red : accent} />
+      <Txt weight="semibold" tone={isRed ? 'red' : 'ink'} style={styles.names}>
+        {name}
+      </Txt>
+      {isLink && <Icon name="chevronRight" size={20} tint={soft} />}
+    </Tap>
+  );
+}
+
 const styles = StyleSheet.create({
-  person: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 4 },
+  person: {
+    padding: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    borderRadius: radius.tile,
+    backgroundColor: looks.paper.surface,
+  },
   names: { flex: 1 },
-  actions: { marginTop: 16, paddingTop: 8, borderTopWidth: 1, borderTopColor: looks.paper.line },
-  action: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
-  language: { flexDirection: 'row', alignItems: 'center' },
+  rows: { marginTop: 8 },
+  row: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  sure: {
+    marginTop: 4,
+    paddingTop: 16,
+    paddingBottom: 6,
+    paddingHorizontal: 18,
+    borderRadius: radius.tile,
+    backgroundColor: '#FBE9E7',
+  },
+  action: { minHeight: 48, justifyContent: 'center' },
   choice: { flexDirection: 'row', gap: 32 },
 });

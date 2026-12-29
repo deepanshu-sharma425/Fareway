@@ -31,6 +31,10 @@ export const dateOf = (day: Day) => toDate(day).getUTCDate();
 export const addDays = (day: Day, count: number) =>
   toDay(new Date(toDate(day).getTime() + count * DAY_MS));
 
+/** How many days the second day is after the first one. */
+export const daysBetween = (first: Day, last: Day) =>
+  Math.round((toDate(last).getTime() - toDate(first).getTime()) / DAY_MS);
+
 /** Today where the person is. */
 export function today(now = new Date()): Day {
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;

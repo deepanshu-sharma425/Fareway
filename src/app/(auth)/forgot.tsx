@@ -191,7 +191,7 @@ export default function ForgotPassword() {
 }
 
 const styles = StyleSheet.create({
-  form: { width: '100%', maxWidth: 440, marginTop: 12, gap: 24 },
+  form: { width: '100%', maxWidth: 440, marginTop: 12, gap: 20 },
   other: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 32 },
   link: { minHeight: 48, justifyContent: 'center', alignSelf: 'flex-start' },
 });

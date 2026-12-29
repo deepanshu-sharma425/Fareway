@@ -95,7 +95,11 @@ export function Calendar({ selected, month, onSelect }: Props) {
               onPress={() => onSelect(day)}
               style={styles.day}
             >
-              <View style={[styles.circle, isSelected && styles.selected]}>
+              {/* A new view, because Android forgets the round corners when a colour comes later. */}
+              <View
+                key={isSelected ? 'selected' : 'open'}
+                style={[styles.circle, isSelected && styles.selected]}
+              >
                 <Txt
                   weight={isSelected ? 'bold' : 'regular'}
                   style={isSelected ? styles.onSelected : isOver && styles.over}
@@ -128,9 +132,9 @@ const styles = StyleSheet.create({
   weekday: { width: `${100 / 7}%`, height: 28, alignItems: 'center' },
   day: { width: `${100 / 7}%`, height: 48, alignItems: 'center', justifyContent: 'center' },
   circle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    width: 40,
+    height: 40,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },

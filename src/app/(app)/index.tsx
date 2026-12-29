@@ -3,35 +3,33 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
-import { AccountSheet } from '@/components/AccountSheet';
-import { Avatar } from '@/components/Avatar';
+import { Account } from '@/components/Account';
 import { CityNames } from '@/components/CityNames';
 import { Icon } from '@/components/Icon';
-import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Logo } from '@/components/Logo';
-import { useLook } from '@/components/Look';
+import { OnPaper, useLook } from '@/components/Look';
 import { NearCity } from '@/components/NearCity';
 import { Question, SignPage } from '@/components/Page';
+import { START_QUESTION } from '@/components/PlanChips';
 import { Tap } from '@/components/Tap';
 import { TravelLine } from '@/components/TravelLine';
-import { START_QUESTION } from '@/components/TripBlanks';
 import { Txt } from '@/components/Txt';
 import { findCity } from '@/data/network';
 import type { Place } from '@/engine/types';
 import { MAX_CITY_KM, nearestCity, POPULAR } from '@/lib/cities';
+import { coverOf } from '@/lib/cover';
 import { locate, locateRoughly } from '@/lib/locate';
 import { aboutFareway } from '@/lib/metadata';
-import { hasServer } from '@/lib/server';
 import { setStart, useStart } from '@/lib/start';
-import { useSession } from '@/session/SessionProvider';
-import { ease } from '@/theme';
+import { color, ease, looks, radius, shadow } from '@/theme';
 
 export const generateMetadata = () => aboutFareway;
 
-/** The first page asks one question and shows nothing else. */
+/** The first page asks one question and shows nothing else, below a place that is nice now. */
 export default function Home() {
   const start = useStart();
   const navigation = useNavigation();
+  const [cover] = useState(coverOf);
 
   // The city from the last visit is always there, also when it is not a large one.
   const known = findCity(start);
@@ -46,11 +44,12 @@ export default function Home() {
 
   return (
     <SignPage
+      isTab
+      cover={cover}
       bar={
         <>
           <Logo />
-          {/* Without a server there are no accounts, and so no settings. */}
-          {hasServer ? <Account /> : <LanguageSwitch short />}
+          <Account />
         </>
       }
     >
@@ -91,16 +90,14 @@ function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
 
   return (
     <View style={styles.other}>
-      <Tap
-        accessibilityRole="link"
-        onPress={() => router.push('/place')}
-        style={[styles.search, { borderBottomColor: look.soft }]}
-      >
-        <Icon name="search" tint={look.accent} />
-        <Txt tone="soft" style={styles.searchText}>
-          Type any city or village
-        </Txt>
-      </Tap>
+      <OnPaper>
+        <Tap accessibilityRole="link" onPress={() => router.push('/place')} style={styles.search}>
+          <Icon name="search" tint={color.green} />
+          <Txt tone="soft" numberOfLines={1} style={styles.searchText}>
+            Type any city or village
+          </Txt>
+        </Tap>
+      </OnPaper>
       <Tap onPress={findMe} disabled={busy} aria-busy={busy} style={styles.locate}>
         <Icon name="locate" tint={look.accent} />
         <View>
@@ -110,7 +107,7 @@ function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
           {busy && <TravelLine active={false} busy />}
         </View>
       </Tap>
-      <View accessibilityLiveRegion="polite">
+      <View accessibilityLiveRegion="polite" style={(near || problem !== '') && styles.answer}>
         {near && (
           <NearCity
             text={near.isRough ? 'Are you near {city}?' : 'You are near {city}.'}
@@ -129,40 +126,25 @@ function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
   );
 }
 
-function Account() {
-  const { user } = useSession();
-  const [open, setOpen] = useState(false);
-  return (
-    <>
-      <Tap
-        onPress={() => setOpen(true)}
-        accessibilityLabel="Account and settings"
-        style={styles.account}
-      >
-        <Avatar name={user?.name ?? ''} />
-      </Tap>
-      <AccountSheet open={open} onClose={() => setOpen(false)} />
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
-  // Larger than the circle, so it is easy to tap. The circle still ends where the text ends.
-  account: {
-    width: 48,
-    height: 48,
-    marginRight: -6,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  other: { marginBottom: 16 },
+  other: { marginBottom: 8 },
   search: {
     height: 58,
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    borderBottomWidth: 2,
+    borderRadius: radius.tile,
+    backgroundColor: looks.paper.ground,
+    boxShadow: shadow,
   },
-  searchText: { fontSize: 20 },
-  locate: { height: 56, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  searchText: { flexShrink: 1, fontSize: 18 },
+  locate: {
+    minHeight: 56,
+    paddingHorizontal: 18,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+  },
+  answer: { marginBottom: 20 },
 });

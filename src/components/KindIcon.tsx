@@ -23,13 +23,14 @@ const SHAPES: Record<Interest | 'any' | 'own', string> = {
 };
 
 /** A small line drawing for everything that a person can like. */
-export function KindIcon({ kind }: { kind: keyof typeof SHAPES }) {
+export function KindIcon(props: { kind: keyof typeof SHAPES; size?: number; tint?: string }) {
+  const { kind, size = 30, tint } = props;
   const { accent } = useLook();
   return (
-    <Svg width={30} height={30} viewBox="0 0 28 28" fill="none" aria-hidden>
+    <Svg width={size} height={size} viewBox="0 0 28 28" fill="none" aria-hidden>
       <Path
         d={SHAPES[kind]}
-        stroke={accent}
+        stroke={tint ?? accent}
         strokeWidth={2}
         strokeLinecap="round"
         strokeLinejoin="round"

@@ -4,10 +4,11 @@ import { AppState, StyleSheet, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 
+import { Avatar } from '@/components/Avatar';
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
-import { ChosenDot } from '@/components/Options';
+import { ChosenMark } from '@/components/Options';
 import { Page } from '@/components/Page';
 import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
 import { Tap } from '@/components/Tap';
@@ -28,7 +29,7 @@ import { shareLink } from '@/lib/share';
 import { countText, MONTH_NAMES } from '@/lib/trip';
 import { useHome, useSession } from '@/session/SessionProvider';
 import { load, save } from '@/session/storage';
-import { ease, looks } from '@/theme';
+import { ease, looks, radius } from '@/theme';
 
 /** Proves that a vote is from this device. */
 const VOTER_KEY = 'fareway.voter';
@@ -233,10 +234,22 @@ function Votes(props: {
                   <Txt weight="bold" tone={isMine ? 'ink' : 'accent'} style={styles.voteText}>
                     {isMine ? 'Your vote' : t('Vote for {place}', { place: t(place.name) })}
                   </Txt>
-                  {isMine && <ChosenDot />}
+                  {isMine && <ChosenMark />}
                 </Tap>
-                <Animated.View layout={LinearTransition.duration(300).easing(ease)}>
-                  <Txt size="small" tone="soft">
+                <Animated.View
+                  layout={LinearTransition.duration(300).easing(ease)}
+                  style={styles.voters}
+                >
+                  {names.length > 0 && (
+                    <View aria-hidden style={styles.faces}>
+                      {names.slice(0, 4).map((voter, at) => (
+                        <View key={`${voter} ${at}`} style={[styles.face, at > 0 && styles.next]}>
+                          <Avatar name={voter} size={28} />
+                        </View>
+                      ))}
+                    </View>
+                  )}
+                  <Txt size="small" tone="soft" style={styles.voteText}>
                     {names.length > 0
                       ? `${countText(names.length, 'vote')}: ${names.join(', ')}`
                       : 'No votes yet'}
@@ -269,18 +282,23 @@ function resultText(list: readonly Standing[]): string {
 const styles = StyleSheet.create({
   top: { width: '100%', maxWidth: 440, gap: 20, marginBottom: 32 },
   vote: {
-    minHeight: 52,
+    minHeight: 54,
     marginTop: 14,
-    marginBottom: 6,
-    paddingHorizontal: 16,
+    marginBottom: 10,
+    paddingHorizontal: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 2,
-    borderRadius: 8,
-    borderColor: looks.paper.accent,
+    borderRadius: radius.tile,
+    borderColor: looks.paper.chosen,
+    backgroundColor: looks.paper.chosen,
   },
-  mine: { borderColor: looks.paper.ink },
+  mine: { borderColor: looks.paper.accent },
+  voters: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  faces: { flexDirection: 'row' },
+  face: { padding: 2, borderRadius: 16, backgroundColor: looks.paper.ground },
+  next: { marginLeft: -10 },
   voteText: { flexShrink: 1 },
   note: { marginTop: 36 },
 });

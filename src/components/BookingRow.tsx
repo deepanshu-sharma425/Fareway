@@ -1,7 +1,7 @@
 import { Linking, StyleSheet, View } from 'react-native';
 
 import type { BookingLink } from '@/lib/booking';
-import { looks } from '@/theme';
+import { looks, radius } from '@/theme';
 
 import { Icon } from './Icon';
 import type { IconName } from './Icon';
@@ -24,9 +24,11 @@ export function BookingRow({ icon, text, detail, link }: Props) {
       onPress={() => Linking.openURL(link.url)}
       style={styles.row}
     >
-      <Icon name={icon} />
+      <View style={styles.icon}>
+        <Icon name={icon} size={21} tint={looks.paper.accent} />
+      </View>
       <View style={styles.texts}>
-        <Txt>{text}</Txt>
+        <Txt weight="semibold">{text}</Txt>
         {Boolean(detail) && (
           <Txt size="small" tone="soft">
             {detail}
@@ -43,13 +45,22 @@ export function BookingRow({ icon, text, detail, link }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 64,
-    paddingVertical: 10,
+    minHeight: 72,
+    padding: 12,
+    paddingRight: 18,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: looks.paper.line,
+    borderRadius: radius.tile,
+    backgroundColor: looks.paper.surface,
+  },
+  icon: {
+    width: 44,
+    height: 44,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: looks.paper.ground,
   },
   texts: { flex: 1 },
 });

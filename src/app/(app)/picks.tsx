@@ -6,12 +6,14 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Button } from '@/components/Button';
 import { EstimateNote } from '@/components/EstimateNote';
 import { Page } from '@/components/Page';
+import { Picture } from '@/components/Picture';
+import { Icon } from '@/components/Icon';
 import { PlaceCard, PlaceGrid } from '@/components/PlaceCard';
-import { PlanSentence } from '@/components/PlanSentence';
+import { PlanChips } from '@/components/PlanChips';
+import { Searching } from '@/components/Searching';
 import { Tabs } from '@/components/Tabs';
 import { Tap } from '@/components/Tap';
 import { TextLink } from '@/components/TextLink';
-import { TravelLine } from '@/components/TravelLine';
 import { Txt } from '@/components/Txt';
 import type { Match } from '@/engine/match';
 import { gainText, labelPicks, listChanges, reorder } from '@/engine/pick';
@@ -30,7 +32,8 @@ import { listChoices } from '@/lib/suggest';
 import { countText, listText, MONTH_NAMES } from '@/lib/trip';
 import { understoodText } from '@/lib/wish';
 import { useSession } from '@/session/SessionProvider';
-import { ease, looks } from '@/theme';
+import { PLACE_PHOTOS } from '@/data/photos';
+import { ease, looks, radius } from '@/theme';
 
 const CHANGE_NAMES: Record<Change, string> = {
   match: 'Best for you',
@@ -139,8 +142,14 @@ export default function Picks() {
 
   return (
     <Page
-      title={ranked.length > 0 ? titleFor(ranked.length) : 'Nothing fits yet'}
-      head={<PlanSentence size="title" plan={plan} onChange={change} />}
+      title={t(
+        ai.isAsking
+          ? 'Choosing your trips'
+          : ranked.length > 0
+            ? titleFor(ranked.length)
+            : 'Nothing fits yet',
+      )}
+      head={<PlanChips plan={plan} onChange={change} />}
     >
       {plan.wish !== '' && (
         <Txt style={styles.from}>
@@ -151,14 +160,12 @@ export default function Picks() {
       )}
 
       {ai.isAsking && (
-        <View accessibilityLiveRegion="polite" style={styles.asking}>
-          <Txt>
-            {t('AI is choosing from {places} that you can afford', {
-              places: countText(ranked.length, 'place'),
-            })}
-          </Txt>
-          <TravelLine active={false} busy />
-        </View>
+        <Searching
+          text={t('AI is choosing from {places} that you can afford', {
+            places: countText(ranked.length, 'place'),
+          })}
+          photos={ranked.slice(0, 6).map(({ trip }) => PLACE_PHOTOS[trip.place.id])}
+        />
       )}
 
       {!ai.isAsking && best && (
@@ -280,12 +287,13 @@ function GroupButton({ plan, places }: { plan: Plan; places: readonly string[] }
 
   return (
     <View style={styles.group}>
+      <Icon name="users" size={28} tint={looks.paper.accent} />
       <Txt accessibilityRole="header" size="title" weight="bold">
         Going together?
       </Txt>
       <Txt>Send a link, and everyone votes for one of these trips. No account needed.</Txt>
       <View style={styles.groupButton}>
-        <Button quiet label="Let friends vote" onPress={start} busy={busy} />
+        <Button label="Let friends vote" onPress={start} busy={busy} />
       </View>
       {problem !== '' && (
         <Txt tone="red" accessibilityLiveRegion="polite">
@@ -325,10 +333,17 @@ function Openings(props: {
             onPress={() => onSelect(change)}
             style={styles.opening}
           >
-            <Txt style={styles.more}>
-              <Txt weight="bold">{trip.place.name}</Txt> {t('with {more}', { more: text })}
+            <Picture photo={PLACE_PHOTOS[trip.place.id]} style={styles.openingPhoto} />
+            <View style={styles.more}>
+              <Txt weight="bold">{trip.place.name}</Txt>
+              <Txt size="small" tone="soft">
+                {t('with {more}', { more: text })}
+              </Txt>
+            </View>
+            <Txt weight="semibold" style={styles.tabular}>
+              {formatRupees(trip.cost)}
             </Txt>
-            <Txt style={styles.tabular}>{formatRupees(trip.cost)}</Txt>
+            <Icon name="chevronRight" size={20} tint={looks.paper.soft} />
           </Tap>
         );
       })}
@@ -353,23 +368,31 @@ function sourceText(answer: Answer | undefined, count: number): string {
 }
 
 const styles = StyleSheet.create({
-  asking: { gap: 20, marginTop: 8 },
   from: { marginBottom: 20 },
-  source: { marginTop: 20, marginBottom: 20 },
-  openings: { marginTop: 40 },
-  group: { width: '100%', maxWidth: 440, marginTop: 32, gap: 8 },
-  groupButton: { marginTop: 8 },
+  source: { marginTop: 16, marginBottom: 20 },
+  openings: { marginTop: 44, gap: 10 },
+  group: {
+    width: '100%',
+    maxWidth: 560,
+    marginTop: 32,
+    padding: 22,
+    gap: 6,
+    borderRadius: radius.photo,
+    backgroundColor: looks.paper.surface,
+  },
+  groupButton: { marginTop: 12 },
   opening: {
-    minHeight: 56,
-    paddingVertical: 12,
+    minHeight: 72,
+    padding: 10,
+    paddingRight: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: looks.paper.line,
+    gap: 14,
+    borderRadius: radius.tile,
+    backgroundColor: looks.paper.surface,
   },
-  more: { flexShrink: 1 },
+  openingPhoto: { width: 56, height: 56, borderRadius: 11 },
+  more: { flex: 1 },
   tabular: { fontVariant: ['tabular-nums'] },
   links: { marginTop: 24, flexDirection: 'row', flexWrap: 'wrap', columnGap: 28 },
   ask: { minHeight: 48, justifyContent: 'center' },

@@ -12,8 +12,8 @@ import { color, ease } from '@/theme';
 
 import { useLook } from './Look';
 
-const STOP = 11;
-const DOT = 19;
+const STOP = 8;
+const DOT = 16;
 
 /** The questions as stops on a line. The yellow dot travels from the last one to this one. */
 export function Steps({ step, count }: { step: number; count: number }) {
@@ -65,6 +65,8 @@ export function Steps({ step, count }: { step: number; count: number }) {
 
 const styles = StyleSheet.create({
   line: {
+    flex: 1,
+    maxWidth: 420,
     height: 24,
     flexDirection: 'row',
     alignItems: 'center',
@@ -82,7 +84,7 @@ const styles = StyleSheet.create({
     width: STOP,
     height: STOP,
     borderRadius: STOP / 2,
-    borderWidth: 2.5,
+    borderWidth: 2,
   },
   dot: {
     position: 'absolute',

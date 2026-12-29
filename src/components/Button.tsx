@@ -1,5 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
+import { radius } from '@/theme';
+
 import { Arrow } from './Arrow';
 import { useLook } from './Look';
 import { Tap } from './Tap';
@@ -10,7 +12,7 @@ interface Props {
   label: string;
   onPress: () => void;
   busy?: boolean;
-  /** Only an edge, for the second choice on a screen. */
+  /** Softer, for the second choice on a screen. */
   quiet?: boolean;
 }
 
@@ -22,10 +24,7 @@ export function Button({ label, onPress, busy = false, quiet = false }: Props) {
       onPress={onPress}
       disabled={busy}
       aria-busy={busy}
-      style={[
-        styles.button,
-        quiet ? [styles.quiet, { borderColor: look.ink }] : { backgroundColor: look.button },
-      ]}
+      style={[styles.button, { backgroundColor: quiet ? look.chosen : look.button }]}
     >
       <Txt weight="bold" tone={tone} style={styles.label}>
         {label}
@@ -43,16 +42,15 @@ export function Button({ label, onPress, busy = false, quiet = false }: Props) {
 
 const styles = StyleSheet.create({
   button: {
-    minHeight: 58,
+    minHeight: 56,
     paddingVertical: 14,
     paddingHorizontal: 20,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 16,
-    borderRadius: 8,
+    borderRadius: radius.tile,
   },
-  quiet: { borderWidth: 2 },
   label: { flexShrink: 1, fontSize: 18 },
   busy: { width: 48 },
 });

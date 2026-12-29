@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, ZoomIn } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { t } from '@/i18n';
 import { dayText, longDayText } from '@/lib/dates';
@@ -8,9 +8,10 @@ import type { Day } from '@/lib/dates';
 import { remindersFor } from '@/lib/reminders';
 import type { SavedTrip } from '@/lib/savedTrip';
 import { dropReminder, setReminder } from '@/reminders/phone';
-import { color, ease } from '@/theme';
+import { looks } from '@/theme';
 
 import { Calendar } from './Calendar';
+import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { Tap } from './Tap';
 import { Txt } from './Txt';
@@ -70,7 +71,7 @@ export function ReminderButton({ trip, title, start, onChange }: Props) {
         }
         style={styles.button}
       >
-        {start && <Animated.View entering={ZoomIn.duration(320).easing(ease)} style={styles.dot} />}
+        <Icon name="calendar" size={19} tint={looks.paper.accent} />
         <Txt weight="semibold" tone="accent">
           {start ? dayText(start) : 'Remind me'}
         </Txt>
@@ -123,7 +124,6 @@ export function ReminderButton({ trip, title, start, onChange }: Props) {
 
 const styles = StyleSheet.create({
   button: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 8 },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.yellow },
   note: { marginTop: 12 },
   choice: { flexDirection: 'row', gap: 32, marginTop: 4 },
 });

@@ -15,6 +15,7 @@ describe('readWish', () => {
     ['sukoon chahiye, bheed nahi, pahad', ['mountain', 'quiet'], [], null],
     ['trekking nahi', [], ['adventure'], null],
     ['बर्फ और मंदिर', ['snow', 'spiritual'], [], null],
+    ['भीड़ नहीं, ट्रेकिंग, बाघ', ['nature', 'adventure', 'quiet'], [], null],
     ['kuch bhi', [], [], null],
     ['', [], [], null],
   ])('%s', (text, likes, dislikes, company) => {
@@ -44,6 +45,18 @@ describe('readWish', () => {
     expect(names(wish.without)).toEqual(without);
   });
 
+  /** The last question offers these words, and they count without the AI in both languages. */
+  it.each([['No flights, Not much walking, Cool weather'], ['फ़्लाइट नहीं, कम पैदल चलना, ठंडी जगह']])(
+    'understands "%s"',
+    (text) => {
+      expect(readWish(text)).toMatchObject({
+        avoid: ['flight'],
+        isEasy: true,
+        temperature: 'cool',
+      });
+    },
+  );
+
   it('knows what a place is good at', () => {
     const { likes, without } = readWish('something like Goa but quieter');
     expect(likes).toEqual(expect.arrayContaining(['quiet', 'beach']));
@@ -57,6 +70,9 @@ describe('readWish', () => {
     expect(words('I want to see lions')).toEqual(['lions']);
     expect(words('first trip abroad without a visa')).toEqual(['visa free']);
     expect(words('a good place with nice views and beaches')).toEqual([]);
+    // It would find the places whose texts warn of crowds.
+    expect(words('No crowds')).toEqual([]);
+    expect(words('not too crowded, hot springs')).toEqual(['hot springs']);
   });
 
   it('reads how they want to travel', () => {
@@ -78,6 +94,7 @@ describe('readWish', () => {
     expect(understoodText('tigers, no flights, not Goa')).toBe(
       'nature, tigers, no flights and not Goa',
     );
+    expect(understoodText('No crowds')).toBe('quiet places');
     expect(understoodText('asdf')).toBe('');
   });
 });

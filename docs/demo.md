@@ -39,15 +39,15 @@ some money. Fareway starts there."
 **Say:** "It looked at every place that fits my days and my money. AI picked these three and says why. The
 price is for everything: travel, hotel, food and getting around."
 
-**Do:** Tap **₹15,000** in the sentence at the top and choose another amount.
+**Do:** Tap **₹15,000** in the row at the top and choose another amount.
 
-**Say:** "My answers are one sentence. I can change any word, and the trips change with it."
+**Say:** "All my answers are here in one row. I can change any of them, and the trips change with it."
 
 **Do:** Go back to ₹15,000, and tap the first place. In January this is often Manali.
 
 ## 4. One trip (50 seconds)
 
-**Do:** Scroll down slowly.
+**Do:** Swipe through the photos, and then scroll down slowly.
 
 **Say, at each part:**
 
@@ -55,7 +55,7 @@ price is for everything: travel, hotel, food and getting around."
 - **How to get there:** "Bus, train or car, with the hours and the price. The slower way is there too."
 - **Your days:** "A plan for each day, with the hours on the road taken away."
 - **Cost for each person:** "I can switch the hotel, and the total changes."
-- **Book it:** "Fareway sells nothing. It opens the sites that do."
+- **Book it:** "This button is always here. Fareway sells nothing. It opens the sites that do."
 
 ## 5. Together and later (30 seconds)
 
@@ -63,12 +63,12 @@ price is for everything: travel, hotel, food and getting around."
 
 **Say:** "I send this link to my friends. They vote without an account."
 
-**Do:** Open a route, tap **Save**, and open **Saved trips** in the settings, behind the yellow circle. In the
-Android app, tap **Remind me**.
+**Do:** Open a route, tap the heart, go to the first page with the house, and open **Saved** at the bottom. In
+the Android app, tap **Remind me**.
 
 **Say:** "The phone reminds me when it is time to book, and the day before we go."
 
-**Do:** In the settings, switch the language to **हिन्दी**.
+**Do:** Tap the yellow circle, and switch the language to **हिन्दी**.
 
 **Say:** "And all of it works in Hindi."
 

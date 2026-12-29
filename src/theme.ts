@@ -14,6 +14,10 @@ export interface Look {
   ink: string;
   soft: string;
   line: string;
+  /** The ground of tiles, inputs and small buttons. */
+  surface: string;
+  /** The ground of the chosen one. */
+  chosen: string;
   /** Links, inputs and the chosen option. */
   accent: string;
   red: string;
@@ -30,6 +34,8 @@ export const looks = {
     ink: color.ink,
     soft: '#5F6963',
     line: '#DFE4E1',
+    surface: '#F1F5F2',
+    chosen: '#E0EEE6',
     accent: color.green,
     red: '#B3261E',
     button: color.green,
@@ -39,8 +45,10 @@ export const looks = {
   sign: {
     ground: color.green,
     ink: color.white,
-    soft: '#BCD6C9',
+    soft: '#C8DED3',
     line: '#3D7F63',
+    surface: '#146546',
+    chosen: '#1C7150',
     accent: color.yellow,
     red: '#FFC9C2',
     button: color.yellow,
@@ -49,6 +57,15 @@ export const looks = {
   },
 } satisfies Record<string, Look>;
 
+/** The corners. Everything that lies in something else is less round than what it lies in. */
+export const radius = { tag: 8, control: 14, tile: 18, photo: 22, panel: 28 } as const;
+/** For what floats over the page. */
+export const shadow = '0 6px 24px rgba(10, 40, 26, 0.14)';
+
+/** The bar at the top of every page, below the clock. */
+export const BAR = 56;
+/** The bar with the main pages at the bottom of a phone. */
+export const TABS = 64;
 /** Side margin of every screen. */
 export const GUTTER = 24;
 /** Questions stay inside a column of this width. */

@@ -1,31 +1,36 @@
-import { useLocalSearchParams } from 'expo-router';
-import { Fragment, useState } from 'react';
-import type { ReactNode } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Fragment, useRef, useState } from 'react';
+import type { ComponentRef, ReactNode } from 'react';
 import { Linking, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
 import { BookingRow } from '@/components/BookingRow';
+import { BudgetBar } from '@/components/BudgetBar';
 import { Button } from '@/components/Button';
 import { Calendar } from '@/components/Calendar';
+import { Chip, Chips } from '@/components/Chip';
 import { CostLines } from '@/components/CostLines';
+import type { CostLine } from '@/components/CostLines';
 import { Count } from '@/components/Count';
 import { DayList } from '@/components/DayList';
+import { weatherIcon } from '@/components/drawings';
 import { EstimateNote } from '@/components/EstimateNote';
+import { Facts } from '@/components/Facts';
 import { Icon, modeIcon } from '@/components/Icon';
+import type { IconName } from '@/components/Icon';
 import { Months } from '@/components/Months';
-import { Columns, Page } from '@/components/Page';
+import { Columns, Page, useScrollTo } from '@/components/Page';
+import type { Target } from '@/components/Page';
 import { PhotoCredits } from '@/components/PhotoCredits';
-import { ChosenDot } from '@/components/Options';
-import { Blank, BlankWord, Sentence } from '@/components/Sentence';
+import { ChosenMark } from '@/components/Options';
+import { DaysChip, MonthChip } from '@/components/PlanChips';
 import { Reasons } from '@/components/Reasons';
 import { Sheet } from '@/components/Sheet';
 import { Sights } from '@/components/Sights';
-import { Tabs } from '@/components/Tabs';
+import { Segments } from '@/components/Tabs';
 import { Tap } from '@/components/Tap';
-import { TextLink } from '@/components/TextLink';
 import { RouteLine } from '@/components/Track';
-import { MonthBlank } from '@/components/TripBlanks';
-import { tight, Txt } from '@/components/Txt';
+import { Txt } from '@/components/Txt';
 import { getNetwork } from '@/data/network';
 import { PLACE_PHOTOS, SIGHTS } from '@/data/photos';
 import { VISITS } from '@/data/visits';
@@ -52,7 +57,7 @@ import {
 import type { Day, LegDays } from '@/lib/dates';
 import { useFare } from '@/lib/fare';
 import { matchFor, planFor, readWishes } from '@/lib/matches';
-import { DAYS, HOTELS, hotelText, readPlan, withValue } from '@/lib/plan';
+import { HOTELS, hotelText, readPlan } from '@/lib/plan';
 import {
   countText,
   daysText,
@@ -65,7 +70,7 @@ import {
   rangeText,
   readTrip,
 } from '@/lib/trip';
-import { ease, looks, WIDE } from '@/theme';
+import { ease, GUTTER, looks, radius, WIDE } from '@/theme';
 
 const MAX_DAYS = 45;
 
@@ -85,6 +90,7 @@ export default function TripCosts() {
   /** The first day of the trip. null until the person picks one. */
   const [start, setStart] = useState<Day | null>(null);
   const [isPickingDay, setIsPickingDay] = useState(false);
+  const booking = useRef<ComponentRef<typeof View>>(null);
 
   const { from, budget, travellers } = answers;
   const plan = { ...answers, month, hotel, days: days + extraDays };
@@ -96,48 +102,41 @@ export default function TripCosts() {
     setExtraDays(0);
     if (start && monthOf(start) !== value) setStart(null);
   };
-  const photo = PLACE_PHOTOS[place.id];
   const monthName = t(MONTH_NAMES[month - 1]);
   const sights = SIGHTS[place.id];
+  const photos = [PLACE_PHOTOS[place.id], ...sights.map((sight) => sight.photo)];
+  const page = {
+    photos,
+    title: t(place.name),
+    subtitle: [
+      place.state !== place.name && t(place.state),
+      t('From {place}, {people}', {
+        place: t(findPlace(network, from).name),
+        people: peopleText(travellers),
+      }),
+    ]
+      .filter(Boolean)
+      .join(' · '),
+  };
 
   const head = (
     <>
-      <Sentence
-        text={t('{place} for {days} in {month}', { place: t(place.name) })}
-        blanks={{
-          days: (
-            <Blank
-              title="How many days?"
-              columns={3}
-              options={withValue(DAYS, days + extraDays).map((value) => ({
-                value,
-                name: String(value),
-                inSentence: countText(value, 'day'),
-              }))}
-              selected={days + extraDays}
-              onSelect={(value) => {
-                setDays(value);
-                setExtraDays(0);
-              }}
-            />
-          ),
-          month: <MonthBlank selected={month} onSelect={changeMonth} />,
-        }}
-      />
-      <Sentence
-        size="title"
-        text="Starting {day}"
-        blanks={{
-          day: (
-            <BlankWord
-              size="title"
-              title="Which day do you start?"
-              text={start ? longDayText(start) : 'on any day'}
-              onPress={() => setIsPickingDay(true)}
-            />
-          ),
-        }}
-      />
+      <Chips>
+        <DaysChip
+          selected={days + extraDays}
+          onSelect={(value) => {
+            setDays(value);
+            setExtraDays(0);
+          }}
+        />
+        <MonthChip selected={month} onSelect={changeMonth} />
+        <Chip
+          title="Which day do you start?"
+          icon="flag"
+          text={start ? t('Starts {day}', { day: longDayText(start) }) : 'Pick the start day'}
+          onPress={() => setIsPickingDay(true)}
+        />
+      </Chips>
       <Sheet
         open={isPickingDay}
         title="Which day do you start?"
@@ -154,18 +153,12 @@ export default function TripCosts() {
           }}
         />
       </Sheet>
-      <Txt tone="soft">
-        {t('From {place}, {people}', {
-          place: t(findPlace(network, from).name),
-          people: peopleText(travellers),
-        })}
-      </Txt>
     </>
   );
 
   if (!chosen || !current) {
     return (
-      <Page photo={photo} head={head}>
+      <Page {...page} head={head}>
         <Txt size="title">
           {t('No route to {place} is open in {month}. Try another month.', {
             place: t(place.name),
@@ -192,12 +185,51 @@ export default function TripCosts() {
     startsOn: start ? weekdayOf(start) : null,
   });
 
-  const total = <Total trip={trip} budget={budget} travellers={travellers} />;
+  const facts = (
+    <Facts
+      facts={[
+        {
+          icon: modeIcon(trip.mode),
+          value: hoursText(trip.there.totals.hours),
+          about: t('each way'),
+        },
+        { icon: 'pin', value: daysText(trip.daysThere), about: t('at the place') },
+        ...(weather
+          ? [
+              {
+                icon: weatherIcon(place, month),
+                value: `${weather.high}°/${weather.low}°`,
+                about: t('in {month}', { month: monthName }),
+              },
+            ]
+          : []),
+      ]}
+    />
+  );
+  const total = (
+    <BudgetBar
+      hidePrice={!isWide}
+      cost={trip.cost}
+      budget={budget}
+      note={
+        travellers > 1
+          ? t('{price} for {people}', {
+              price: formatRupees(trip.cost * travellers),
+              people: peopleText(travellers),
+            })
+          : undefined
+      }
+    />
+  );
 
   const travel = (
     <>
       <Section title="How to get there">
-        <View accessibilityRole="radiogroup" accessibilityLabel={t('How to get there')}>
+        <View
+          accessibilityRole="radiogroup"
+          accessibilityLabel={t('How to get there')}
+          style={styles.ways}
+        >
           {current.ways.map((way) => (
             <WayRow
               key={way.mode}
@@ -290,8 +322,9 @@ export default function TripCosts() {
   const costs = (
     <>
       <Section title="Cost for each person">
-        <Tabs
-          tabs={HOTELS.map(({ value, name }) => ({
+        <Segments
+          label={t('What kind of hotel?')}
+          options={HOTELS.map(({ value, name }) => ({
             value,
             name,
             detail: t('{price} a night', {
@@ -312,8 +345,8 @@ export default function TripCosts() {
         <EstimateNote legs={[...trip.there.legs, ...trip.back.legs]} />
       </Section>
 
-      <Section title="Book it">
-        <View>
+      <Section title="Book it" target={booking}>
+        <View style={styles.ways}>
           {trip.there.legs.map((leg) => {
             const on = start ? legDays(trip, plan.days, start, leg) : null;
             const link = ticketLink(leg, on);
@@ -384,29 +417,40 @@ export default function TripCosts() {
       {(hasAltitudeRisk(trip.there) || place.entry || cautions.length > 0) && (
         <Section title="Good to know">
           {cautions.map((text) => (
-            <Txt key={text}>{text}</Txt>
+            <Hint key={text} icon="info">
+              <Txt>{text}</Txt>
+            </Hint>
           ))}
           {hasAltitudeRisk(trip.there) && (
-            <Txt>
-              {t(ALTITUDE_NOTE.text)}. <Txt tone="soft">{ALTITUDE_NOTE.detail}</Txt>
-            </Txt>
+            <Hint icon="alert">
+              <Txt>
+                {t(ALTITUDE_NOTE.text)}. <Txt tone="soft">{ALTITUDE_NOTE.detail}</Txt>
+              </Txt>
+            </Hint>
           )}
-          {place.entry && <EntryRule rule={place.entry.rule} source={place.entry.source} />}
+          {place.entry && (
+            <Hint icon="shield">
+              <EntryRule rule={place.entry.rule} source={place.entry.source} />
+            </Hint>
+          )}
         </Section>
       )}
 
-      <TextLink
-        href={{ pathname: '/routes', params: { from, to: place.id, month, travellers } }}
-        style={styles.compare}
-      >
-        {t('Compare all routes to {place}', { place: t(place.name) })}
-      </TextLink>
-      <PhotoCredits photos={[photo, ...sights.map((sight) => sight.photo)]} />
+      <View style={styles.compare}>
+        <Button
+          quiet
+          label={t('Compare all routes to {place}', { place: t(place.name) })}
+          onPress={() =>
+            router.push({ pathname: '/routes', params: { from, to: place.id, month, travellers } })
+          }
+        />
+      </View>
+      <PhotoCredits photos={photos} />
     </>
   );
 
   return (
-    <Page photo={photo} head={head}>
+    <Page {...page} head={head} foot={!isWide && <BookBar cost={trip.cost} target={booking} />}>
       {isWide ? (
         <Columns
           side={
@@ -416,14 +460,16 @@ export default function TripCosts() {
             </>
           }
         >
-          <View style={styles.first}>{why}</View>
+          {facts}
+          {why}
           {travel}
           {daily}
           {about}
         </Columns>
       ) : (
         <>
-          {total}
+          {facts}
+          <View style={styles.total}>{total}</View>
           {why}
           {travel}
           {daily}
@@ -435,31 +481,26 @@ export default function TripCosts() {
   );
 }
 
-function Total(props: { trip: BudgetTrip; budget: number; travellers: number }) {
-  const { trip, budget, travellers } = props;
-  const { cost, moneyLeft } = trip;
+/** The price and the way to the booking pages, always in reach of the thumb. */
+function BookBar({ cost, target }: { cost: number; target: Target }) {
+  const scrollTo = useScrollTo();
   return (
-    <View accessibilityLiveRegion="polite" style={styles.total}>
-      <Count value={cost} format={formatRupees} weight="bold" style={styles.cost} />
-      <Txt tone={moneyLeft >= 0 ? 'accent' : 'red'}>
-        {moneyLeft >= 0
-          ? t('{left} left from {budget} each', {
-              left: formatRupees(moneyLeft),
-              budget: formatRupees(budget),
-            })
-          : t('{more} over your budget of {budget} each', {
-              more: formatRupees(-moneyLeft),
-              budget: formatRupees(budget),
-            })}
-      </Txt>
-      {travellers > 1 && (
-        <Txt tone="soft">
-          {t('Per person. {price} for {people}', {
-            price: formatRupees(cost * travellers),
-            people: peopleText(travellers),
-          })}
+    <View style={styles.bookBar}>
+      <View style={styles.bookPrice}>
+        <Count
+          value={cost}
+          format={formatRupees}
+          size="title"
+          weight="bold"
+          style={styles.tabular}
+        />
+        <Txt size="small" tone="soft">
+          per person
         </Txt>
-      )}
+      </View>
+      <View style={styles.bookButton}>
+        <Button label="Book it" onPress={() => scrollTo(target)} />
+      </View>
     </View>
   );
 }
@@ -468,10 +509,20 @@ function WayRow(props: { way: BudgetTrip; isSelected: boolean; onSelect: () => v
   const { way, isSelected, onSelect } = props;
   const name = t(MODE_NAMES[way.mode]);
   return (
-    <Tap accessibilityRole="radio" aria-checked={isSelected} onPress={onSelect} style={styles.way}>
-      <Icon name={modeIcon(way.mode)} tint={isSelected ? looks.paper.ink : looks.paper.soft} />
+    <Tap
+      accessibilityRole="radio"
+      aria-checked={isSelected}
+      onPress={onSelect}
+      style={[styles.way, isSelected && styles.wayChosen]}
+    >
+      <Icon name={modeIcon(way.mode)} size={24} tint={looks.paper.accent} />
       <View style={styles.wayTexts}>
-        <Txt weight={isSelected ? 'bold' : 'regular'}>{name[0].toUpperCase() + name.slice(1)}</Txt>
+        <View style={styles.wayTop}>
+          <Txt weight="bold">{name[0].toUpperCase() + name.slice(1)}</Txt>
+          <Txt weight="semibold" tone={way.overBudget ? 'red' : 'ink'} style={styles.tabular}>
+            {formatRupees(way.cost)}
+          </Txt>
+        </View>
         <Txt size="small" tone="soft">
           {t('{hours} each way, {days} there', {
             hours: hoursText(way.there.totals.hours),
@@ -479,10 +530,7 @@ function WayRow(props: { way: BudgetTrip; isSelected: boolean; onSelect: () => v
           })}
         </Txt>
       </View>
-      <Txt tone={way.overBudget ? 'red' : 'ink'} style={styles.tabular}>
-        {formatRupees(way.cost)}
-      </Txt>
-      <View style={styles.chosen}>{isSelected && <ChosenDot />}</View>
+      {isSelected && <ChosenMark />}
     </Tap>
   );
 }
@@ -644,9 +692,17 @@ function EntryRule({ rule, source }: { rule: string; source: string }) {
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+interface SectionProps {
+  title: string;
+  /** For a button that scrolls to this section. */
+  target?: Target;
+  children: ReactNode;
+}
+
+function Section({ title, target, children }: SectionProps) {
   return (
-    <View style={styles.section}>
+    // Android leaves out views that only group others, and those have no place to scroll to.
+    <View ref={target} collapsable={false} style={styles.section}>
       <Txt accessibilityRole="header" size="title" weight="bold">
         {title}
       </Txt>
@@ -655,25 +711,44 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function costLines(trip: BudgetTrip, days: number, hotel: HotelKind) {
+function Hint({ icon, children }: { icon: IconName; children: ReactNode }) {
+  return (
+    <View style={styles.hint}>
+      <Icon name={icon} tint={looks.paper.accent} />
+      <View style={styles.wayTexts}>{children}</View>
+    </View>
+  );
+}
+
+function costLines(trip: BudgetTrip, days: number, hotel: HotelKind): CostLine[] {
   const { costs, nightsThere, daysThere, place } = trip;
   return [
-    { name: 'Travel', detail: 'there and back', amount: costs.travel },
     {
+      icon: modeIcon(trip.mode),
+      name: 'Travel',
+      detail: 'there and back',
+      amount: costs.travel,
+    },
+    {
+      icon: 'hotel',
       name: 'Hotel',
       detail: `${countText(nightsThere, 'night')}, ${hotelText(hotel)}`,
       amount: costs.stay,
     },
-    { name: 'Food', detail: countText(days, 'day'), amount: costs.food },
+    { icon: 'food', name: 'Food', detail: countText(days, 'day'), amount: costs.food },
     {
+      icon: 'car',
       name: 'Getting around',
       detail: countText(Math.max(0, Math.ceil(daysThere)), 'day'),
       amount: costs.localTravel,
     },
-    ...(place.once ? [{ name: place.once.what, detail: 'once', amount: costs.once }] : []),
+    ...(place.once
+      ? [{ icon: 'ticket' as const, name: place.once.what, detail: 'once', amount: costs.once }]
+      : []),
     ...(place.entry
       ? [
           {
+            icon: 'shield' as const,
             name: 'Visa and fees',
             detail: costs.entry > 0 ? 'once' : 'free',
             amount: costs.entry,
@@ -684,35 +759,54 @@ function costLines(trip: BudgetTrip, days: number, hotel: HotelKind) {
 }
 
 const styles = StyleSheet.create({
-  first: { marginTop: -32 },
-  total: { gap: 2 },
-  cost: { ...tight(52, 58), letterSpacing: -1.6 },
-  section: { marginTop: 40, gap: 12 },
+  total: { marginTop: 24 },
+  section: { marginTop: 44, gap: 14 },
+  bookBar: {
+    paddingHorizontal: GUTTER,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 16,
+  },
+  bookPrice: { flexShrink: 1 },
+  bookButton: { width: '54%', maxWidth: 260 },
+  ways: { gap: 10 },
   way: {
-    minHeight: 64,
+    minHeight: 68,
     paddingVertical: 10,
+    paddingHorizontal: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: looks.paper.line,
+    borderWidth: 2,
+    borderColor: looks.paper.surface,
+    borderRadius: radius.tile,
+    backgroundColor: looks.paper.surface,
   },
+  wayChosen: { borderColor: looks.paper.accent, backgroundColor: looks.paper.chosen },
   wayTexts: { flex: 1 },
-  chosen: { width: 9 },
-  line: { gap: 4 },
-  problem: { marginTop: 28, gap: 8 },
-  choices: { marginTop: 8, gap: 10 },
+  wayTop: { flexDirection: 'row', justifyContent: 'space-between', gap: 12 },
+  line: { gap: 6 },
+  problem: {
+    marginTop: 24,
+    padding: 20,
+    gap: 8,
+    borderRadius: radius.photo,
+    backgroundColor: '#FFF6DA',
+  },
+  choices: { marginTop: 10, gap: 10 },
   added: { marginTop: 24 },
   undo: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   sum: {
     marginTop: 4,
-    paddingTop: 12,
+    paddingTop: 14,
     flexDirection: 'row',
     justifyContent: 'space-between',
     borderTopWidth: 1,
     borderTopColor: looks.paper.line,
   },
   tabular: { fontVariant: ['tabular-nums'] },
+  hint: { flexDirection: 'row', gap: 14 },
   source: { alignSelf: 'flex-start' },
-  compare: { marginTop: 20 },
+  compare: { marginTop: 32, marginBottom: 20, maxWidth: 560 },
 });

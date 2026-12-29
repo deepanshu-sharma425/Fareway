@@ -1,12 +1,21 @@
 import { NavigationBar } from 'expo-navigation-bar';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { createContext, use, useEffect, useRef } from 'react';
+import type { ComponentRef, ReactNode, RefObject } from 'react';
+import {
+  Keyboard,
+  KeyboardAvoidingView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, {
+  Easing,
+  Extrapolation,
   FadeInDown,
+  interpolate,
   useAnimatedRef,
   useAnimatedStyle,
   useScrollOffset,
@@ -17,157 +26,214 @@ import type { SharedValue } from 'react-native-reanimated';
 
 import type { Photo } from '@/data/photos';
 import { useHome } from '@/session/SessionProvider';
-import { color, COLUMN, ease, GUTTER, WIDE, WIDE_COLUMN } from '@/theme';
+import { BAR, color, COLUMN, ease, GUTTER, radius, TABS, WIDE, WIDE_COLUMN } from '@/theme';
 
+import { Account } from './Account';
 import { Arrow } from './Arrow';
+import { Depth, firstOfWall, Gallery, GrowingPhoto, PhotoWall } from './Gallery';
+import { goHome } from './goHome';
 import { Icon } from './Icon';
+import { Logo } from './Logo';
 import { OnSign } from './Look';
-import { startOf } from './photoMove';
 import { Picture } from './Picture';
-import { Road } from './Road';
-import { Tap } from './Tap';
+import { RoundButton } from './RoundButton';
+import { Shade } from './Shade';
 import { tight, Txt } from './Txt';
 
-/** Closes the pages in between, so nobody walks back through them. */
-function goHome() {
-  // The vote page lies over all the others, and it has to go first.
-  if (router.canDismiss()) router.dismissAll();
-  router.dismissTo('/');
-}
+/** The paper lies over the end of the photo or the sign, with round corners. */
+const OVERLAP = radius.panel;
 
 /** One page back, or straight to the first page. The questions alone are nine pages. */
 export function WayBack() {
   const home = useHome();
   return (
     <View style={styles.wayBack}>
-      <Tap
-        accessibilityLabel="Back"
+      <RoundButton
+        label="Back"
         onPress={() => (router.canGoBack() ? router.back() : router.replace(home))}
-        style={styles.exit}
       >
         <Arrow to="left" />
-      </Tap>
+      </RoundButton>
       {/* Without an account the first page is the sign-in page, and the arrow leads there. */}
       {home === '/' && (
-        <Tap
-          accessibilityRole="link"
-          accessibilityLabel="Home page"
-          onPress={goHome}
-          style={styles.exit}
-        >
-          <Icon name="home" />
-        </Tap>
+        <RoundButton isLink label="Home page" onPress={goHome}>
+          <Icon name="home" size={21} />
+        </RoundButton>
       )}
     </View>
   );
 }
 
 interface PageProps {
-  title?: string;
+  title: string;
   subtitle?: string;
-  /** The place, above the sign. */
-  photo?: Photo;
+  /** The place. The first photo is the large one. */
+  photos?: readonly Photo[];
   /** At the top right, across from the back button. */
   action?: ReactNode;
-  /** More for the sign, such as a search that is a sentence. */
+  /** Below the title, such as the answers that can change. */
   head?: ReactNode;
+  /** Stays at the bottom of a phone. */
+  foot?: ReactNode;
+  /** One of the main pages. It has the logo and the tabs in place of the way back. */
+  isTab?: boolean;
   children?: ReactNode;
 }
 
-/** Results: a green road sign with the title, and white paper below it. */
-export function Page({ title, subtitle, photo, action, head, children }: PageProps) {
-  const isWide = useWindowDimensions().width >= WIDE;
+/** Results: photos or a green road sign at the top, and white paper that lies over its end. */
+export function Page(props: PageProps) {
+  const { title, subtitle, photos, action, head, foot, isTab = false, children } = props;
+  const { width, height } = useWindowDimensions();
+  const { top } = useSafeAreaInsets();
+  const isWide = width >= WIDE;
+
   const titles = (
     <Animated.View entering={FadeInDown.duration(420).easing(ease)} style={styles.titles}>
-      {Boolean(title) && (
+      <View style={styles.names}>
         <Txt accessibilityRole="header" size="display" weight="bold">
           {title}
         </Txt>
-      )}
-      {Boolean(subtitle) && <Txt tone="soft">{subtitle}</Txt>}
+        {Boolean(subtitle) && <Txt tone="soft">{subtitle}</Txt>}
+      </View>
       {head}
     </Animated.View>
   );
+  const bar = (scrolled: SharedValue<number>, clearUntil: number) => (
+    <TopBar scrolled={scrolled} clearUntil={clearUntil} title={title} maxWidth={WIDE_COLUMN}>
+      {isTab ? <Logo /> : <WayBack />}
+      {action ?? (isTab && <Account />)}
+    </TopBar>
+  );
+  const shared = { ground: color.white, foot, isTab };
 
+  if (!photos) {
+    return (
+      <Shell
+        {...shared}
+        bar={(scrolled) => bar(scrolled, 0)}
+        top={() => (
+          <View style={[styles.sign, styles.header, { paddingTop: top + BAR + 4 }]}>
+            {/* So nothing white shows when an iPhone pulls the page down. */}
+            <View style={styles.above} />
+            <OnSign>
+              <View style={styles.results}>{titles}</View>
+            </OnSign>
+          </View>
+        )}
+      >
+        <View style={styles.panel}>
+          <View style={styles.results}>{children}</View>
+        </View>
+      </Shell>
+    );
+  }
+
+  if (isWide) {
+    const inside = Math.min(width, WIDE_COLUMN) - 2 * GUTTER;
+    const wall = { top: top + BAR + 24, height: Math.min(height * 0.5, 440) };
+    return (
+      <Shell
+        {...shared}
+        bar={(scrolled) => bar(scrolled, 0)}
+        over={
+          <GrowingPhoto
+            photo={photos[0]}
+            round={radius.photo}
+            end={{
+              x: (width - inside) / 2,
+              y: wall.top,
+              width: firstOfWall(inside, photos.length),
+              height: wall.height,
+            }}
+          />
+        }
+      >
+        <View style={[styles.results, { paddingTop: wall.top }]}>
+          <PhotoWall photos={photos} height={wall.height} />
+          <View style={styles.underWall}>{titles}</View>
+          {children}
+        </View>
+      </Shell>
+    );
+  }
+
+  const full = Math.round(Math.min(height * 0.42, 420));
   return (
     <Shell
-      ground={color.white}
+      {...shared}
+      bar={(scrolled) => bar(scrolled, full - OVERLAP - top - BAR)}
       top={(scrolled) => (
-        <>
-          {photo && <Landscape photo={photo} action={action} scrolled={scrolled} />}
-          {/* On a computer the sign stands in the landscape, like a real one. */}
-          <View style={photo && isWide ? [styles.results, styles.board] : styles.sign}>
-            <View style={styles.sign}>
-              <OnSign>
-                <View style={photo && isWide ? styles.onBoard : styles.results}>
-                  {!photo && (
-                    <View style={styles.bar}>
-                      <WayBack />
-                      {action}
-                    </View>
-                  )}
-                  {photo ? <View style={styles.underPhoto}>{titles}</View> : titles}
-                </View>
-              </OnSign>
-              <Road size="line" />
-            </View>
-          </View>
-        </>
+        <Gallery
+          photos={photos}
+          height={full}
+          scrolled={scrolled}
+          covered={OVERLAP}
+          shade={top + BAR + 16}
+        />
       )}
+      over={<GrowingPhoto photo={photos[0]} round={0} end={{ x: 0, y: 0, width, height: full }} />}
     >
-      <View style={[styles.results, styles.paper]}>{children}</View>
+      <View style={styles.panel}>
+        <View style={styles.results}>
+          {titles}
+          {children}
+        </View>
+      </View>
     </Shell>
   );
 }
 
-const MOVE_MS = 520;
+interface TopBarProps {
+  scrolled: SharedValue<number>;
+  /** So far the photo shows behind the bar. With 0 the bar is always green. */
+  clearUntil?: number;
+  /** Comes up when the title of the page is out of sight. */
+  title?: string;
+  maxWidth: number;
+  children?: ReactNode;
+}
 
-/**
- * The photo moves slower than the page, so it looks far away. After a tap on a card it starts where
- * the photo of the card was, and grows to its own place.
- */
-function Landscape(props: { photo: Photo; action?: ReactNode; scrolled: SharedValue<number> }) {
-  const { photo, action, scrolled } = props;
-  const { width, height } = useWindowDimensions();
+const LONG_TITLE = 14;
+
+/** Stays at the top, so the way back is always one tap away. */
+function TopBar({ scrolled, clearUntil = 0, title, maxWidth, children }: TopBarProps) {
   const { top } = useSafeAreaInsets();
-  const full = Math.min(height * (width >= WIDE ? 0.56 : 0.36), 480);
-  const [start] = useState(() => startOf(photo));
-  const moved = useSharedValue(start ? 0 : 1);
-
-  useEffect(() => {
-    moved.set(withTiming(1, { duration: MOVE_MS, easing: ease }));
-  }, [moved]);
-
-  const above = useAnimatedStyle(() =>
-    moved.get() < 1 ? { zIndex: 1, overflow: 'visible' } : { zIndex: 0, overflow: 'hidden' },
-  );
-  const place = useAnimatedStyle(() => {
-    const drift = { transform: [{ translateY: Math.max(0, scrolled.get()) * 0.35 }] };
-    const left = 1 - moved.get();
-    if (!start || left === 0) return { left: 0, top: 0, width: '100%', height: full, ...drift };
-    return {
-      left: start.x * left,
-      top: (start.y - top) * left,
-      width: width + (start.width - width) * left,
-      height: full + (start.height - full) * left,
-      ...drift,
-    };
+  const titleFrom = clearUntil > 0 ? clearUntil + 44 : 40;
+  const groundStyle = useAnimatedStyle(() => ({
+    opacity:
+      clearUntil === 0
+        ? 1
+        : interpolate(scrolled.get(), [clearUntil - 24, clearUntil], [0, 1], Extrapolation.CLAMP),
+  }));
+  const titleStyle = useAnimatedStyle(() => {
+    const shown = interpolate(
+      scrolled.get(),
+      [titleFrom, titleFrom + 24],
+      [0, 1],
+      Extrapolation.CLAMP,
+    );
+    return { opacity: shown, transform: [{ translateY: (1 - shown) * 10 }] };
   });
 
   return (
-    <Animated.View style={[styles.landscape, { height: full }, above]}>
-      <Animated.View style={[styles.photo, place]}>
-        <Picture photo={photo} size="large" style={styles.fill} />
-      </Animated.View>
+    <View style={[styles.top, { height: top + BAR, paddingTop: top }]}>
+      <Animated.View style={[styles.topGround, groundStyle]} />
       <OnSign>
-        <View style={styles.corners}>
-          <View style={styles.corner}>
-            <WayBack />
-          </View>
-          {action && <View style={styles.corner}>{action}</View>}
+        <View style={[styles.bar, { maxWidth }]}>
+          {Boolean(title) && (
+            <Animated.View
+              aria-hidden
+              style={[styles.barTitle, title!.length > LONG_TITLE && styles.longTitle, titleStyle]}
+            >
+              <Txt weight="bold" numberOfLines={1}>
+                {title}
+              </Txt>
+            </Animated.View>
+          )}
+          {children}
         </View>
       </OnSign>
-    </Animated.View>
+    </View>
   );
 }
 
@@ -181,25 +247,109 @@ export function Columns({ children, side }: { children: ReactNode; side: ReactNo
   );
 }
 
+export interface CoverPhoto {
+  photo: Photo;
+  /** Where it is. */
+  name: string;
+}
+
 interface SignPageProps {
   bar?: ReactNode;
+  /** A place to look forward to, above the question. */
+  cover?: CoverPhoto;
   /** Stays at the bottom of the screen, for a button below a long list. */
   foot?: ReactNode;
+  isTab?: boolean;
   children: ReactNode;
 }
 
 /** Everything that asks something: the whole page is one green road sign. */
-export function SignPage({ bar, foot, children }: SignPageProps) {
+export function SignPage({ bar, cover, foot, isTab, children }: SignPageProps) {
+  const { width, height } = useWindowDimensions();
+  const { top } = useSafeAreaInsets();
+  const isWide = width >= WIDE;
+  const full = Math.round(Math.min(height * 0.33, 340)) + top / 2;
+  const hasPhotoAbove = cover !== undefined && !isWide;
+
   return (
-    <Shell ground={color.green} foot={foot && <View style={styles.column}>{foot}</View>}>
+    <Shell
+      ground={color.green}
+      isTab={isTab}
+      foot={foot && <View style={styles.column}>{foot}</View>}
+      bar={(scrolled) => (
+        <TopBar
+          scrolled={scrolled}
+          clearUntil={hasPhotoAbove ? full - OVERLAP - top - BAR : 0}
+          maxWidth={cover && isWide ? WIDE_COLUMN + 160 : COLUMN}
+        >
+          {bar}
+        </TopBar>
+      )}
+      top={(scrolled) =>
+        hasPhotoAbove && (
+          <>
+            <Depth height={full} scrolled={scrolled}>
+              <SlowZoom>
+                <Picture photo={cover.photo} size="large" style={StyleSheet.absoluteFill} />
+              </SlowZoom>
+              <Shade at="top" size={top + BAR + 24} />
+              <Shade at="bottom" size={110} />
+            </Depth>
+            <View style={[styles.caption, { top: full - OVERLAP - 34 }]}>
+              <Caption name={cover.name} />
+            </View>
+          </>
+        )
+      }
+      side={
+        cover &&
+        isWide && (
+          <View style={[styles.sidePhoto, { marginTop: top + BAR + 8 }]}>
+            <SlowZoom>
+              <Picture photo={cover.photo} size="large" style={StyleSheet.absoluteFill} />
+            </SlowZoom>
+            <Shade at="bottom" size={120} />
+            <View style={styles.sideCaption}>
+              <Caption name={cover.name} />
+            </View>
+          </View>
+        )
+      }
+    >
       <OnSign>
-        <View style={[styles.column, styles.fill]}>
-          {bar && <View style={styles.bar}>{bar}</View>}
-          {children}
+        <View
+          style={
+            hasPhotoAbove
+              ? [styles.fill, styles.signPanel]
+              : [styles.fill, { paddingTop: top + BAR }]
+          }
+        >
+          <View style={[styles.column, styles.fill]}>{children}</View>
         </View>
       </OnSign>
     </Shell>
   );
+}
+
+const Caption = ({ name }: { name: string }) => (
+  <OnSign>
+    <View style={styles.captionRow}>
+      <Icon name="pin" size={15} />
+      <Txt size="small" weight="semibold">
+        {name}
+      </Txt>
+    </View>
+  </OnSign>
+);
+
+/** The photo settles down, once. A photo that never rests distracts from the question. */
+function SlowZoom({ children }: { children: ReactNode }) {
+  const settled = useSharedValue(0);
+  useEffect(() => {
+    settled.set(withTiming(1, { duration: 5000, easing: Easing.out(Easing.cubic) }));
+  }, [settled]);
+  const style = useAnimatedStyle(() => ({ transform: [{ scale: 1.1 - settled.get() * 0.1 }] }));
+  return <Animated.View style={[StyleSheet.absoluteFill, style]}>{children}</Animated.View>;
 }
 
 /** The one question on a green page. */
@@ -215,46 +365,109 @@ export function Question({ title, note }: { title: string; note?: string }) {
   );
 }
 
+/** A part of the page that a button can scroll to. */
+export type Target = RefObject<ComponentRef<typeof View> | null>;
+
+const ScrollContext = createContext<(target: Target) => void>(() => {});
+
+/** Moves the page to one of its parts. */
+export const useScrollTo = () => use(ScrollContext);
+
+/** Its fields move up when the keyboard opens. The photo above them would leave room for only one. */
+export function AboveKeyboard({ children }: { children: ReactNode }) {
+  const fields = useRef<ComponentRef<typeof View>>(null);
+  const scrollTo = useScrollTo();
+  useEffect(() => {
+    const opened = Keyboard.addListener('keyboardDidShow', () => scrollTo(fields));
+    return () => opened.remove();
+  });
+  return (
+    <View ref={fields} collapsable={false}>
+      {children}
+    </View>
+  );
+}
+
 interface ShellProps {
   ground: string;
+  bar: (scrolled: SharedValue<number>) => ReactNode;
   /** What stands above the content and can follow the scrolling. */
   top?: (scrolled: SharedValue<number>) => ReactNode;
+  /** Next to the content, on a computer. */
+  side?: ReactNode;
+  /** Lies over the page. */
+  over?: ReactNode;
   foot?: ReactNode;
+  isTab?: boolean;
   children: ReactNode;
 }
 
-function Shell({ ground, top: head, foot, children }: ShellProps) {
+function Shell(props: ShellProps) {
+  const { ground, bar, top: head, side, over, foot, isTab = false, children } = props;
   const { top, bottom } = useSafeAreaInsets();
+  const hasTabs = useWindowDimensions().width < WIDE && isTab;
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrolled = useScrollOffset(scrollRef);
+  const isPaper = ground === color.white;
+
+  const scrollTo = (target: Target) =>
+    target.current?.measureInWindow((_x, y) =>
+      scrollRef.current?.scrollTo({ y: scrolled.get() + y - top - BAR - 16, animated: true }),
+    );
+
   return (
-    <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: ground }]}>
-      <StatusBar style="light" />
-      <NavigationBar style={ground === color.green ? 'light' : 'dark'} />
-      {/* Stays in place, so nothing slides under the clock. */}
-      <View style={{ height: top, backgroundColor: color.green }} />
-      <Animated.ScrollView
-        ref={scrollRef}
-        keyboardShouldPersistTaps="handled"
-        style={styles.fill}
-        contentContainerStyle={[styles.scroll, { paddingBottom: foot ? 24 : bottom + 40 }]}
-      >
-        {head?.(scrolled)}
-        {children}
-      </Animated.ScrollView>
-      {foot && (
-        <View style={[styles.foot, { paddingBottom: bottom + 16 }]}>
-          <OnSign>{foot}</OnSign>
+    <ScrollContext value={scrollTo}>
+      <KeyboardAvoidingView behavior="padding" style={[styles.fill, { backgroundColor: ground }]}>
+        <StatusBar style="light" />
+        <NavigationBar style={isPaper || hasTabs ? 'dark' : 'light'} />
+        <View style={styles.beside}>
+          <Animated.ScrollView
+            ref={scrollRef}
+            keyboardShouldPersistTaps="handled"
+            style={styles.fill}
+            contentContainerStyle={[
+              styles.scroll,
+              { paddingBottom: foot ? 32 : bottom + 40 + (hasTabs ? TABS : 0) },
+            ]}
+          >
+            {head?.(scrolled)}
+            {children}
+          </Animated.ScrollView>
+          {side}
         </View>
-      )}
-    </KeyboardAvoidingView>
+        {foot && (
+          <View
+            style={[
+              styles.foot,
+              isPaper ? styles.paperFoot : styles.sign,
+              { paddingBottom: Math.max(bottom, 12) + 4 },
+            ]}
+          >
+            {isPaper ? foot : <OnSign>{foot}</OnSign>}
+          </View>
+        )}
+        {over}
+        {bar(scrolled)}
+      </KeyboardAvoidingView>
+    </ScrollContext>
   );
 }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  beside: { flex: 1, flexDirection: 'row' },
   scroll: { flexGrow: 1 },
   sign: { backgroundColor: color.green },
+  // The titles have a space below them already.
+  header: { paddingBottom: OVERLAP },
+  above: {
+    position: 'absolute',
+    top: -800,
+    left: 0,
+    right: 0,
+    height: 800,
+    backgroundColor: color.green,
+  },
   column: {
     width: '100%',
     maxWidth: COLUMN,
@@ -267,40 +480,63 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: GUTTER,
   },
-  paper: { paddingTop: 24 },
-  landscape: { backgroundColor: color.green },
-  photo: { position: 'absolute', overflow: 'hidden' },
-  foot: { paddingTop: 12, backgroundColor: color.green },
-  corners: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
+  panel: {
+    flexGrow: 1,
+    marginTop: -OVERLAP,
+    paddingTop: 24,
+    borderTopLeftRadius: radius.panel,
+    borderTopRightRadius: radius.panel,
+    backgroundColor: color.white,
   },
-  corner: {
-    minHeight: 48,
-    paddingLeft: GUTTER,
-    paddingRight: 12,
-    justifyContent: 'center',
+  signPanel: {
+    marginTop: -OVERLAP,
+    paddingTop: 4,
+    borderTopLeftRadius: radius.panel,
+    borderTopRightRadius: radius.panel,
     backgroundColor: color.green,
   },
-  board: { marginTop: -72 },
-  onBoard: { paddingHorizontal: 32, paddingTop: 8 },
-  underPhoto: { paddingTop: 16 },
+  underWall: { paddingTop: 24 },
+  foot: { paddingTop: 12 },
+  paperFoot: { backgroundColor: color.white, boxShadow: '0 -4px 20px rgba(10, 40, 26, 0.10)' },
   columns: { flexDirection: 'row', gap: 64 },
   side: { width: 380 },
+  top: { position: 'absolute', top: 0, left: 0, right: 0, pointerEvents: 'box-none' },
+  topGround: { ...StyleSheet.absoluteFill, backgroundColor: color.green, pointerEvents: 'none' },
   bar: {
-    minHeight: 48,
+    width: '100%',
+    height: BAR,
+    alignSelf: 'center',
+    paddingHorizontal: GUTTER,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 24,
+    gap: 16,
+    pointerEvents: 'box-none',
   },
-  wayBack: { flexDirection: 'row', marginLeft: -13 },
-  exit: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  titles: { paddingTop: 4, paddingBottom: 24, gap: 6 },
+  // In the middle of the bar, between the two buttons and the action.
+  barTitle: {
+    ...StyleSheet.absoluteFill,
+    left: GUTTER + 104,
+    right: GUTTER + 104,
+    alignItems: 'center',
+    justifyContent: 'center',
+    pointerEvents: 'none',
+  },
+  /** Not in the middle, but with room for a few more words. */
+  longTitle: { right: GUTTER + 44 },
+  wayBack: { flexDirection: 'row', gap: 10, marginLeft: -4 },
+  names: { gap: 2 },
+  titles: { paddingBottom: 24, gap: 16 },
   question: { marginTop: 20, marginBottom: 20, gap: 8 },
-  wideHero: { ...tight(72, 78), letterSpacing: -2.4 },
+  wideHero: { ...tight(64, 70), letterSpacing: -2 },
+  caption: { position: 'absolute', right: GUTTER, pointerEvents: 'none' },
+  captionRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  sidePhoto: {
+    width: '46%',
+    marginRight: GUTTER,
+    marginBottom: GUTTER,
+    borderRadius: radius.panel,
+    overflow: 'hidden',
+  },
+  sideCaption: { position: 'absolute', left: 20, bottom: 18 },
 });

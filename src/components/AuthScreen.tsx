@@ -1,24 +1,24 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import type { TextInputInstance } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
 import { checkSignIn, checkSignUp } from '@/lib/account';
 import type { AccountForm, FormErrors, GoogleProblem } from '@/lib/account';
 import { api, ApiError } from '@/lib/api';
+import { coverOf } from '@/lib/cover';
 import { warmUpGoogle } from '@/session/google';
 import { prepareVisit } from '@/session/googleVisit';
 import { useSession } from '@/session/SessionProvider';
-import { COLUMN, ease, GUTTER, WIDE } from '@/theme';
+import { ease } from '@/theme';
 
 import { Button } from './Button';
 import { Field } from './Field';
 import { GoogleButton } from './GoogleButton';
 import { LanguageSwitch } from './LanguageSwitch';
 import { Logo } from './Logo';
-import { SignPage } from './Page';
-import { Road } from './Road';
+import { AboveKeyboard, SignPage } from './Page';
 import { TextLink } from './TextLink';
 import { Txt } from './Txt';
 
@@ -78,6 +78,7 @@ function useCanReset() {
 
 export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   const texts = TEXTS[mode];
+  const [cover] = useState(coverOf);
   const isSignUp = mode === 'sign-up';
   const { signIn, signUp, startGoogle } = useSession();
   const params = useLocalSearchParams<{ google?: string }>();
@@ -143,6 +144,7 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
 
   return (
     <SignPage
+      cover={cover}
       bar={
         <>
           <Logo />
@@ -150,63 +152,64 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
         </>
       }
     >
-      <Welcome />
-      <Animated.View
-        entering={FadeInDown.duration(500).delay(120).easing(ease)}
-        style={styles.form}
-      >
-        <Txt accessibilityRole="header" size="display" weight="bold">
-          {texts.title}
-        </Txt>
-        <View style={styles.fields}>
-          {isSignUp && (
+      <Animated.View entering={FadeInDown.duration(500).delay(80).easing(ease)} style={styles.form}>
+        <View style={styles.titles}>
+          <Txt accessibilityRole="header" size="display" weight="bold">
+            {texts.title}
+          </Txt>
+          <Txt tone="soft">Know the way, and what it costs.</Txt>
+        </View>
+        <AboveKeyboard>
+          <View style={styles.fields}>
+            {isSignUp && (
+              <Field
+                label="Name"
+                value={form.name}
+                onChangeText={edit('name')}
+                error={errors.name}
+                autoComplete="name"
+                textContentType="name"
+                autoCapitalize="words"
+                returnKeyType="next"
+                submitBehavior="submit"
+                onSubmitEditing={() => email.current?.focus()}
+              />
+            )}
             <Field
-              label="Name"
-              value={form.name}
-              onChangeText={edit('name')}
-              error={errors.name}
-              autoComplete="name"
-              textContentType="name"
-              autoCapitalize="words"
+              ref={email}
+              label="Email"
+              value={form.email}
+              onChangeText={edit('email')}
+              error={errors.email}
+              autoComplete="email"
+              textContentType="emailAddress"
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
               returnKeyType="next"
               submitBehavior="submit"
-              onSubmitEditing={() => email.current?.focus()}
+              onSubmitEditing={() => password.current?.focus()}
             />
-          )}
-          <Field
-            ref={email}
-            label="Email"
-            value={form.email}
-            onChangeText={edit('email')}
-            error={errors.email}
-            autoComplete="email"
-            textContentType="emailAddress"
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => password.current?.focus()}
-          />
-          <Field
-            ref={password}
-            label={isSignUp ? 'Password, 8 characters or more' : 'Password'}
-            secret
-            value={form.password}
-            onChangeText={edit('password')}
-            error={errors.password}
-            autoComplete={isSignUp ? 'new-password' : 'current-password'}
-            textContentType={isSignUp ? 'newPassword' : 'password'}
-            autoCapitalize="none"
-            returnKeyType="go"
-            onSubmitEditing={submit}
-          />
-          {!isSignUp && canReset && (
-            <TextLink href="/forgot" style={styles.forgot}>
-              Forgot password?
-            </TextLink>
-          )}
-        </View>
+            <Field
+              ref={password}
+              label={isSignUp ? 'Password, 8 characters or more' : 'Password'}
+              secret
+              value={form.password}
+              onChangeText={edit('password')}
+              error={errors.password}
+              autoComplete={isSignUp ? 'new-password' : 'current-password'}
+              textContentType={isSignUp ? 'newPassword' : 'password'}
+              autoCapitalize="none"
+              returnKeyType="go"
+              onSubmitEditing={submit}
+            />
+            {!isSignUp && canReset && (
+              <TextLink href="/forgot" style={styles.forgot}>
+                Forgot password?
+              </TextLink>
+            )}
+          </View>
+        </AboveKeyboard>
         {shownMessage !== '' && (
           <Animated.View entering={FadeIn.duration(200)} accessibilityLiveRegion="polite">
             <Txt tone="red">{shownMessage}</Txt>
@@ -231,28 +234,11 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
   );
 }
 
-/** What the app is for, and a road across the whole window. */
-function Welcome() {
-  const { width } = useWindowDimensions();
-  return (
-    <>
-      <Animated.View entering={FadeInDown.duration(600).easing(ease)} style={styles.promise}>
-        <Txt size={width >= WIDE ? 'title' : 'body'} tone="soft">
-          Know the way, and what it costs.
-        </Txt>
-      </Animated.View>
-      <View style={{ width, marginLeft: (Math.min(width, COLUMN) - width) / 2 - GUTTER }}>
-        <Road />
-      </View>
-    </>
-  );
-}
-
 const styles = StyleSheet.create({
-  promise: { marginTop: 8, marginBottom: 16 },
-  form: { width: '100%', maxWidth: 440, marginTop: 32, gap: 24 },
-  fields: { gap: 20 },
-  forgot: { marginTop: -16, marginBottom: -12 },
+  form: { width: '100%', maxWidth: 440, marginTop: 20, gap: 20 },
+  titles: { gap: 4 },
+  fields: { gap: 16 },
+  forgot: { marginTop: -12, marginBottom: -12 },
   buttons: { gap: 12 },
   other: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   pages: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24 },

@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { Sight } from '@/data/photos';
-import { GUTTER, WIDE } from '@/theme';
+import { GUTTER, radius, WIDE } from '@/theme';
 
 import { Picture } from './Picture';
 import { Txt } from './Txt';
@@ -44,6 +44,6 @@ const styles = StyleSheet.create({
   tile: { width: TILE },
   edge: { marginHorizontal: -GUTTER, flexGrow: 0 },
   scroll: { paddingHorizontal: GUTTER, gap: GAP },
-  photo: { aspectRatio: 4 / 3 },
-  name: { marginTop: 8 },
+  photo: { aspectRatio: 4 / 3, borderRadius: radius.tile },
+  name: { marginTop: 10 },
 });

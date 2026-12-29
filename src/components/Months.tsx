@@ -83,8 +83,8 @@ function Mark({ shown }: { shown: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  months: { flexDirection: 'row', gap: 3 },
-  month: { flex: 1, gap: 3 },
+  months: { flexDirection: 'row', gap: 4 },
+  month: { flex: 1, gap: 4 },
   crowd: { height: BAR * 4, alignItems: 'center', justifyContent: 'flex-end' },
   bar: {
     width: 10,
@@ -97,9 +97,10 @@ const styles = StyleSheet.create({
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: 8,
     backgroundColor: '#EAEFEC',
   },
   best: { backgroundColor: color.green },
   onBest: { color: color.white },
-  mark: { height: 5, backgroundColor: color.yellow },
+  mark: { height: 5, borderRadius: 2.5, backgroundColor: color.yellow },
 });

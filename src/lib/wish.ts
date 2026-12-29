@@ -41,11 +41,11 @@ const MEANINGS: readonly (readonly [Interest, RegExp])[] = [
   ['beach', /\b(beach\w*|sea|seaside|ocean|coast|samunda?r|samudra|islands?)\b|समुद्र|समुंदर/g],
   [
     'nature',
-    /\b(nature|wildlife|wild animals|forests?|jungles?|waterfalls?|lakes?|backwaters?|greenery|birds?|safaris?|tigers?|lions?|elephants?|rhinos?|jheel|jharn[ae]|deserts?)\b|जंगल|झरन|झील/g,
+    /\b(nature|wildlife|wild animals|forests?|jungles?|waterfalls?|lakes?|backwaters?|greenery|birds?|safaris?|tigers?|lions?|elephants?|rhinos?|jheel|jharn[ae]|deserts?)\b|बाघ|जंगल|झरन|झील/g,
   ],
   [
     'adventure',
-    /\b(adventur\w*|trek\w*|hik(?:e|es|ing)|rafting|paraglid\w*|scuba|snorkel\w*|diving|camping|bungee|surf(?:ing)?|climbing|motorbike|bike trip|skiing)\b/g,
+    /\b(adventur\w*|trek\w*|hik(?:e|es|ing)|rafting|paraglid\w*|scuba|snorkel\w*|diving|camping|bungee|surf(?:ing)?|climbing|motorbike|bike trip|skiing)\b|ट्रेक/g,
   ],
   [
     'heritage',
@@ -110,11 +110,11 @@ const LIKE_BEFORE = /(?<!\b(?:i|we|would|i'd|we'd|really|also) )\b(?:like|simila
 const LIKE_AFTER = /^\s*(?:jais[aei]|type|vibes?)\b/;
 
 const NO_FLIGHT =
-  /\b(?:no|without|avoid|not by|afraid of|scared of|don'?t like)\s+(?:a |any )?(?:flights?|fly\w*|planes?|air)\b|\b(?:flight|plane)s?\s+(?:nahi|nahin|mat)\b|\b(?:by|only) (?:train|bus|rail)\b|\b(?:train|bus) se\b/;
+  /\b(?:no|without|avoid|not by|afraid of|scared of|don'?t like)\s+(?:a |any )?(?:flights?|fly\w*|planes?|air)\b|\b(?:flight|plane)s?\s+(?:nahi|nahin|mat)\b|\b(?:by|only) (?:train|bus|rail)\b|\b(?:train|bus) se\b|फ़्लाइट नह|बिना फ़्लाइट/;
 const OWN_CAR =
   /\b(?:own car|my car|our car|self[- ]?drive|road ?trip|by car|(?:apni|apne) (?:car|gaa?di)|car se)\b/;
 const EASY =
-  /\b(?:(?:can'?t|cannot|don'?t (?:want to|like to)|not|no|less|little|without) (?:much |a lot of |any |long |too much )?(?:walk\w*|climb\w*|stairs|steps)|bad knees?|knee pain|wheelchair|easy walks?)\b/;
+  /\b(?:(?:can'?t|cannot|don'?t (?:want to|like to)|not|no|less|little|without) (?:much |a lot of |any |long |too much )?(?:walk\w*|climb\w*|stairs|steps)|bad knees?|knee pain|wheelchair|easy walks?)\b|कम पैदल/;
 const COOL =
   /\b(?:cool(?:er)? (?:weather|place|climate)|cold (?:weather|place)|not (?:too )?hot|(?:away from|escape|beat) the heat|(?:garmi|garmee) se|thand\w*)\b|ठंड/;
 const WARM =
@@ -298,7 +298,8 @@ function read(wish: string): Wish {
       // "not crowded" has its own "not".
       const isNot = interest !== 'quiet' && isNegative(rest, found.index, end);
       (isNot ? dislikes : likes).add(interest);
-      if (isNot) positive = positive.replace(found[0], ' ');
+      // "No crowds" is no wish for places with "crowds" in their texts.
+      if (isNot || interest === 'quiet') positive = positive.replace(found[0], ' ');
     }
   }
   for (const interest of dislikes) likes.delete(interest);

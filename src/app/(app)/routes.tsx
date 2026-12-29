@@ -3,46 +3,40 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown, LinearTransition } from 'react-native-reanimated';
 
+import { Chips } from '@/components/Chip';
 import { EstimateNote } from '@/components/EstimateNote';
 import { Icon, modeIcon } from '@/components/Icon';
 import { Page } from '@/components/Page';
-import { Blank, Sentence } from '@/components/Sentence';
-import { Tabs } from '@/components/Tabs';
+import { PlaceChip } from '@/components/PlaceChip';
+import { FromChip, MonthChip, PeopleChip } from '@/components/PlanChips';
+import { Segments } from '@/components/Tabs';
 import { Tap } from '@/components/Tap';
 import { RouteLine } from '@/components/Track';
-import { FromBlank, MonthBlank, PeopleBlank } from '@/components/TripBlanks';
 import { Txt } from '@/components/Txt';
-import { getNetwork } from '@/data/network';
-import { PLACE_PHOTOS } from '@/data/photos';
+import { findCity, getNetwork } from '@/data/network';
+import { PLACE_PHOTOS, SIGHTS } from '@/data/photos';
 import { formatRupees } from '@/engine/prosCons';
-import { searchTrip } from '@/engine/searchTrip';
+import { findPlace, searchTrip } from '@/engine/searchTrip';
 import type { Filter, RankedRoute, TripQuery } from '@/engine/types';
 import { t } from '@/i18n';
 import { useChangedStart } from '@/lib/start';
 import {
-  DESTINATIONS,
   hoursText,
   labelText,
   MONTH_NAMES,
+  priceText,
   rangeText,
   readChoice,
   readTrip,
   routeId,
 } from '@/lib/trip';
-import { ease, looks, WIDE } from '@/theme';
+import { color, ease, looks, radius, WIDE } from '@/theme';
 
 const FILTERS: { value: Filter; name: string }[] = [
   { value: 'mix', name: 'Best mix' },
   { value: 'price', name: 'Price' },
   { value: 'comfort', name: 'Comfort' },
 ];
-
-const listDestinations = () =>
-  DESTINATIONS.map(({ id, name, state, entry }) => ({
-    value: id,
-    name: t(name),
-    detail: entry && state !== name ? state : undefined,
-  })).sort((a, b) => a.name.localeCompare(b.name));
 
 export default function Routes() {
   const params = useLocalSearchParams();
@@ -66,43 +60,34 @@ export default function Routes() {
     const first = result.top[tab.value][0]?.totals;
     return {
       ...tab,
-      detail: first && `${formatRupees(first.priceMin)}, ${hoursText(first.hours)}`,
+      detail: first && `${formatRupees(first.priceMin)}\n${hoursText(first.hours)}`,
     };
   });
 
   return (
     <Page
-      photo={PLACE_PHOTOS[to]}
+      title={rangeText(t(findCity(from)?.name ?? ''), t(findPlace(network, to).name))}
+      subtitle={t('Prices are for each person, one way.')}
+      photos={[PLACE_PHOTOS[to], ...SIGHTS[to].map(({ photo }) => photo)]}
       head={
-        <>
-          <Sentence
-            text="From {city} to {place} in {month} for {people}"
-            blanks={{
-              city: <FromBlank city={from} />,
-              place: (
-                <Blank
-                  title="Where are you going?"
-                  options={listDestinations().filter(({ value }) => value !== from)}
-                  selected={to}
-                  onSelect={(next) => change({ to: next })}
-                />
-              ),
-              month: <MonthBlank selected={month} onSelect={(next) => change({ month: next })} />,
-              people: (
-                <PeopleBlank
-                  selected={travellers}
-                  onSelect={(next) => change({ travellers: next })}
-                />
-              ),
-            }}
-          />
-          <Txt tone="soft">Prices are for each person, one way.</Txt>
-        </>
+        <Chips>
+          <MonthChip selected={month} onSelect={(next) => change({ month: next })} />
+          <PeopleChip selected={travellers} onSelect={(next) => change({ travellers: next })} />
+          <PlaceChip from={from} selected={to} onSelect={(next) => change({ to: next })} />
+          <FromChip city={from} />
+        </Chips>
       }
     >
       {result.trainMessage && <Txt style={styles.message}>{result.trainMessage}</Txt>}
-      {routes.length > 0 && <Tabs tabs={tabs} selected={filter} onSelect={setFilter} />}
-      <View style={isWide && styles.grid}>
+      {routes.length > 0 && (
+        <Segments
+          label={t('Which routes first?')}
+          options={tabs}
+          selected={filter}
+          onSelect={setFilter}
+        />
+      )}
+      <View style={[styles.routes, isWide && styles.grid]}>
         {routes.map((route, index) => (
           <Animated.View
             key={routeId(route.legs)}
@@ -134,17 +119,20 @@ export default function Routes() {
             {t('Not a good idea in {month}', { month: monthName })}
           </Txt>
           {result.notSuggested.map((item) => (
-            <View key={`${item.from.id}-${item.to.id}-${item.reason}`}>
-              <Txt>
-                {rangeText(t(item.from.name), t(item.to.name))}{' '}
-                <Txt tone="red">{item.status === 'closed' ? 'is closed' : 'is risky'}</Txt>
-              </Txt>
-              <Txt size="small" tone="soft">
-                {t('{reason}. This affects: {what}.', {
-                  reason: t(item.reason),
-                  what: item.labels.map(labelText).join(', '),
-                })}
-              </Txt>
+            <View key={`${item.from.id}-${item.to.id}-${item.reason}`} style={styles.leg}>
+              <Icon name="alert" tint={looks.paper.red} />
+              <View style={styles.legText}>
+                <Txt>
+                  {rangeText(t(item.from.name), t(item.to.name))}{' '}
+                  <Txt tone="red">{item.status === 'closed' ? 'is closed' : 'is risky'}</Txt>
+                </Txt>
+                <Txt size="small" tone="soft">
+                  {t('{reason}. This affects: {what}.', {
+                    reason: t(item.reason),
+                    what: item.labels.map(labelText).join(', '),
+                  })}
+                </Txt>
+              </View>
             </View>
           ))}
         </View>
@@ -161,7 +149,7 @@ function RouteRow(props: { route: RankedRoute; query: TripQuery; delay: number }
   const { route, query, delay } = props;
   const { legs, totals, tags } = route;
   const way = legs.map(({ connection, to }) => legText(connection.label, to.name));
-  const price = rangeText(formatRupees(totals.priceMin), formatRupees(totals.priceMax));
+  const price = priceText(totals.priceMin, totals.priceMax);
   const id = routeId(legs);
   const names = tags.map((tag) => t(tag));
 
@@ -172,26 +160,37 @@ function RouteRow(props: { route: RankedRoute; query: TripQuery; delay: number }
         accessibilityLabel={[price, hoursText(totals.hours), ...way, ...names].join(', ')}
         style={styles.row}
       >
+        {tags.length > 0 && (
+          <View style={styles.tags}>
+            {names.map((name) => (
+              <View key={name} style={styles.tag}>
+                <Txt size="small" weight="bold">
+                  {name}
+                </Txt>
+              </View>
+            ))}
+          </View>
+        )}
         <View style={styles.numbers}>
           <Txt size="title" weight="bold" style={styles.price}>
             {price}
           </Txt>
-          <Txt style={styles.price}>{hoursText(totals.hours)}</Txt>
+          <View style={styles.hours}>
+            <Icon name="clock" size={18} tint={looks.paper.soft} />
+            <Txt weight="semibold" style={styles.price}>
+              {hoursText(totals.hours)}
+            </Txt>
+          </View>
         </View>
         <RouteLine legs={legs} delay={delay} />
         <View style={styles.legs}>
           {legs.map(({ connection, to }) => (
             <View key={connection.id} style={styles.leg}>
-              <Icon name={modeIcon(connection.mode)} size={20} tint={looks.paper.soft} />
+              <Icon name={modeIcon(connection.mode)} size={20} tint={looks.paper.accent} />
               <Txt style={styles.legText}>{legText(connection.label, to.name)}</Txt>
             </View>
           ))}
         </View>
-        {tags.length > 0 && (
-          <Txt size="small" weight="semibold" tone="accent">
-            {names.join(', ')}
-          </Txt>
-        )}
       </Tap>
     </Link>
   );
@@ -199,19 +198,33 @@ function RouteRow(props: { route: RankedRoute; query: TripQuery; delay: number }
 
 const styles = StyleSheet.create({
   message: { marginBottom: 12 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  cell: { width: '47%' },
-  legs: { gap: 4 },
+  routes: { marginTop: 16, gap: 14 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  cell: { width: '49%', flexGrow: 1, maxWidth: '49.4%' },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  tag: {
+    paddingVertical: 2,
+    paddingHorizontal: 9,
+    borderRadius: radius.tag,
+    backgroundColor: color.yellow,
+  },
+  legs: { gap: 6 },
   leg: { flexDirection: 'row', gap: 10 },
   legText: { flexShrink: 1 },
-  row: { paddingVertical: 24, gap: 8, borderBottomWidth: 1, borderBottomColor: looks.paper.line },
+  row: {
+    padding: 18,
+    gap: 10,
+    borderRadius: radius.photo,
+    backgroundColor: looks.paper.surface,
+  },
   numbers: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    alignItems: 'baseline',
+    alignItems: 'center',
     justifyContent: 'space-between',
     columnGap: 16,
   },
+  hours: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   price: { fontVariant: ['tabular-nums'] },
   note: { marginTop: 20 },
   closed: { marginTop: 36, gap: 16 },
