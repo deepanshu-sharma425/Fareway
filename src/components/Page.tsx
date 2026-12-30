@@ -34,7 +34,7 @@ import { Depth, firstOfWall, Gallery, GrowingPhoto, PhotoWall } from './Gallery'
 import { goHome } from './goHome';
 import { Icon } from './Icon';
 import { Logo } from './Logo';
-import { OnSign } from './Look';
+import { OnPaper, OnSign } from './Look';
 import { Picture } from './Picture';
 import { RoundButton } from './RoundButton';
 import { Shade } from './Shade';
@@ -263,17 +263,18 @@ interface SignPageProps {
   children: ReactNode;
 }
 
-/** Everything that asks something: the whole page is one green road sign. */
+/** Pages with a cover open on white paper. The remaining questions use green. */
 export function SignPage({ bar, cover, foot, isTab, children }: SignPageProps) {
   const { width, height } = useWindowDimensions();
   const { top } = useSafeAreaInsets();
   const isWide = width >= WIDE;
   const full = Math.round(Math.min(height * 0.33, 340)) + top / 2;
   const hasPhotoAbove = cover !== undefined && !isWide;
+  const Surface = cover ? OnPaper : OnSign;
 
   return (
     <Shell
-      ground={color.green}
+      ground={hasPhotoAbove ? color.white : color.green}
       isTab={isTab}
       foot={foot && <View style={styles.column}>{foot}</View>}
       bar={(scrolled) => (
@@ -295,7 +296,7 @@ export function SignPage({ bar, cover, foot, isTab, children }: SignPageProps) {
               <Shade at="top" size={top + BAR + 24} />
               <Shade at="bottom" size={110} />
             </Depth>
-            <View style={[styles.caption, { top: full - OVERLAP - 34 }]}>
+            <View style={[styles.caption, { top: full - OVERLAP - 46 }]}>
               <Caption name={cover.name} />
             </View>
           </>
@@ -316,17 +317,19 @@ export function SignPage({ bar, cover, foot, isTab, children }: SignPageProps) {
         )
       }
     >
-      <OnSign>
+      <Surface>
         <View
           style={
             hasPhotoAbove
-              ? [styles.fill, styles.signPanel]
-              : [styles.fill, { paddingTop: top + BAR }]
+              ? [styles.coverPanel]
+              : cover
+                ? [styles.coverPanel, styles.widePanel, { marginTop: top + BAR + 8 }]
+                : [styles.fill, { paddingTop: top + BAR }]
           }
         >
-          <View style={[styles.column, styles.fill]}>{children}</View>
+          <View style={[styles.column, cover ? styles.coverColumn : styles.fill]}>{children}</View>
         </View>
-      </OnSign>
+      </Surface>
     </Shell>
   );
 }
@@ -334,7 +337,7 @@ export function SignPage({ bar, cover, foot, isTab, children }: SignPageProps) {
 const Caption = ({ name }: { name: string }) => (
   <OnSign>
     <View style={styles.captionRow}>
-      <Icon name="pin" size={15} />
+      <Icon name="pin" size={15} tint={color.yellow} />
       <Txt size="small" weight="semibold">
         {name}
       </Txt>
@@ -488,12 +491,20 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radius.panel,
     backgroundColor: color.white,
   },
-  signPanel: {
+  coverPanel: {
+    flexGrow: 1,
     marginTop: -OVERLAP,
     paddingTop: 4,
     borderTopLeftRadius: radius.panel,
     borderTopRightRadius: radius.panel,
-    backgroundColor: color.green,
+    backgroundColor: color.white,
+  },
+  coverColumn: { flexGrow: 1 },
+  widePanel: {
+    marginHorizontal: GUTTER,
+    paddingHorizontal: 8,
+    paddingBottom: 32,
+    borderRadius: radius.panel,
   },
   underWall: { paddingTop: 24 },
   foot: { paddingTop: 12 },
@@ -528,9 +539,17 @@ const styles = StyleSheet.create({
   names: { gap: 2 },
   titles: { paddingBottom: 24, gap: 16 },
   question: { marginTop: 20, marginBottom: 20, gap: 8 },
-  wideHero: { ...tight(64, 70), letterSpacing: -2 },
+  wideHero: { ...tight(52, 60), letterSpacing: -2 },
   caption: { position: 'absolute', right: GUTTER, pointerEvents: 'none' },
-  captionRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  captionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: 'rgba(4,30,25,0.72)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 24,
+  },
   sidePhoto: {
     width: '46%',
     marginRight: GUTTER,

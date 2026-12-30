@@ -3,9 +3,9 @@ import { Easing } from 'react-native-reanimated';
 /** The green and yellow of an Indian highway sign, on white paper with one ink. */
 export const color = {
   white: '#FFFFFF',
-  ink: '#121614',
-  green: '#0B5D3B',
-  yellow: '#F6C21C',
+  ink: '#142923',
+  green: '#074C40',
+  yellow: '#FFCA45',
 } as const;
 
 /** The colours of everything that lies on one background. */
@@ -34,8 +34,8 @@ export const looks = {
     ink: color.ink,
     soft: '#5F6963',
     line: '#DFE4E1',
-    surface: '#F1F5F2',
-    chosen: '#E0EEE6',
+    surface: '#F2F7F5',
+    chosen: '#D9F1E8',
     accent: color.green,
     red: '#B3261E',
     button: color.green,
@@ -46,9 +46,9 @@ export const looks = {
     ground: color.green,
     ink: color.white,
     soft: '#C8DED3',
-    line: '#3D7F63',
-    surface: '#146546',
-    chosen: '#1C7150',
+    line: '#427F72',
+    surface: '#145D50',
+    chosen: '#206D5D',
     accent: color.yellow,
     red: '#FFC9C2',
     button: color.yellow,
@@ -65,7 +65,7 @@ export const shadow = '0 6px 24px rgba(10, 40, 26, 0.14)';
 /** The bar at the top of every page, below the clock. */
 export const BAR = 56;
 /** The bar with the main pages at the bottom of a phone. */
-export const TABS = 64;
+export const TABS = 70;
 /** Side margin of every screen. */
 export const GUTTER = 24;
 /** Questions stay inside a column of this width. */

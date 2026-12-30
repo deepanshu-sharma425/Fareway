@@ -235,11 +235,17 @@ export function AuthScreen({ mode }: { mode: keyof typeof TEXTS }) {
 }
 
 const styles = StyleSheet.create({
-  form: { width: '100%', maxWidth: 440, marginTop: 20, gap: 20 },
+  form: { width: '100%', maxWidth: 440, alignSelf: 'center', marginTop: 20, gap: 20 },
   titles: { gap: 4 },
   fields: { gap: 16 },
-  forgot: { marginTop: -12, marginBottom: -12 },
+  forgot: { alignSelf: 'flex-end', marginTop: -12, marginBottom: -12 },
   buttons: { gap: 12 },
-  other: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  pages: { flexDirection: 'row', flexWrap: 'wrap', columnGap: 24 },
+  other: {
+    flexWrap: 'wrap',
+    justifyContent: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  pages: { justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap', columnGap: 24 },
 });

@@ -129,6 +129,7 @@ export const app: Readonly<Record<string, string>> = {
   'Guru Nanak Jayanti': 'गुरु नानक जयंती',
 
   // First page and the starting place
+  'Popular cities': 'लोकप्रिय शहर',
   'Where are you now?': 'आप अभी कहाँ हैं?',
   'Type any city or village': 'कोई भी शहर या गाँव लिखें',
   'Finding you': 'आपकी जगह ढूँढ रहे हैं',

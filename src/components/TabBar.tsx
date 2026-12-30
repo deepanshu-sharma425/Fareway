@@ -46,7 +46,7 @@ export function TabBar() {
   return isWide ? <TopTabs now={now} /> : <BottomTabs now={now} />;
 }
 
-const MARK = 60;
+const MARK = 68;
 const move = { duration: 380, easing: ease };
 
 function BottomTabs({ now }: { now: string }) {
@@ -77,7 +77,7 @@ function BottomTabs({ now }: { now: string }) {
               <Tap
                 key={path}
                 accessibilityRole="tab"
-                accessibilityLabel={name}
+                accessibilityLabel={t(name)}
                 aria-selected={isOpen}
                 onPress={() => open(path, now)}
                 style={styles.tab}
@@ -146,17 +146,17 @@ const styles = StyleSheet.create({
     boxShadow: '0 -4px 20px rgba(10, 40, 26, 0.10)',
   },
   row: { flex: 1, width: '100%', maxWidth: 480, alignSelf: 'center', flexDirection: 'row' },
-  tab: { flex: 1, alignItems: 'center', paddingTop: 7, gap: 2 },
-  icon: { height: 30, justifyContent: 'center' },
+  tab: { flex: 1, alignItems: 'center', paddingTop: 7, gap: 3 },
+  icon: { height: 34, justifyContent: 'center' },
   name: { fontSize: 13, lineHeight: 18 },
   mark: {
     position: 'absolute',
     top: 7,
     left: 0,
     width: MARK,
-    height: 30,
-    borderRadius: 15,
-    backgroundColor: looks.paper.chosen,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: color.yellow,
   },
   top: { position: 'absolute', alignSelf: 'center', height: BAR, justifyContent: 'center' },
   topRow: { flexDirection: 'row', gap: 4 },

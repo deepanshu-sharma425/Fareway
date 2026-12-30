@@ -4,10 +4,10 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Account } from '@/components/Account';
+import { Arrow } from '@/components/Arrow';
 import { CityNames } from '@/components/CityNames';
 import { Icon } from '@/components/Icon';
 import { Logo } from '@/components/Logo';
-import { OnPaper, useLook } from '@/components/Look';
 import { NearCity } from '@/components/NearCity';
 import { Question, SignPage } from '@/components/Page';
 import { START_QUESTION } from '@/components/PlanChips';
@@ -57,14 +57,22 @@ export default function Home() {
       <Animated.View entering={FadeInDown.duration(420).delay(90).easing(ease)}>
         <OtherWays onSelect={choose} />
       </Animated.View>
-      <CityNames label={START_QUESTION} cities={cities} selected={start} onSelect={choose} />
+      <Txt weight="bold" style={styles.heading}>
+        Popular cities
+      </Txt>
+      <CityNames
+        illustrated
+        label={START_QUESTION}
+        cities={cities}
+        selected={start}
+        onSelect={choose}
+      />
     </SignPage>
   );
 }
 
 /** For a place that is not one of the names below: type it, or let the phone find it. */
 function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
-  const look = useLook();
   const [busy, setBusy] = useState(false);
   const [near, setNear] = useState<{ city: Place; isRough: boolean } | null>(null);
   const [problem, setProblem] = useState('');
@@ -90,17 +98,19 @@ function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
 
   return (
     <View style={styles.other}>
-      <OnPaper>
-        <Tap accessibilityRole="link" onPress={() => router.push('/place')} style={styles.search}>
-          <Icon name="search" tint={color.green} />
-          <Txt tone="soft" numberOfLines={1} style={styles.searchText}>
-            Type any city or village
-          </Txt>
-        </Tap>
-      </OnPaper>
+      <Tap accessibilityRole="link" onPress={() => router.push('/place')} style={styles.search}>
+        <Icon name="search" tint={color.green} />
+        <Txt tone="soft" style={styles.searchText}>
+          Type any city or village
+        </Txt>
+        <View style={styles.go}>
+          <Arrow to="right" tint={color.white} />
+        </View>
+      </Tap>
+
       <Tap onPress={findMe} disabled={busy} aria-busy={busy} style={styles.locate}>
-        <Icon name="locate" tint={look.accent} />
-        <View>
+        <Icon name="locate" tint={color.green} />
+        <View style={{ flexShrink: 1 }}>
           <Txt weight="bold" tone="accent">
             {busy ? 'Finding you' : 'Use my location'}
           </Txt>
@@ -127,24 +137,42 @@ function OtherWays({ onSelect }: { onSelect: (city: Place) => void }) {
 }
 
 const styles = StyleSheet.create({
-  other: { marginBottom: 8 },
+  heading: { marginBottom: 12, fontSize: 19, letterSpacing: -0.3 },
+  other: { marginBottom: 16 },
+  go: {
+    width: 38,
+    height: 38,
+    borderRadius: 13,
+    backgroundColor: color.green,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   search: {
-    height: 58,
-    paddingHorizontal: 18,
+    minHeight: 60,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: looks.paper.line,
+    paddingLeft: 16,
+    paddingRight: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 10,
     borderRadius: radius.tile,
     backgroundColor: looks.paper.ground,
     boxShadow: shadow,
   },
-  searchText: { flexShrink: 1, fontSize: 18 },
+  searchText: { flex: 1, fontSize: 16 },
   locate: {
-    minHeight: 56,
-    paddingHorizontal: 18,
+    minHeight: 52,
+    marginTop: 8,
+    backgroundColor: looks.paper.surface,
+    borderRadius: radius.tile,
+    justifyContent: 'center',
+    paddingLeft: 16,
+    paddingRight: 10,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
+    gap: 10,
   },
-  answer: { marginBottom: 20 },
+  answer: { marginTop: 12 },
 });

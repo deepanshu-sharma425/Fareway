@@ -110,7 +110,8 @@ function Tile<T>({ option, columns, large, isMany, isSelected, onPress }: TilePr
         isNumber && styles.number,
         {
           backgroundColor: isSelected ? look.chosen : look.surface,
-          borderColor: isSelected ? look.accent : look.surface,
+          borderColor: isSelected ? look.accent : look.line,
+          borderWidth: isSelected ? 2 : 1,
         },
       ]}
     >
@@ -159,7 +160,7 @@ const GAP = 10;
 const styles = StyleSheet.create({
   options: { flexDirection: 'row', flexWrap: 'wrap', margin: -GAP / 2 },
   cell: { padding: GAP / 2 },
-  tile: { borderWidth: 2, borderRadius: radius.tile },
+  tile: { borderRadius: radius.tile },
   row: {
     minHeight: 56,
     paddingVertical: 10,

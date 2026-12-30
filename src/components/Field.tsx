@@ -46,7 +46,7 @@ export function Field(props: Props) {
           styles.box,
           {
             backgroundColor: look.surface,
-            borderColor: error ? look.red : isFocused ? look.accent : look.surface,
+            borderColor: error ? look.red : isFocused ? look.accent : look.line,
           },
         ]}
       >
@@ -114,7 +114,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    borderWidth: 2,
+    borderWidth: 1.5,
     borderRadius: radius.control,
   },
   input: {
