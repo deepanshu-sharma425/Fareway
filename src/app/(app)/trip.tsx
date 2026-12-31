@@ -104,7 +104,14 @@ export default function TripCosts() {
   };
   const monthName = t(MONTH_NAMES[month - 1]);
   const sights = SIGHTS[place.id];
-  const photos = [PLACE_PHOTOS[place.id], ...sights.map((sight) => sight.photo)];
+  const photos = [
+    ...new Map(
+      [PLACE_PHOTOS[place.id], ...sights.map((sight) => sight.photo)].map((photo) => [
+        photo.page,
+        photo,
+      ]),
+    ).values(),
+  ];
   const page = {
     photos,
     title: t(place.name),

@@ -40,12 +40,17 @@ export const askTomorrow = (now = Date.now()) => save(KEY, String(now + DAY_MS))
  * Some changes need a new file from GitHub, because an update can only replace the part of the app
  * that is written in TypeScript.
  */
-export async function findNewApp(current: string, now = Date.now()): Promise<NewApp | null> {
-  if (now < Number(await load(KEY))) return null;
+export async function findNewApp(
+  current: string,
+  now = Date.now(),
+  manual = false,
+): Promise<NewApp | null> {
+  if (!manual && now < Number(await load(KEY))) return null;
   const giveUp = new AbortController();
   const timer = setTimeout(() => giveUp.abort(), GIVE_UP_MS);
   try {
     const response = await fetch(NEWEST, { signal: giveUp.signal });
+    if (manual && !response.ok) throw new Error('Release check failed');
     return response.ok ? newAppIn(await response.json(), current) : null;
   } finally {
     clearTimeout(timer);

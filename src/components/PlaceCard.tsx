@@ -144,6 +144,7 @@ export function PlaceCard(props: Props) {
           ]
             .filter(Boolean)
             .join(', ')}
+          style={styles.card}
           onPressIn={measure}
           onHoverIn={() => zoomTo(1.05)}
           onHoverOut={() => zoomTo(1)}
@@ -224,6 +225,12 @@ const Fact = ({ icon, text }: { icon: IconName; text: string }) => (
 );
 
 const styles = StyleSheet.create({
+  card: {
+    borderRadius: radius.photo,
+    backgroundColor: color.white,
+    boxShadow: '0 4px 18px rgba(7, 76, 64, 0.11)',
+    paddingBottom: 14,
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -8, rowGap: 32 },
   cell: { width: '100%', paddingHorizontal: 8 },
   half: { width: '50%', marginBottom: -8 },
@@ -273,6 +280,7 @@ const styles = StyleSheet.create({
   moneyOver: { backgroundColor: '#FBE9E7' },
   facts: {
     marginTop: 12,
+    paddingHorizontal: 12,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignItems: 'center',
@@ -280,5 +288,5 @@ const styles = StyleSheet.create({
     rowGap: 8,
   },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  text: { marginTop: 8 },
+  text: { marginTop: 8, paddingHorizontal: 12 },
 });

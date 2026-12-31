@@ -6,6 +6,9 @@ import { useLook } from './Look';
 
 /** Drawings from Lucide (lucide.dev), ISC License, Copyright (c) Lucide Contributors. */
 const SHAPES = {
+  refresh: 'M20 10a8 8 0 0 0-14-3L3 10M3 4v6h6M4 14a8 8 0 0 0 14 3l3-3M21 20v-6h-6',
+  gallery:
+    'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M3 17l5-5 4 4 4-5 5 6M12 9h.01',
   flight:
     'M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.500L13 8 4.800 6.200c-.5-.1-.9.1-1.100.5l-.3.5c-.2.5-.1 1 .3 1.300L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.500 5.300c.3.4.8.5 1.300.3l.5-.2c.4-.3.6-.7.5-1.200Z',
   train:

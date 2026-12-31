@@ -25,6 +25,8 @@ function titleOf(path: string): string | null {
       return t('Route');
     case '/saved':
       return t('Saved trips');
+    case '/updates':
+      return t('Check for updates');
     case '/credits':
       return t('Photos and data');
     case '/together':

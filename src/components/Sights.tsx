@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { Sight } from '@/data/photos';
 import { GUTTER, radius, WIDE } from '@/theme';
 
+import { PhotoViewer } from './PhotoViewer';
+import { Tap } from './Tap';
 import { Picture } from './Picture';
 import { Txt } from './Txt';
 
@@ -12,9 +15,12 @@ const GAP = 16;
 /** What there is to see. On a phone the photos scroll sideways. */
 export function Sights({ sights }: { sights: readonly Sight[] }) {
   const isWide = useWindowDimensions().width >= WIDE;
-  const tiles = sights.map(({ name, about, photo }) => (
+  const [initial, open] = useState<number | null>(null);
+  const tiles = sights.map(({ name, about, photo }, index) => (
     <View key={name} style={isWide ? styles.wide : styles.tile}>
-      <Picture photo={photo} style={styles.photo} />
+      <Tap accessibilityLabel={name} onPress={() => open(index)}>
+        <Picture photo={photo} style={styles.photo} />
+      </Tap>
       <Txt weight="bold" style={styles.name}>
         {name}
       </Txt>
@@ -23,18 +29,30 @@ export function Sights({ sights }: { sights: readonly Sight[] }) {
       </Txt>
     </View>
   ));
-  if (isWide) return <View style={styles.row}>{tiles}</View>;
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      snapToInterval={TILE + GAP}
-      decelerationRate="fast"
-      style={styles.edge}
-      contentContainerStyle={styles.scroll}
-    >
-      {tiles}
-    </ScrollView>
+    <>
+      {isWide ? (
+        <View style={styles.row}>{tiles}</View>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          snapToInterval={TILE + GAP}
+          decelerationRate="fast"
+          style={styles.edge}
+          contentContainerStyle={styles.scroll}
+        >
+          {tiles}
+        </ScrollView>
+      )}
+      {initial !== null && (
+        <PhotoViewer
+          photos={sights.map((s) => s.photo)}
+          initial={initial}
+          onClose={() => open(null)}
+        />
+      )}
+    </>
   );
 }
 

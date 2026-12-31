@@ -804,6 +804,17 @@ export const app: Readonly<Record<string, string>> = {
   'The AI is busy': 'AI अभी व्यस्त है',
   'There is no such flight': 'ऐसी कोई फ़्लाइट नहीं है',
 
+  'Check for updates': 'अपडेट जाँचें',
+  'Check again': 'फिर से जाँचें',
+  'Checking for updates…': 'अपडेट की जाँच हो रही है…',
+  'Fareway is up to date.': 'Fareway का नवीनतम वर्शन इंस्टॉल है।',
+  'Could not finish checking. Check your connection and try again.':
+    'जाँच पूरी नहीं हुई। इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।',
+  'Updates are available in the installed release app.': 'अपडेट इंस्टॉल किए गए रिलीज़ ऐप में उपलब्ध हैं।',
+  'See images': 'फ़ोटो देखें',
+  'Photo source': 'फ़ोटो का स्रोत',
+  'Previous photo': 'पिछली फ़ोटो',
+  'Next photo': 'अगली फ़ोटो',
   // A new version
   'An update is ready': 'अपडेट तैयार है',
   'The new version is already on your phone. It only needs a restart, which takes a few seconds.':
@@ -815,6 +826,7 @@ export const app: Readonly<Record<string, string>> = {
     'वर्शन {version} डाउनलोड करें और फ़ाइल खोलकर इंस्टॉल करें। आपका खाता और सेव की हुई यात्राएँ बनी रहेंगी।',
   Download: 'डाउनलोड करें',
 
+  Photos: 'फ़ोटो',
   // Photos and data
   'Photos by': 'फ़ोटो:',
   'All photos and data': 'सभी फ़ोटो और जानकारी',

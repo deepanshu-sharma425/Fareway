@@ -15,11 +15,12 @@ interface Props {
   size?: 'small' | 'large';
   /** For a box that grows. The phone would load the photo again for each new size. */
   isGrowing?: boolean;
+  fit?: 'contain' | 'cover';
   style?: StyleProp<ViewStyle>;
 }
 
 /** A photo that fills its box. Until it is there, the box has the main colour of the photo. */
-export function Picture({ photo, size = 'small', isGrowing = false, style }: Props) {
+export function Picture({ photo, size = 'small', isGrowing = false, fit = 'cover', style }: Props) {
   const large = size === 'large' && photo.large;
   const [failed, setFailed] = useState(0);
   return (
@@ -29,10 +30,10 @@ export function Picture({ photo, size = 'small', isGrowing = false, style }: Pro
         source={large || photo.small}
         // The small one is often there already, from the card that opened the page.
         placeholder={large ? photo.small : null}
-        placeholderContentFit="cover"
+        placeholderContentFit={fit}
         // On the web expo-image forgets alt, but not this.
         accessibilityLabel={photo.alt}
-        contentFit="cover"
+        contentFit={fit}
         onError={() => {
           if (failed < MAX_TRIES) setTimeout(() => setFailed(failed + 1), WAIT_MS * 2 ** failed);
         }}

@@ -1,11 +1,12 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { messageOf } from '@/lib/api';
 import { useSession } from '@/session/SessionProvider';
-import { looks, radius } from '@/theme';
+import { color, looks, radius } from '@/theme';
 
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
@@ -27,7 +28,7 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
     onClose();
   }
 
-  function openPage(path: '/about' | '/privacy') {
+  function openPage(path: '/about' | '/privacy' | '/updates' | '/credits') {
     close();
     router.push(path);
   }
@@ -45,23 +46,42 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
   return (
     <Sheet open={open} title="Settings" onClose={close}>
       <View style={styles.person}>
-        <Avatar name={user?.name ?? ''} size={52} />
+        <Avatar name={user?.name ?? ''} size={56} />
         <View style={styles.names}>
-          <Txt weight="bold">{user?.name}</Txt>
-          <Txt size="small" tone="soft" numberOfLines={1}>
+          <Txt weight="bold" size="title" numberOfLines={1} style={styles.white}>
+            {user?.name}
+          </Txt>
+          <Txt size="small" style={styles.email} numberOfLines={1}>
             {user?.email}
           </Txt>
         </View>
       </View>
 
       <View style={styles.rows}>
-        <View style={styles.row}>
+        <View style={[styles.row, styles.language]}>
           <Icon name="languages" tint={looks.paper.accent} />
           <Txt weight="semibold">Language</Txt>
           <LanguageSwitch />
         </View>
+        {Platform.OS !== 'web' && (
+          <Row
+            icon="refresh"
+            name="Check for updates"
+            detail={`v${Constants.expoConfig?.version}`}
+            isLink
+            onPress={() => openPage('/updates')}
+          />
+        )}
+        <Row
+          icon="gallery"
+          name="All photos and data"
+          isLink
+          onPress={() => openPage('/credits')}
+        />
         <Row icon="info" name="What Fareway does" isLink onPress={() => openPage('/about')} />
         <Row icon="shield" name="Privacy" isLink onPress={() => openPage('/privacy')} />
+      </View>
+      <View style={styles.rows}>
         <Row icon="signOut" name="Sign out" onPress={signOut} />
         {isSure ? (
           <Animated.View entering={FadeIn.duration(240)} style={styles.sure}>
@@ -93,20 +113,28 @@ export function AccountSheet({ open, onClose }: { open: boolean; onClose: () => 
 interface RowProps {
   icon: IconName;
   name: string;
+  detail?: string;
   /** Opens a page. */
   isLink?: boolean;
   isRed?: boolean;
   onPress: () => void;
 }
 
-function Row({ icon, name, isLink = false, isRed = false, onPress }: RowProps) {
+function Row({ icon, name, detail, isLink = false, isRed = false, onPress }: RowProps) {
   const { accent, red, soft } = looks.paper;
   return (
     <Tap accessibilityRole={isLink ? 'link' : 'button'} onPress={onPress} style={styles.row}>
-      <Icon name={icon} tint={isRed ? red : accent} />
+      <View style={[styles.icon, isRed && styles.danger]}>
+        <Icon name={icon} size={19} tint={isRed ? red : accent} />
+      </View>
       <Txt weight="semibold" tone={isRed ? 'red' : 'ink'} style={styles.names}>
         {name}
       </Txt>
+      {detail && (
+        <Txt size="small" tone="soft">
+          {detail}
+        </Txt>
+      )}
       {isLink && <Icon name="chevronRight" size={20} tint={soft} />}
     </Tap>
   );
@@ -119,11 +147,29 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     borderRadius: radius.tile,
-    backgroundColor: looks.paper.surface,
+    backgroundColor: color.green,
   },
   names: { flex: 1 },
-  rows: { marginTop: 8 },
-  row: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  rows: {
+    marginTop: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: radius.tile,
+    backgroundColor: looks.paper.surface,
+  },
+  white: { color: color.white },
+  email: { color: looks.sign.soft },
+  language: { flexWrap: 'wrap', paddingVertical: 8 },
+  icon: {
+    width: 34,
+    height: 34,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: looks.paper.chosen,
+  },
+  danger: { backgroundColor: '#FBE9E7' },
+  row: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 14 },
   sure: {
     marginTop: 4,
     paddingTop: 16,

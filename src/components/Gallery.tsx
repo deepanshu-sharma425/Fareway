@@ -18,6 +18,8 @@ import { color, ease, radius } from '@/theme';
 
 import { startOf } from './photoMove';
 import type { Box } from './photoMove';
+import { PhotoViewer, SeeImages } from './PhotoViewer';
+import { Tap } from './Tap';
 import { Picture } from './Picture';
 import { Shade } from './Shade';
 
@@ -54,6 +56,7 @@ interface GalleryProps {
 /** The photos of a place across the whole phone. They turn like pages. */
 export function Gallery({ photos, height, scrolled, covered, shade }: GalleryProps) {
   const { width } = useWindowDimensions();
+  const [initial, open] = useState<number | null>(null);
   const at = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler((event) => {
     at.set(event.contentOffset.x / width);
@@ -69,17 +72,26 @@ export function Gallery({ photos, height, scrolled, covered, shade }: GalleryPro
           onScroll={onScroll}
         >
           {photos.map((photo, index) => (
-            <Picture
-              key={photo.page}
-              photo={photo}
-              size={index === 0 ? 'large' : 'small'}
-              style={{ width, height }}
-            />
+            <Tap key={photo.page} onPress={() => open(index)} accessibilityLabel={photo.alt}>
+              <Picture
+                photo={photo}
+                size={index === 0 ? 'large' : 'small'}
+                style={{ width, height }}
+              />
+            </Tap>
           ))}
         </Animated.ScrollView>
         <Shade at="top" size={shade} />
         <Shade at="bottom" size={covered + 70} />
       </Depth>
+      <SeeImages
+        count={photos.length}
+        bottom={covered + 26}
+        onPress={() => open(Math.min(photos.length - 1, Math.max(0, Math.round(at.get()))))}
+      />
+      {initial !== null && (
+        <PhotoViewer photos={photos} initial={initial} onClose={() => open(null)} />
+      )}
       {photos.length > 1 && (
         <View aria-hidden style={[styles.dots, { bottom: covered + 14 }]}>
           {photos.map((photo, index) => (
@@ -103,17 +115,31 @@ const GAP = 10;
 
 /** On a computer there is room for three photos at once. */
 export function PhotoWall({ photos, height }: { photos: readonly Photo[]; height: number }) {
+  const [initial, open] = useState<number | null>(null);
   const [first, ...others] = photos;
   const small = others.slice(0, 2);
   return (
     <View style={[styles.wall, { height }]}>
-      <Picture photo={first} size="large" style={styles.first} />
+      <Tap style={styles.first} accessibilityLabel={first.alt} onPress={() => open(0)}>
+        <Picture photo={first} size="large" style={styles.first} />
+      </Tap>
       {small.length > 0 && (
         <View style={styles.others}>
-          {small.map((photo) => (
-            <Picture key={photo.page} photo={photo} style={styles.other} />
+          {small.map((photo, i) => (
+            <Tap
+              key={photo.page}
+              style={styles.other}
+              accessibilityLabel={photo.alt}
+              onPress={() => open(i + 1)}
+            >
+              <Picture photo={photo} style={styles.other} />
+            </Tap>
           ))}
         </View>
+      )}
+      <SeeImages count={photos.length} bottom={16} onPress={() => open(0)} />
+      {initial !== null && (
+        <PhotoViewer photos={photos} initial={initial} onClose={() => open(null)} />
       )}
     </View>
   );
