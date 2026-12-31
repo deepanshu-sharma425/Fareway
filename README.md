@@ -211,7 +211,7 @@ new file, the button downloads it.
 npm run apk
 ```
 
-This builds the app on your computer and puts it in `apk/fareway-2.3.0.apk`. You need
+This builds the app on your computer and puts it in `apk/fareway-2.3.1.apk`. You need
 [Android Studio](https://developer.android.com/studio), and you need to have opened it once. The first
 build downloads the missing Android tools, which can take half an hour and about 9 GB of disk space.
 After that a build takes a few minutes.

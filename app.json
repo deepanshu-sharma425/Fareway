@@ -2,7 +2,7 @@
   "expo": {
     "name": "Fareway",
     "slug": "fareway",
-    "version": "2.3.0",
+    "version": "2.3.1",
     "runtimeVersion": {
       "policy": "appVersion"
     },
@@ -21,7 +21,7 @@
     },
     "android": {
       "package": "com.fareway.trips",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#0B5D3B",
         "foregroundImage": "./assets/android-icon-foreground.png",
